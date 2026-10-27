@@ -123,6 +123,14 @@ export default function ProgressScreen() {
           progress => progress.exerciseId === selectedExercise
         );
         setData(allForExercise);
+        if (!headerDateRange) {
+          // Validate against the newly loaded history, not the previous exercise.
+          setPeriod(currentPeriod => {
+            if (currentPeriod === 'all') return currentPeriod;
+            const range = getProgressDateRange(currentPeriod, filterStart, filterEnd);
+            return hasProgressChartData(allForExercise, range) ? currentPeriod : 'all';
+          });
+        }
       } else {
         setData([]);
       }
@@ -132,7 +140,7 @@ export default function ProgressScreen() {
         setError("No se pudieron cargar los datos de progreso.");
       }
     }
-  }, [selectedExercise, headerDateRange]);
+  }, [selectedExercise, headerDateRange, filterStart, filterEnd]);
 
   useFocusEffect(
     useCallback(() => {
