@@ -1,116 +1,121 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import React, { memo, useLayoutEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useDerivedValue,
+  useSharedValue, withDelay, withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 import { buildProgressPlot } from '../domain/progressPlot';
 
-const HEIGHT = 288;
-const TOP = 16;
-const LEFT = 54;
-const RIGHT = 18;
+const HEIGHT = 320;
+const TOP = 26;
+const LEFT = 64;
 const PLOT_HEIGHT = 225;
+const FADE_MS = 500;
+const RISE_MS = 1500;
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-function formatValue(value) {
-  if (Number.isInteger(value)) return String(value);
-  return String(Math.trunc(value * 10) / 10);
+function formatTick(value, step) {
+  const decimals = step > 0 ? Math.max(1, Math.ceil(-Math.log10(step))) : 1;
+  return String(Number(value.toFixed(Math.min(decimals, 15))));
 }
 
-function getCurve(points) {
-  let path = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const next = points[i];
-    const midX = (prev.x + next.x) / 2;
-    const midY = (prev.y + next.y) / 2;
-    path += ` Q ${(prev.x + midX) / 2} ${prev.y} ${midX} ${midY}`;
-    path += ` Q ${(next.x + midX) / 2} ${next.y} ${next.x} ${next.y}`;
-  }
-  return path;
+function curveSegment(x1, y1, x2, y2) {
+  'worklet';
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  return ` Q ${(x1 + midX) / 2} ${y1} ${midX} ${midY} Q ${(x2 + midX) / 2} ${y2} ${x2} ${y2}`;
 }
 
-function Marker({ point, label, color, isDark }) {
-  const fill = point.failure ? (isDark ? '#FF6B62' : '#B91C1C') : color;
+function Marker({ point, plotWidth }) {
+  const fill = point.failure ? '#FF3B30' : '#FFF200';
+  const stroke = point.failure ? '#B91C1C' : '#FFD700';
+  const label = String(point.value);
+  const nearRightEdge = plotWidth - point.x < label.length * 3.5;
   return (
     <G>
-      <Circle cx={point.x} cy={point.y} r={4} fill={fill} />
-      {label && (
-        <SvgText x={point.x} y={point.y + 19} fill={fill} textAnchor="middle" fontSize={12}>
-          {formatValue(point.value)}
-        </SvgText>
-      )}
+      <Circle cx={point.x} cy={point.y} r={6} fill={fill} stroke={stroke} strokeWidth={2} />
+      <SvgText x={point.x} y={point.y + 22} fill={fill} textAnchor={nearRightEdge ? 'end' : 'middle'} fontSize={12} fontWeight="bold">
+        {label}
+      </SvgText>
     </G>
   );
 }
 
-const Plot = memo(function Plot({ data, metric, width, isDark, animationKey }) {
-  const plotWidth = width - LEFT - RIGHT;
-  const plot = useMemo(() => buildProgressPlot(data, metric, plotWidth, PLOT_HEIGHT), [data, metric, plotWidth]);
-  const curve = useMemo(() => plot && getCurve(plot.points), [plot]);
-  const reveal = useRef(new Animated.Value(1)).current;
-  const previous = useRef(null);
-
-  useEffect(() => {
-    const last = data[data.length - 1];
-    const prev = previous.current;
-    previous.current = { animationKey, length: data.length, entryId: last?.entryId };
-    if (!prev?.entryId || prev.animationKey !== animationKey || data.length !== prev.length + 1 ||
-        data[data.length - 2]?.entryId !== prev.entryId || !Number.isFinite(last?.[metric])) {
-      reveal.setValue(1);
-      return;
-    }
-    reveal.setValue(0);
-    const animation = Animated.timing(reveal, { toValue: 1, duration: 450, useNativeDriver: true, isInteraction: false });
-    animation.start();
-    return () => animation.stop();
-  }, [data, metric, reveal, animationKey]);
-
-  if (!plot) return null;
-  const { points, ticks, count, zeroY } = plot;
+const Plot = memo(function Plot({ plot, width, metric, opacity, rise }) {
+  const { points, ticks } = plot;
+  const plotWidth = width - LEFT;
+  const verticalGrid = useMemo(() => points.map(({ x }) => `M ${x} -16 V ${PLOT_HEIGHT}`).join(' '), [points]);
   const lastPoint = points[points.length - 1];
-  const color = isDark ? '#FFF200' : '#756000';
-  const axis = isDark ? '#C7C7AC' : '#55584A';
-  const sparse = count <= Math.max(2, Math.floor(plotWidth / 34));
-  const gridCount = Math.max(1, Math.min(count - 1, 6));
+  const previousPoint = points[points.length - 2];
+  const historyPath = useMemo(() => {
+    let path = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length - 1; i++) {
+      path += curveSegment(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+    }
+    return path;
+  }, [points]);
+
+  // La curva y el punto comparten la misma altura animada. El trazado histórico es estático.
+  const lastX = lastPoint.x;
+  const lastY = lastPoint.y;
+  const startX = previousPoint?.x ?? lastX;
+  const startY = previousPoint?.y ?? lastY;
+  const movingY = useDerivedValue(() => PLOT_HEIGHT + (lastY - PLOT_HEIGHT) * rise.value);
+  const tail = useDerivedValue(() =>
+    `M ${startX} ${startY}` + curveSegment(startX, startY, lastX, movingY.value));
+  const lineProps = useAnimatedProps(() => ({ d: tail.value, opacity: opacity.value }));
+  const fillProps = useAnimatedProps(() => ({
+    d: `${tail.value} L ${lastX} ${PLOT_HEIGHT} L ${startX} ${PLOT_HEIGHT} Z`,
+    opacity: opacity.value,
+  }));
+  const markerStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: movingY.value - lastY }],
+  }));
+  const color = '#F3F319';
+  const tickStep = Math.abs(ticks[0].value - ticks[1].value);
 
   return (
     <View style={{ width, height: HEIGHT }}>
       <Svg width={width} height={HEIGHT}>
         <Defs>
-          <LinearGradient id="plotFill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor={color} stopOpacity={0.24} />
-            <Stop offset="100%" stopColor={color} stopOpacity={0.02} />
+          <LinearGradient id="plotFill" gradientUnits="userSpaceOnUse" x1={0} y1={-16} x2={0} y2={284}>
+            <Stop offset="0%" stopColor="rgba(243,243,25,0.2)" stopOpacity={1} />
+            <Stop offset="100%" stopColor={color} stopOpacity={0.1} />
           </LinearGradient>
         </Defs>
         <G transform={`translate(${LEFT} ${TOP})`}>
           {ticks.map(({ y, value }, index) => (
             <G key={index}>
-              <Line x1={0} y1={y} x2={plotWidth} y2={y} stroke={axis} strokeOpacity={0.3} strokeDasharray="6 4" />
-              <SvgText x={-6} y={y + 4} textAnchor="end" fontSize={11} fill={axis}>
-                {`${formatValue(value)}${metric === 'weight' ? ' kg' : ''}`}
+              <Line x1={0} y1={y} x2={plotWidth} y2={y} stroke={color} strokeOpacity={0.3} strokeDasharray="6 4" />
+              <SvgText x={-12} y={y} textAnchor="end" fontSize={12} fill={color} fillOpacity={0.8}>
+                {`${index === 0 || index === ticks.length - 1 ? value : formatTick(value, tickStep)}${metric === 'weight' ? 'kg' : ''}`}
               </SvgText>
             </G>
           ))}
-          {Array.from({ length: gridCount + 1 }, (_, index) => {
-            const x = plotWidth * index / gridCount;
-            return <Line key={index} x1={x} x2={x} y1={0} y2={PLOT_HEIGHT} stroke={axis} strokeOpacity={0.2} strokeDasharray="6 4" />;
-          })}
-          {points.length > 1 && (
+          <Path d={verticalGrid} fill="none" stroke={color} strokeOpacity={0.3} strokeDasharray="6 4" />
+          {points.length > 2 && (
             <>
-              <Path d={`${curve} L ${lastPoint.x} ${zeroY} L 0 ${zeroY} Z`} fill="url(#plotFill)" />
-              <Path d={curve} fill="none" stroke={color} strokeWidth={2} />
+              <Path d={`${historyPath} L ${startX} ${PLOT_HEIGHT} L 0 ${PLOT_HEIGHT} Z`} fill="url(#plotFill)" />
+              <Path d={historyPath} fill="none" stroke={color} strokeOpacity={0.2} strokeWidth={3} />
+            </>
+          )}
+          {previousPoint && (
+            <>
+              <AnimatedPath animatedProps={fillProps} fill="url(#plotFill)" />
+              <AnimatedPath animatedProps={lineProps} fill="none" stroke={color} strokeOpacity={0.2} strokeWidth={3} />
             </>
           )}
           {points.slice(0, -1).map(point => (
-            <Marker key={point.index} point={point} label={sparse} color={color} isDark={isDark} />
+            <Marker key={point.index} point={point} plotWidth={plotWidth} />
           ))}
         </G>
       </Svg>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {
-        opacity: reveal,
-        transform: [{ translateY: reveal.interpolate({ inputRange: [0, 1], outputRange: [zeroY - lastPoint.y, 0] }) }],
-      }]}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, markerStyle]}>
         <Svg width={width} height={HEIGHT}>
           <G transform={`translate(${LEFT} ${TOP})`}>
-            <Marker point={lastPoint} label color={color} isDark={isDark} />
+            <Marker point={lastPoint} plotWidth={plotWidth} />
           </G>
         </Svg>
       </Animated.View>
@@ -118,18 +123,35 @@ const Plot = memo(function Plot({ data, metric, width, isDark, animationKey }) {
   );
 });
 
-export default function ProgressChart({ data, viewMode, periodSelector, emptyMessage, isDark, animationKey }) {
+export default function ProgressChart({ data, viewMode, periodSelector, emptyMessage, isDark, animationKey, pendingEntry }) {
   const [width, setWidth] = useState(0);
   const metric = viewMode === 'Peso' ? 'weight' : 'reps';
-  const hasData = useMemo(() => data.some(entry => Number.isFinite(entry?.[metric])), [data, metric]);
+  const plot = useMemo(() => buildProgressPlot(data, metric, width - LEFT, PLOT_HEIGHT), [data, metric, width]);
+  const opacity = useSharedValue(1);
+  const rise = useSharedValue(1);
+  useLayoutEffect(() => {
+    const savedId = pendingEntry.current;
+    pendingEntry.current = null;
+    if (savedId && savedId === data[data.length - 1]?.entryId) {
+      opacity.value = 0;
+      rise.value = 0;
+      const easing = Easing.inOut(Easing.ease);
+      opacity.value = withTiming(1, { duration: FADE_MS, easing });
+      rise.value = withDelay(FADE_MS, withTiming(1, { duration: RISE_MS, easing }));
+    } else {
+      opacity.value = 1;
+      rise.value = 1;
+    }
+    return () => { cancelAnimation(opacity); cancelAnimation(rise); };
+  }, [animationKey, data, metric, pendingEntry, opacity, rise]);
   return (
     <View
       onLayout={event => setWidth(Math.floor(event.nativeEvent.layout.width))}
       style={[styles.container, { backgroundColor: isDark ? 'rgba(70,77,79,0.42)' : 'rgba(229,231,235,0.65)' }]}
     >
-      {hasData ? (
+      {plot ? (
         <>
-          {width > LEFT + RIGHT && <Plot data={data} metric={metric} width={width} isDark={isDark} animationKey={animationKey} />}
+          <Plot plot={plot} metric={metric} width={width} opacity={opacity} rise={rise} />
           {periodSelector}
         </>
       ) : (
@@ -142,6 +164,6 @@ export default function ProgressChart({ data, viewMode, periodSelector, emptyMes
 }
 
 const styles = StyleSheet.create({
-  container: { alignSelf: 'stretch', marginVertical: 16, borderRadius: 16 },
+  container: { alignSelf: 'stretch', marginVertical: 16, marginRight: 8, borderRadius: 16 },
   empty: { textAlign: 'center', marginVertical: 16 },
 });

@@ -47,6 +47,7 @@ export default function ProgressScreen() {
   const [toFailure, setToFailure] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const isSubmitting = useRef(false);
+  const pendingChartEntry = useRef(null);
 
   const [allExercises, setAllExercises] = useState([]);
   const [allProgresses, setAllProgresses] = useState([]);
@@ -153,6 +154,7 @@ export default function ProgressScreen() {
 
     try {
       const updatedHistory = await addProgress(selectedExercise, entry);
+      pendingChartEntry.current = updatedHistory[updatedHistory.length - 1].entryId;
       setAllProgresses(current => [
         ...current.filter(progress => progress.exerciseId !== selectedExercise),
         ...updatedHistory,
@@ -410,6 +412,7 @@ export default function ProgressScreen() {
 
             <ProgressChart
               key={selectedExercise}
+              pendingEntry={pendingChartEntry}
               animationKey={`${selectedExercise}-${isFilterActive ? 'header' : period}-${rangeLabel ?? 'all'}`}
               data={dataAsc}
               viewMode="Peso"
