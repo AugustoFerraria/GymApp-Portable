@@ -21,6 +21,13 @@ test('con registros recientes todos los períodos quedan habilitados', () => {
   assert.ok(Object.values(getAvailableProgressPeriods(data, now)).every(Boolean));
 });
 
+test('un registro futuro o sin fecha no habilita un período aunque se grafique en All', () => {
+  const data = [entry(new Date(2026, 9, 8)), { weight: 0 }, null, { weight: Infinity, date: now }];
+  assert.deepEqual(getAvailableProgressPeriods(data, now), {
+    all: true, year: false, sixMonths: false, twoMonths: false, month: false, custom: true,
+  });
+});
+
 test('All sigue disponible aunque todos los registros sean de hace más de un año', () => {
   const data = [entry(new Date(2020, 0, 1, 12))];
   assert.deepEqual(getAvailableProgressPeriods(data, now), {

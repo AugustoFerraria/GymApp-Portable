@@ -1,11 +1,10 @@
-import React, { useState, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   View,
   Text,
   TextInput,
   StyleSheet,
   Button,
-  Alert,
   ScrollView,
   TouchableOpacity,
   Switch,
@@ -35,6 +34,7 @@ import {
   getAvailableProgressPeriods,
   hasProgressChartData,
 } from "../domain/progressDateRange";
+import { parseProgressInput } from "../domain/progressInput";
 import { addProgress, getProgresses } from "../data/progressRepository";
 
 export default function ProgressScreen() {
@@ -49,10 +49,9 @@ export default function ProgressScreen() {
   const isSubmitting = useRef(false);
 
   const [allExercises, setAllExercises] = useState([]);
-  const [dropdownExercises, setDropdownExercises] = useState([]);
+  const [allProgresses, setAllProgresses] = useState([]);
 
   const [selectedExercise, setSelectedExercise] = useState("");
-  const [data, setData] = useState([]);
   const [error, setError] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -86,61 +85,19 @@ export default function ProgressScreen() {
     const requestId = ++refreshRequestId.current;
 
     try {
-      const mode = await getExercisesSortMode();
-
-      // Base: SIEMPRE custom sagrado
-      const customOrdered = await getExercises();
-
-      // Vista: respeta el modo global
-      const viewExercises =
-        mode === SORT_MODE.CUSTOM
-          ? customOrdered
-          : sortExercises(customOrdered, mode);
-
-      const allProg = await getProgresses();
+      const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises()]);
+      const progresses = await getProgresses();
       if (requestId !== refreshRequestId.current) return;
 
-      setAllExercises(viewExercises);
-
-      const eligible = getExercisesWithProgressInRange(viewExercises, allProg, headerDateRange);
-      setDropdownExercises(eligible);
-
-      // Si el seleccionado no está en el nuevo dropdown, limpiar.
-      const stillValid = eligible.some(
-        exercise => exercise.id === selectedExercise
-      );
-      if (selectedExercise && !stillValid) {
-        setSelectedExercise("");
-        setData([]);
-        setDropdownOpen(false);
-        setError("");
-        return;
-      }
-
-      // Keep the full history; chart and table share the same derived date filter.
-      if (selectedExercise) {
-        const allForExercise = allProg.filter(
-          progress => progress.exerciseId === selectedExercise
-        );
-        setData(allForExercise);
-        if (!headerDateRange) {
-          // Validate against the newly loaded history, not the previous exercise.
-          setPeriod(currentPeriod => {
-            if (currentPeriod === 'all') return currentPeriod;
-            const range = getProgressDateRange(currentPeriod, filterStart, filterEnd);
-            return hasProgressChartData(allForExercise, range) ? currentPeriod : 'all';
-          });
-        }
-      } else {
-        setData([]);
-      }
+      setAllExercises(mode === SORT_MODE.CUSTOM ? customOrdered : sortExercises(customOrdered, mode));
+      setAllProgresses(progresses);
       setError("");
     } catch {
       if (requestId === refreshRequestId.current) {
         setError("No se pudieron cargar los datos de progreso.");
       }
     }
-  }, [selectedExercise, headerDateRange, filterStart, filterEnd]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -152,19 +109,34 @@ export default function ProgressScreen() {
     }, [refresh])
   );
 
+  const dropdownExercises = useMemo(
+    () => getExercisesWithProgressInRange(allExercises, allProgresses, headerDateRange),
+    [allExercises, allProgresses, headerDateRange]
+  );
+  const selectionAvailable = dropdownExercises.some(exercise => exercise.id === selectedExercise);
+  const data = useMemo(
+    () => selectionAvailable ? allProgresses.filter(entry => entry.exerciseId === selectedExercise) : [],
+    [allProgresses, selectedExercise, selectionAvailable]
+  );
+  useEffect(() => {
+    if (selectedExercise && !selectionAvailable) {
+      setSelectedExercise("");
+      setDropdownOpen(false);
+    }
+    if (!headerDateRange && period !== 'all') {
+      const range = getProgressDateRange(period, filterStart, filterEnd);
+      if (!hasProgressChartData(data, range)) setPeriod('all');
+    }
+  }, [selectedExercise, selectionAvailable, headerDateRange, period, filterStart, filterEnd, data]);
+
   const handleAdd = async () => {
-    if (!selectedExercise) {
-      Alert.alert("Atención", "Debes seleccionar un ejercicio.");
+    if (!selectionAvailable) {
+      setError("Debes seleccionar un ejercicio.");
       return;
     }
-    const w = parseFloat(weight);
-    if (!weight.trim() || isNaN(w)) {
-      Alert.alert("Atención", "Debes ingresar un peso válido.");
-      return;
-    }
-    const r = parseInt(reps, 10);
-    if (!reps.trim() || isNaN(r)) {
-      Alert.alert("Atención", "Debes ingresar un número de repeticiones válido.");
+    const parsed = parseProgressInput(weight, reps);
+    if (parsed.error) {
+      setError(parsed.error);
       return;
     }
     if (isSubmitting.current) return;
@@ -174,22 +146,24 @@ export default function ProgressScreen() {
 
     const entry = {
       date: new Date().toISOString(),
-      weight: w,
-      reps: r,
+      weight: parsed.weight,
+      reps: parsed.reps,
       failure: toFailure,
     };
 
     try {
-      const updatedAll = await addProgress(selectedExercise, entry);
-      setData(updatedAll);
-      if (isFilterActive) await refresh();
+      const updatedHistory = await addProgress(selectedExercise, entry);
+      setAllProgresses(current => [
+        ...current.filter(progress => progress.exerciseId !== selectedExercise),
+        ...updatedHistory,
+      ]);
 
       setWeight("");
       setReps("");
       setToFailure(false);
       setError("");
     } catch {
-      Alert.alert("Error", "No se pudo guardar el progreso. Intenta nuevamente.");
+      setError("No se pudo guardar el progreso. Intenta nuevamente.");
     } finally {
       isSubmitting.current = false;
       setSubmitting(false);
@@ -243,7 +217,7 @@ export default function ProgressScreen() {
   const applyRange = useCallback(() => {
     setRangeError("");
     if (!tempStart || !tempEnd) {
-      Alert.alert("Atención", "Seleccioná fecha desde y hasta.");
+      setRangeError("Seleccioná fecha desde y hasta.");
       return;
     }
     const s = new Date(tempStart);
@@ -252,7 +226,7 @@ export default function ProgressScreen() {
     e.setHours(0, 0, 0, 0);
 
     if (e < s) {
-      Alert.alert("Atención", "La fecha 'hasta' no puede ser anterior a 'desde'.");
+      setRangeError("La fecha 'hasta' no puede ser anterior a 'desde'.");
       return;
     }
 
@@ -335,114 +309,125 @@ export default function ProgressScreen() {
         </View>
       )}
 
-      <ScrollView contentContainerStyle={[styles.content, { backgroundColor: bgScreen }]}>
-        <Text style={[styles.label, { color: labelColor }]}>Ejercicio:</Text>
+      <ProgressTable
+        data={dataDesc}
+        isDark={isDark}
+        labelColor={labelColor}
+        contentContainerStyle={styles.content}
+        header={(
+          <>
+            <Text style={[styles.label, { color: labelColor }]}>Ejercicio:</Text>
 
-        <View style={styles.dropdownWrapper}>
-          <TouchableOpacity
-            style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
-            onPress={() => {
-              if (!dropdownExercises.length) return;
-              setDropdownOpen(o => !o);
-            }}
-          >
-            <Text
-              style={[
-                styles.dropdownBtnText,
-                { color: selectedExercise ? inputTextColor : placeholderColor },
-              ]}
-            >
-              {displayLabel}
-            </Text>
-
-            <Icon
-              name={dropdownOpen ? "keyboard-arrow-up" : "keyboard-arrow-down"}
-              color={placeholderColor}
-              size={24}
-            />
-          </TouchableOpacity>
-
-          {dropdownOpen && (
-            <ScrollView
-              style={[styles.dropdownContainer, { backgroundColor: bgScreen, borderColor }]}
-              nestedScrollEnabled
-            >
-              {dropdownExercises.map(opt => (
-                <TouchableOpacity
-                  key={opt.id}
-                  style={[styles.dropdownItem, { backgroundColor: cardBg }]}
-                  onPress={() => {
-                    setSelectedExercise(opt.id);
-                    setDropdownOpen(false);
-                  }}
+            <View style={styles.dropdownWrapper}>
+              <TouchableOpacity
+                style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
+                disabled={submitting}
+                onPress={() => {
+                  if (!dropdownExercises.length) return;
+                  setDropdownOpen(o => !o);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.dropdownBtnText,
+                    { color: selectedExercise ? inputTextColor : placeholderColor },
+                  ]}
                 >
-                  <Text style={[styles.dropdownItemText, { color: labelColor }]}>
-                    {opt.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          )}
-        </View>
+                  {displayLabel}
+                </Text>
 
-        <TextInput
-          style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
-          placeholder="Peso (kg)"
-          placeholderTextColor={placeholderColor}
-          keyboardType="numeric"
-          value={weight}
-          onChangeText={setWeight}
-        />
-        <TextInput
-          style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
-          placeholder="Repeticiones"
-          placeholderTextColor={placeholderColor}
-          keyboardType="numeric"
-          value={reps}
-          onChangeText={setReps}
-        />
+                <Icon
+                  name={dropdownOpen ? "keyboard-arrow-up" : "keyboard-arrow-down"}
+                  color={placeholderColor}
+                  size={24}
+                />
+              </TouchableOpacity>
 
-        <View style={styles.switchRow}>
-          <Text style={[styles.switchLabel, { color: labelColor }]}>Llegó al fallo</Text>
-          <Switch
-            value={toFailure}
-            onValueChange={setToFailure}
-            trackColor={{ false: isDark ? "#777" : "#ccc", true: "#ff0000a2" }}
-            thumbColor={toFailure ? "#fff" : isDark ? "#eee" : "#fff"}
-          />
-        </View>
+              {dropdownOpen && (
+                <ScrollView
+                  style={[styles.dropdownContainer, { backgroundColor: bgScreen, borderColor }]}
+                  nestedScrollEnabled
+                >
+                  {dropdownExercises.map(opt => (
+                    <TouchableOpacity
+                      key={opt.id}
+                      disabled={submitting}
+                      style={[styles.dropdownItem, { backgroundColor: cardBg }]}
+                      onPress={() => {
+                        setSelectedExercise(opt.id);
+                        setDropdownOpen(false);
+                      }}
+                    >
+                      <Text style={[styles.dropdownItemText, { color: labelColor }]}>
+                        {opt.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
+            </View>
 
-        <View style={styles.btnWrapper}>
-          <Button
-            title="Agregar registro"
-            onPress={handleAdd}
-            color="#FFD700"
-            disabled={submitting}
-          />
-        </View>
-
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        <ProgressChart
-          key={selectedExercise}
-          animationKey={`${selectedExercise}-${isFilterActive ? 'header' : period}-${rangeLabel ?? 'all'}`}
-          data={dataAsc}
-          viewMode="Peso"
-          isDark={isDark}
-          emptyMessage={selectedExercise ? 'No hay registros en este período' : 'Selecciona un ejercicio para ver su progreso'}
-          periodSelector={
-            !isFilterActive && <ProgressPeriodSelector
-              period={period}
-              availablePeriods={availablePeriods}
-              onSelect={selectPeriod}
-              rangeLabel={rangeLabel}
-              isDark={isDark}
+            <TextInput
+              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
+              editable={!submitting}
+              placeholder="Peso (kg)"
+              placeholderTextColor={placeholderColor}
+              keyboardType="numeric"
+              value={weight}
+              onChangeText={setWeight}
             />
-          }
-        />
+            <TextInput
+              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
+              editable={!submitting}
+              placeholder="Repeticiones"
+              placeholderTextColor={placeholderColor}
+              keyboardType="numeric"
+              value={reps}
+              onChangeText={setReps}
+            />
 
-        <ProgressTable data={dataDesc} isDark={isDark} labelColor={labelColor} />
-      </ScrollView>
+            <View style={styles.switchRow}>
+              <Text style={[styles.switchLabel, { color: labelColor }]}>Llegó al fallo</Text>
+              <Switch
+                disabled={submitting}
+                value={toFailure}
+                onValueChange={setToFailure}
+                trackColor={{ false: isDark ? "#777" : "#ccc", true: "#ff0000a2" }}
+                thumbColor={toFailure ? "#fff" : isDark ? "#eee" : "#fff"}
+              />
+            </View>
+
+            <View style={styles.btnWrapper}>
+              <Button
+                title="Agregar registro"
+                onPress={handleAdd}
+                color="#FFD700"
+                disabled={submitting}
+              />
+            </View>
+
+            {error ? <Text accessibilityLiveRegion="polite" style={styles.errorText}>{error}</Text> : null}
+
+            <ProgressChart
+              key={selectedExercise}
+              animationKey={`${selectedExercise}-${isFilterActive ? 'header' : period}-${rangeLabel ?? 'all'}`}
+              data={dataAsc}
+              viewMode="Peso"
+              isDark={isDark}
+              emptyMessage={selectedExercise ? 'No hay registros en este período' : 'Selecciona un ejercicio para ver su progreso'}
+              periodSelector={
+                !isFilterActive && <ProgressPeriodSelector
+                  period={period}
+                  availablePeriods={availablePeriods}
+                  onSelect={selectPeriod}
+                  rangeLabel={rangeLabel}
+                  isDark={isDark}
+                />
+              }
+            />
+          </>
+        )}
+      />
 
       {/* Modal rango de fechas (SIN oscurecer fondo) */}
       <DateRangeModal

@@ -3,13 +3,38 @@ import { STORAGE_KEYS } from '../../../infrastructure/storage/storageKeys';
 import { enqueueStorageOperation } from '../../../infrastructure/storage/storageMutationQueue';
 import { getExercises } from '../../exercises/data/exerciseRepository';
 
-async function getRoutinesUnlocked() {
-  const json = await storageClient.getItem(STORAGE_KEYS.routines);
-  return json ? JSON.parse(json) : [];
+function hasId(id) {
+  return (typeof id === 'string' && id !== '') || Number.isSafeInteger(id);
 }
 
-async function resolveExerciseNames(routines) {
-  if (!routines.length) return routines;
+function isCountField(value) {
+  return value == null || typeof value === 'number' || typeof value === 'string';
+}
+
+function isRoutine(routine) {
+  return hasId(routine?.id) &&
+    (routine.name == null || typeof routine.name === 'string') &&
+    (routine.description == null || typeof routine.description === 'string') &&
+    (routine.exercises == null || (Array.isArray(routine.exercises) && routine.exercises.every(entry =>
+      hasId(entry?.exerciseId ?? entry?.id) &&
+      (entry.name == null || typeof entry.name === 'string') &&
+      isCountField(entry.series ?? entry.sets) && isCountField(entry.reps)
+    )));
+}
+
+async function getRoutinesUnlocked() {
+  const json = await storageClient.getItem(STORAGE_KEYS.routines);
+  const routines = json === null ? [] : JSON.parse(json);
+  if (!Array.isArray(routines)) {
+    throw new TypeError('La lista de rutinas guardada es inválida.');
+  }
+  return routines;
+}
+
+async function resolveExerciseNames(storedRoutines) {
+  // Conservar los registros ilegibles en disco al editar otras rutinas.
+  const routines = storedRoutines.filter(isRoutine);
+  if (!routines.some(routine => routine.exercises?.length)) return routines;
 
   // The catalog owns exercise names; routine entries only own their training settings.
   // Resolve on read, so old snapshots cannot undo a rename or require a migration.
@@ -19,7 +44,7 @@ async function resolveExerciseNames(routines) {
     return {
       ...routine,
       exercises: routine.exercises.map(entry => {
-        const exercise = exercisesById.get(entry.id);
+        const exercise = exercisesById.get(entry.exerciseId ?? entry.id);
         return exercise ? { ...entry, name: exercise.name } : entry;
       }),
     };
@@ -34,6 +59,8 @@ export async function getRoutines() {
 export function saveRoutine(routine) {
   return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
     const routines = await getRoutinesUnlocked();
+    if (!isRoutine(routine)) throw new TypeError('La rutina es inválida.');
+    if (routines.some(item => item?.id === routine.id)) throw new Error('La rutina ya existe.');
     routines.push(routine);
     await storageClient.setItem(
       STORAGE_KEYS.routines,
@@ -45,27 +72,30 @@ export function saveRoutine(routine) {
 export function deleteRoutine(routineId) {
   return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
     const routines = await getRoutinesUnlocked();
-    const filtered = routines.filter(routine => routine.id !== routineId);
+    const filtered = routines.filter(routine => routine?.id !== routineId || !isRoutine(routine));
+    const result = await resolveExerciseNames(filtered);
 
-    await storageClient.setItem(
-      STORAGE_KEYS.routines,
-      JSON.stringify(filtered)
-    );
-    return filtered;
-  }).then(resolveExerciseNames);
+    if (filtered.length !== routines.length) {
+      await storageClient.setItem(STORAGE_KEYS.routines, JSON.stringify(filtered));
+    }
+    return result;
+  });
 }
 
 export function updateRoutine(updatedRoutine) {
   return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
     const routines = await getRoutinesUnlocked();
-    const updated = routines.map(routine =>
-      routine.id === updatedRoutine.id ? updatedRoutine : routine
-    );
+    const index = routines.findIndex(routine => routine?.id === updatedRoutine.id && isRoutine(routine));
+    if (index === -1) return resolveExerciseNames(routines);
+    const draft = { ...routines[index], ...updatedRoutine };
+    if (!isRoutine(draft)) throw new TypeError('La rutina es inválida.');
+    routines[index] = draft;
+    const result = await resolveExerciseNames(routines);
 
     await storageClient.setItem(
       STORAGE_KEYS.routines,
-      JSON.stringify(updated)
+      JSON.stringify(routines)
     );
-    return updated;
-  }).then(resolveExerciseNames);
+    return result;
+  });
 }

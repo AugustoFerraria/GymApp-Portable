@@ -4,7 +4,8 @@ import { saveExercisesOrder, saveExercise, getExercises } from '../../src/featur
 import { saveRoutine, getRoutines } from '../../src/features/routines/data/routineRepository.js';
 import { addProgress, getProgress, getProgresses } from '../../src/features/progress/data/progressRepository.js';
 import { getProgressDateRange, filterProgressByDateRange, getExercisesWithProgressInRange } from '../../src/features/progress/domain/progressDateRange.js';
-import { resetStorage } from '../support/asyncStorage.mjs';
+import { STORAGE_KEYS } from '../../src/infrastructure/storage/storageKeys.js';
+import storage, { resetStorage } from '../support/asyncStorage.mjs';
 
 beforeEach(() => resetStorage());
 test('ejercicio, rutina e historial se guardan sin interferir; gráfico y tabla usan el mismo período', async () => {
@@ -17,7 +18,8 @@ test('ejercicio, rutina e historial se guardan sin interferir; gráfico y tabla 
     await addProgress(exercise.id, { date: new Date(2026, month - 1, 6, 12).toISOString(), weight, reps: 8 });
   }
   assert.deepEqual(await getExercises(), [exercise]);
-  assert.deepEqual(await getRoutines(), [routine]);
+  assert.deepEqual(await getRoutines(), [{ ...routine, exercises: [{ ...routine.exercises[0], name: exercise.name }] }]);
+  assert.deepEqual(JSON.parse(await storage.getItem(STORAGE_KEYS.routines)), [routine]);
   const history = await getProgress(exercise.id);
   const range = getProgressDateRange('month', null, null, new Date(2026, 9, 6, 12));
   const visible = filterProgressByDateRange(history, range);

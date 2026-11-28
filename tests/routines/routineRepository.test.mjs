@@ -44,3 +44,45 @@ test('informa JSON corrupto sin sobrescribirlo; la cola se recupera', async () =
   assert.deepEqual(await repository.getRoutines(), [first]);
 });
 
+test('un formato guardado inválido no llega a las pantallas ni se sobrescribe al crear una rutina', async () => {
+  for (const invalid of [null, {}]) {
+    const stored = JSON.stringify(invalid);
+    resetStorage({ [keys.routines]: stored });
+    await assert.rejects(repository.getRoutines(), TypeError);
+    await assert.rejects(repository.saveRoutine(second), TypeError);
+    assert.equal(await storage.getItem(keys.routines), stored);
+  }
+});
+
+test('las rutinas ilegibles no impiden editar las demás ni se pierden en disco', async () => {
+  const unreadable = [null, { ...first, exercises: [null] }, { ...first, name: {} }];
+  resetStorage({ [keys.routines]: JSON.stringify([...unreadable, second]) });
+  assert.deepEqual(await repository.getRoutines(), [second]);
+  await repository.saveRoutine({ ...first, id: 'extra' });
+  const updated = { ...second, name: 'Actualizada' };
+  await repository.updateRoutine(updated);
+  await repository.deleteRoutine('extra');
+  assert.deepEqual(JSON.parse(await storage.getItem(keys.routines)), [...unreadable, updated]);
+});
+
+test('un id repetido no crea otra rutina y editar conserva campos históricos', async () => {
+  const old = { ...first, category: 'Fuerza' };
+  await repository.saveRoutine(old);
+  await assert.rejects(repository.saveRoutine({ ...second, id: first.id }), /ya existe/);
+  await repository.updateRoutine({ ...first, name: 'Nombre nuevo' });
+  assert.deepEqual(await repository.getRoutines(), [{ ...old, name: 'Nombre nuevo' }]);
+});
+
+test('si falla la consulta del catálogo, editar y borrar no aplican cambios parciales', async t => {
+  const stored = JSON.stringify([first, second]);
+  resetStorage({ [keys.routines]: stored });
+  const read = storage.getItem.bind(storage);
+  t.mock.method(storage, 'getItem', async key => {
+    if (key === keys.exercises) throw new Error('Catálogo no disponible');
+    return read(key);
+  });
+  await assert.rejects(repository.updateRoutine({ ...first, name: 'Modificada' }), /Catálogo/);
+  await assert.rejects(repository.deleteRoutine(second.id), /Catálogo/);
+  assert.equal(await read(keys.routines), stored);
+});
+

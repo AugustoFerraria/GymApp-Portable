@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { FlatList, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import ScreenBackground from '../../../shared/components/ScreenBackground';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
@@ -6,14 +6,9 @@ import { useAppTheme } from '../../../shared/theme/ThemeContext';
 
 export default function ExerciseScreen({ navigation, route }) {
   const { routine } = route.params;
-  const [exercises, setExercises] = useState([]);
+  const exercises = Array.isArray(routine?.exercises) ? routine.exercises : [];
   const { isDark } = useAppTheme();
 
-  useEffect(() => {
-    setExercises(routine?.exercises || []);
-  }, [routine]);
-
-    // colores dinámicos
   const cardBg    = isDark ? '#131922' : '#FFFFFF';
   const nameColor = isDark ? '#FFFFFF' : '#111827';
   const subColor  = isDark ? '#9AA4B2' : '#666666';
@@ -22,7 +17,7 @@ export default function ExerciseScreen({ navigation, route }) {
     <ScreenBackground>
       <FlatList
         data={exercises}
-        keyExtractor={item => item.id}
+        keyExtractor={(item, index) => `${item.id ?? item.exerciseId}-${index}`}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -35,7 +30,7 @@ export default function ExerciseScreen({ navigation, route }) {
               {item.name}
             </Text>
             <Text style={[styles.sub,  { color: subColor }]}>
-              {item.series} series – {item.reps} repeticiones
+              {item.series ?? item.sets} series – {item.reps} repeticiones
             </Text>
           </TouchableOpacity>
         )}

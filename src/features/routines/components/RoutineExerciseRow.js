@@ -31,7 +31,7 @@ export default function RoutineExerciseRow({
 
       <View style={styles.content}>
         <Text style={[styles.cardText, { color: textColor }]}>
-          {item.name} — {item.series} series – {item.reps} {repetitionsLabel}
+          {item.name} — {item.series ?? item.sets} series – {item.reps} {repetitionsLabel}
         </Text>
       </View>
 
@@ -39,7 +39,7 @@ export default function RoutineExerciseRow({
         <Icon name="edit" color="#2E86FF" size={24} />
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => onRemove(item.id)} style={styles.removeButton}>
+      <TouchableOpacity onPress={() => onRemove(item)} style={styles.removeButton}>
         <Text style={styles.remove}>✕</Text>
       </TouchableOpacity>
     </View>

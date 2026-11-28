@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   Button,
   StyleSheet,
-  Alert,
 } from 'react-native';
+import { Alert } from '../../../shared/feedback/appAlert';
 import { MaterialIcons as Icon } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { getExercises } from '../../exercises/data/exerciseRepository';
+import useRoutineExerciseOptions from '../hooks/useRoutineExerciseOptions';
+import { parseRoutineCount } from '../domain/parseRoutineCount';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import ExercisePickerModal from '../components/ExercisePickerModal';
@@ -25,7 +25,7 @@ export default function CreateRoutineScreen({ navigation }) {
 
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
-  const [allExercises, setAllExercises]         = useState([]); // [{label, value}]
+  const allExercises = useRoutineExerciseOptions();
   const [seleccion, setSeleccion]               = useState(null); // id ejercicio
   const [seriesInput, setSeriesInput]           = useState('');
   const [repsInput, setRepsInput]               = useState('');
@@ -68,36 +68,26 @@ export default function CreateRoutineScreen({ navigation }) {
     });
   }, [navigation]);
 
-  // Carga ejercicios (catálogo)
-  useFocusEffect(useCallback(() => {
-    (async () => {
-      const arr = await getExercises();
-      setAllExercises(arr.map(e => ({ label: e.name, value: e.id })));
-    })();
-  }, []));
-
-  const displayLabel = seleccion
-    ? allExercises.find(e => e.value === seleccion)?.label
-    : 'Selecciona ejercicio';
+  const selectedExercise = allExercises.find(e => e.value === seleccion);
+  const displayLabel = selectedExercise?.label ?? 'Selecciona ejercicio';
 
   const handleAddExercise = () => {
-    const s = parseInt(seriesInput, 10);
-    const r = parseInt(repsInput, 10);
-    if (!seleccion || isNaN(s) || s <= 0 || isNaN(r) || r <= 0) {
+    const s = parseRoutineCount(seriesInput);
+    const r = parseRoutineCount(repsInput);
+    if (!selectedExercise || s === null || r === null) {
       return Alert.alert('Atención', 'Selecciona ejercicio, series y repeticiones válidas.');
     }
     if (routineExercises.some(e => e.id === seleccion)) {
       return Alert.alert('Atención', 'Ese ejercicio ya está en la rutina.');
     }
-    const { label } = allExercises.find(e => e.value === seleccion);
-    setRoutineExercises(prev => [...prev, { id: seleccion, name: label, series: s, reps: r }]);
+    setRoutineExercises(prev => [...prev, { id: seleccion, name: selectedExercise.label, series: s, reps: r }]);
     setSeleccion(null);
     setSeriesInput('');
     setRepsInput('');
   };
 
-  const handleRemove = (id) =>
-    setRoutineExercises(prev => prev.filter(e => e.id !== id));
+  const handleRemove = (item) =>
+    setRoutineExercises(prev => prev.filter(e => e !== item));
 
   const openEdit = (item) => {
     setEditingItem(item);
@@ -107,9 +97,9 @@ export default function CreateRoutineScreen({ navigation }) {
   };
 
   const saveEdit = () => {
-    const s = parseInt(editSeries, 10);
-    const r = parseInt(editReps, 10);
-    if (isNaN(s) || s <= 0 || isNaN(r) || r <= 0) {
+    const s = parseRoutineCount(editSeries);
+    const r = parseRoutineCount(editReps);
+    if (s === null || r === null) {
       return Alert.alert('Atención', 'Series y repeticiones deben ser válidas.');
     }
     setRoutineExercises(prev => prev.map(x => (x.id === editingItem.id ? { ...x, series: s, reps: r } : x)));

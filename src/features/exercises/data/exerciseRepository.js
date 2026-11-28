@@ -8,21 +8,31 @@ function normalizeArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
+function isExercise(item) {
+  return item != null && (typeof item.id === 'string' || Number.isFinite(item.id))
+    && typeof item.name === 'string'
+    && (item.description == null || typeof item.description === 'string');
+}
+
 function reorderByIds(items, ids) {
-  const itemsById = new Map(items.map(item => [item.id, item]));
+  const itemsById = new Map();
+  for (const item of items) {
+    // Los registros ilegibles permanecen en disco y no llegan a la lista nativa.
+    if (isExercise(item) && !itemsById.has(item.id)) {
+      itemsById.set(item.id, item);
+    }
+  }
   const ordered = [];
 
   for (const id of normalizeArray(ids)) {
     const item = itemsById.get(id);
-    if (item) ordered.push(item);
+    if (item) {
+      ordered.push(item);
+      itemsById.delete(id);
+    }
   }
 
-  const orderedIds = new Set(normalizeArray(ids));
-  for (const item of items) {
-    if (!orderedIds.has(item.id)) ordered.push(item);
-  }
-
-  return ordered;
+  return ordered.concat(Array.from(itemsById.values()));
 }
 
 async function getCustomOrderIds() {
@@ -66,82 +76,75 @@ async function ensureSeededExercises() {
  * Devuelve siempre el orden CUSTOM persistido. Esta lectura también siembra y
  * reconcilia los datos, tal como hacía el servicio original.
  */
-async function getExercisesUnlocked() {
-  const exercises = await ensureSeededExercises();
+async function reconcileOrder(exercises) {
   const storedIds = await getCustomOrderIds();
-
-  if (!storedIds) {
-    await setCustomOrderIds(exercises.map(exercise => exercise.id));
-    return exercises;
-  }
-
   const ordered = reorderByIds(exercises, storedIds);
-  await setCustomOrderIds(ordered.map(exercise => exercise.id));
-  await storageClient.setItem(STORAGE_KEYS.exercises, JSON.stringify(ordered));
-
+  if (storedIds?.length !== ordered.length || ordered.some((item, i) => item.id !== storedIds[i])) {
+    await setCustomOrderIds(ordered.map(item => item.id));
+  }
   return ordered;
 }
 
 export function getExercises() {
   return enqueueStorageOperation(
     STORAGE_KEYS.exercises,
-    getExercisesUnlocked
+    async () => reconcileOrder(await ensureSeededExercises())
   );
 }
 
-export function saveExercise(exercise) {
-  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
-    const exercises = await getExercisesUnlocked();
-    const nextExercises = [...exercises, exercise];
+async function writeCatalog(exercises, ids) {
+  const ordered = reorderByIds(exercises, ids);
+  await storageClient.multiSet([
+    [STORAGE_KEYS.exercises, JSON.stringify(exercises)],
+    [STORAGE_KEYS.exerciseCustomOrder, JSON.stringify(ordered.map(item => item.id))],
+  ]);
+  return ordered;
+}
 
-    await setCustomOrderIds(nextExercises.map(item => item.id));
-    await storageClient.setItem(
-      STORAGE_KEYS.exercises,
-      JSON.stringify(nextExercises)
-    );
+function changeCatalog(transform) {
+  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
+    const exercises = await ensureSeededExercises();
+    const ids = await getCustomOrderIds();
+    return writeCatalog(transform(exercises), ids);
+  });
+}
+
+export async function saveExercise(exercise) {
+  await changeCatalog(exercises => {
+    if (!isExercise(exercise)) throw new Error('El ejercicio es inválido.');
+    if (exercises.some(item => item?.id === exercise.id)) {
+      throw new Error('El identificador del ejercicio ya existe.');
+    }
+    return [...exercises, exercise];
   });
 }
 
 export function deleteExercise(exerciseId) {
-  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
-    const exercises = await getExercisesUnlocked();
-    const filtered = exercises.filter(exercise => exercise.id !== exerciseId);
-
-    await setCustomOrderIds(filtered.map(exercise => exercise.id));
-    await storageClient.setItem(
-      STORAGE_KEYS.exercises,
-      JSON.stringify(filtered)
-    );
-    return filtered;
+  return changeCatalog(exercises => {
+    const index = exercises.findIndex(item => isExercise(item) && item.id === exerciseId);
+    return exercises.filter((_, i) => i !== index);
   });
 }
 
 export function updateExercise(updatedExercise) {
-  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
-    const exercises = await getExercisesUnlocked();
-    const updated = exercises.map(exercise =>
-      exercise.id === updatedExercise.id ? updatedExercise : exercise
-    );
+  return changeCatalog(exercises => {
+    if (!isExercise(updatedExercise)) throw new Error('El ejercicio es inválido.');
+    const index = exercises.findIndex(item => isExercise(item) && item.id === updatedExercise.id);
+    return exercises.map((item, i) => i === index ? { ...item, ...updatedExercise } : item);
+  });
+}
 
-    await storageClient.setItem(
-      STORAGE_KEYS.exercises,
-      JSON.stringify(updated)
-    );
-    return updated;
+// Un arrastre sólo cambia el orden: un listado viejo no puede reemplazar el catálogo.
+export function reorderExercises(ids) {
+  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
+    const ordered = reorderByIds(await ensureSeededExercises(), ids);
+    await setCustomOrderIds(ordered.map(item => item.id));
+    return ordered;
   });
 }
 
 export function saveExercisesOrder(exercises) {
-  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
-    const normalized = normalizeArray(exercises);
-
-    await storageClient.setItem(
-      STORAGE_KEYS.exercises,
-      JSON.stringify(normalized)
-    );
-    await setCustomOrderIds(normalized.map(exercise => exercise.id));
-    return normalized;
-  });
+  return enqueueStorageOperation(STORAGE_KEYS.exercises, () => writeCatalog(normalizeArray(exercises), []));
 }
 
 export async function getExercisesSortMode() {

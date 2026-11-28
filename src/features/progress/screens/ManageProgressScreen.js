@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo, useRef } from "react";
 import {
   SafeAreaView,
   View,
@@ -7,10 +7,11 @@ import {
   FlatList,
   TouchableOpacity,
   TextInput,
-  Alert,
   ScrollView,
   Switch,
 } from "react-native";
+import { Alert } from "../../../shared/feedback/appAlert";
+import { parseProgressInput } from "../domain/progressInput";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialIcons as Icon } from '@expo/vector-icons';
 import {
@@ -34,6 +35,10 @@ export default function ManageProgressScreen() {
   const [selectedExercise, setSelectedExercise] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
+  const [error, setError] = useState("");
+  const mutating = useRef(false);
+  const [busy, setBusy] = useState(false);
+
   const [editingKey, setEditingKey] = useState(null);
   const [editWeight, setEditWeight] = useState("");
   const [editReps, setEditReps] = useState("");
@@ -52,27 +57,44 @@ export default function ManageProgressScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      (async () => {
-        setAllProgresses(await getProgresses());
-
-        const mode = await getExercisesSortMode();
-        const customOrdered = await getExercises(); // SIEMPRE custom sagrado
-
-        const viewExercises =
-          mode === SORT_MODE.CUSTOM
-            ? customOrdered
-            : sortExercises(customOrdered, mode);
-
-        setExercises(viewExercises);
-      })();
+      let active = true;
+      async function load() {
+        try {
+          const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises()]);
+          const progresses = await getProgresses();
+          if (!active) return;
+          setExercises(mode === SORT_MODE.CUSTOM ? customOrdered : sortExercises(customOrdered, mode));
+          setAllProgresses(progresses);
+          setError("");
+        } catch {
+          if (active) setError("No se pudieron cargar los registros.");
+        }
+      }
+      load();
+      return () => { active = false; };
     }, [])
   );
 
-  const makeKey = (p) => `${p.exerciseId}__${p.date}`;
+  const displayed = useMemo(() => allProgresses
+    .filter(p => !selectedExercise || p.exerciseId === selectedExercise)
+    .sort((a, b) => new Date(b.date) - new Date(a.date)), [allProgresses, selectedExercise]);
+  const names = useMemo(() => new Map(exercises.map(exercise => [exercise.id, exercise.name])), [exercises]);
 
-  const displayed = allProgresses
-    .filter((p) => !selectedExercise || p.exerciseId === selectedExercise)
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  async function applyChange(operation, message) {
+    if (mutating.current) return;
+    mutating.current = true;
+    setBusy(true);
+    try {
+      setAllProgresses(await operation());
+      setEditingKey(null);
+      setError("");
+    } catch {
+      setError(message);
+    } finally {
+      mutating.current = false;
+      setBusy(false);
+    }
+  }
 
   const handleDelete = (item) => {
     Alert.alert("Confirmar eliminación", "¿Eliminar este progreso?", [
@@ -80,43 +102,39 @@ export default function ManageProgressScreen() {
       {
         text: "Eliminar",
         style: "destructive",
-        onPress: async () => {
-          setAllProgresses(await deleteProgress(item));
-        },
+        onPress: () => applyChange(() => deleteProgress(item), "No se pudo eliminar el registro."),
       },
     ]);
   };
 
   const handleEditStart = (item) => {
-    const key = makeKey(item);
-    setEditingKey(key);
-    setEditWeight(String(item.weight));
-    setEditReps(String(item.reps));
+    setError("");
+    setEditingKey(item.entryId);
+    setEditWeight(String(item.weight ?? ""));
+    setEditReps(String(item.reps ?? ""));
     setEditFailure(Boolean(item.failure));
   };
 
-  const handleEditSave = async (item) => {
-    const w = parseFloat(editWeight);
-    if (!editWeight.trim() || isNaN(w)) {
-      return Alert.alert("Atención", "Debes ingresar un peso válido.");
+  const handleEditSave = item => {
+    const parsed = parseProgressInput(editWeight, editReps);
+    if (parsed.error) {
+      setError(parsed.error);
+      return;
     }
-    const r = parseInt(editReps, 10);
-    if (!editReps.trim() || isNaN(r)) {
-      return Alert.alert("Atención", "Debes ingresar repeticiones válidas.");
-    }
-    setAllProgresses(await updateProgress(item, { weight: w, reps: r, failure: editFailure }));
-    setEditingKey(null);
+    applyChange(
+      () => updateProgress(item, { ...parsed, failure: editFailure }),
+      "No se pudo guardar el cambio. Intenta nuevamente."
+    );
   };
 
   const displayLabel = selectedExercise
-    ? exercises.find((e) => e.id === selectedExercise)?.name
+    ? names.get(selectedExercise)
     : "Todos los ejercicios";
 
   const renderItem = ({ item }) => {
-    const key = makeKey(item);
-    const name = exercises.find((e) => e.id === item.exerciseId)?.name || "—";
+    const name = names.get(item.exerciseId) || "—";
     const date = new Date(item.date).toLocaleDateString();
-    const isEd = editingKey === key;
+    const isEd = editingKey === item.entryId;
 
     return (
       <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
@@ -160,19 +178,19 @@ export default function ManageProgressScreen() {
         <View style={styles.actions}>
           {isEd ? (
             <>
-              <TouchableOpacity onPress={() => handleEditSave(item)}>
+              <TouchableOpacity disabled={busy} onPress={() => handleEditSave(item)}>
                 <Text style={styles.btnText}>Guardar</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setEditingKey(null)}>
+              <TouchableOpacity disabled={busy} onPress={() => setEditingKey(null)}>
                 <Text style={styles.btnText}>Cancelar</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <TouchableOpacity onPress={() => handleEditStart(item)}>
+              <TouchableOpacity disabled={busy} onPress={() => handleEditStart(item)}>
                 <Text style={styles.btnText}>Editar</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => handleDelete(item)}>
+              <TouchableOpacity disabled={busy} onPress={() => handleDelete(item)}>
                 <Text style={[styles.btnText, styles.deleteText]}>Eliminar</Text>
               </TouchableOpacity>
             </>
@@ -233,13 +251,15 @@ export default function ManageProgressScreen() {
         )}
       </View>
 
+      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
       <FlatList
         data={displayed}
-        keyExtractor={makeKey}
+        keyExtractor={item => item.entryId}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
         renderItem={renderItem}
         ListEmptyComponent={
-          <Text style={[styles.empty, { color: subTextColor }]}>No hay progresos</Text>
+          <Text style={[styles.empty, { color: subTextColor }]}>{error ? "" : "No hay progresos"}</Text>
         }
       />
     </SafeAreaView>
@@ -249,6 +269,7 @@ export default function ManageProgressScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   filters: { padding: 16 },
+  error: { color: "#C62828", paddingHorizontal: 16, paddingVertical: 8 },
   list: { padding: 16 },
 
   dropdownBtn: {

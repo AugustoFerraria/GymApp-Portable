@@ -1,43 +1,44 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 
-export default function ProgressTable({ data, isDark, labelColor }) {
+export default function ProgressTable({ data, header, contentContainerStyle, isDark, labelColor }) {
+  const cellStyle = [styles.tableCell, { color: labelColor }];
   return (
-    <View style={styles.table}>
-      <View
-        style={[
-          styles.tableRowHeader,
-          { backgroundColor: isDark ? "#000000ff" : "#f0f0f0" },
-        ]}
-      >
-        <Text style={[styles.tableCell, { color: "#fff" }]}>Fecha</Text>
-        <Text style={[styles.tableCell, { color: "#fff" }]}>Peso</Text>
-        <Text style={[styles.tableCell, { color: "#fff" }]}>Reps</Text>
-        <Text style={[styles.tableCell, { color: "#fff" }]}>Fallo</Text>
-      </View>
-
-      {data.map(entry => (
-        <View
-          key={`${entry.exerciseId ?? ""}-${entry.date}`}
-          style={[styles.tableRow, { backgroundColor: isDark ? "#363636ff" : "#fff" }]}
-        >
-          <Text style={[styles.tableCell, { color: labelColor }]}>
-            {new Date(entry.date).toLocaleDateString()}
-          </Text>
-          <Text style={[styles.tableCell, { color: labelColor }]}>{entry.weight}</Text>
-          <Text style={[styles.tableCell, { color: labelColor }]}>{entry.reps}</Text>
-          <Text style={[styles.tableCell, { color: labelColor }]}>
-            {entry.failure ? "Sí" : "No"}
-          </Text>
+    <FlatList
+      data={data}
+      contentContainerStyle={contentContainerStyle}
+      keyboardShouldPersistTaps="handled"
+      keyExtractor={entry => entry.entryId}
+      ListHeaderComponent={
+        <>
+          {header}
+          <View style={[styles.tableRowHeader, { backgroundColor: isDark ? "#000" : "#f0f0f0" }]}>
+            {["Fecha", "Peso", "Reps", "Fallo"].map(label => (
+              <Text key={label} style={cellStyle}>{label}</Text>
+            ))}
+          </View>
+        </>
+      }
+      renderItem={({ item }) => (
+        <View style={[styles.tableRow, { backgroundColor: isDark ? "#363636" : "#fff" }]}>
+          <Text style={cellStyle}>{new Date(item.date).toLocaleDateString()}</Text>
+          <Text style={cellStyle}>{item.weight}</Text>
+          <Text style={cellStyle}>{item.reps}</Text>
+          <Text style={cellStyle}>{item.failure ? "Sí" : "No"}</Text>
         </View>
-      ))}
-    </View>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  table: { marginTop: 24, borderTopWidth: 1, borderColor: "#CCC" },
-  tableRowHeader: { flexDirection: "row", paddingVertical: 8 },
+  tableRowHeader: {
+    flexDirection: "row",
+    paddingVertical: 8,
+    marginTop: 24,
+    borderTopWidth: 1,
+    borderColor: "#CCC",
+  },
   tableRow: {
     flexDirection: "row",
     paddingVertical: 8,
