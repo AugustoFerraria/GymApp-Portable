@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
-  Alert,
   Vibration,
 } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
@@ -18,7 +17,7 @@ import { Portal, Modal, RadioButton, Button } from 'react-native-paper';
 import {
   getExercises,
   deleteExercise,
-  saveExercisesOrder,
+  reorderExercises,
   getExercisesSortMode,
   saveExercisesSortMode,
 } from '../data/exerciseRepository';
@@ -26,6 +25,7 @@ import { SORT_MODE } from '../constants/sortModes';
 import { sortExercises } from '../domain/sortExercises';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { Alert } from '../../../shared/feedback/appAlert';
 
 export default function ManageExercisesScreen() {
   const navigation = useNavigation();
@@ -42,26 +42,20 @@ export default function ManageExercisesScreen() {
   }, []);
 
   const refreshExercises = useCallback(async () => {
-    const mode = await getExercisesSortMode();
-    setSortMode(mode);
-
-    // getExercises SIEMPRE devuelve el orden CUSTOM sagrado (persistido)
-    const customOrdered = await getExercises();
-
-    if (mode === SORT_MODE.CUSTOM) {
-      setExercises(customOrdered);
-    } else if (mode === SORT_MODE.AZ) {
-      setExercises(sortExercises(customOrdered, SORT_MODE.AZ));
-    } else {
-      setExercises(sortExercises(customOrdered, SORT_MODE.ZA));
+    try {
+      const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises()]);
+      if (navigation.isFocused()) {
+        setSortMode(mode);
+        setExercises(sortExercises(customOrdered, mode));
+      }
+    } catch {
+      if (navigation.isFocused()) Alert.alert('Error', 'No se pudieron cargar los ejercicios.');
     }
-  }, []);
+  }, [navigation]);
 
   useFocusEffect(
     useCallback(() => {
-      (async () => {
-        await refreshExercises();
-      })();
+      refreshExercises();
     }, [refreshExercises])
   );
 
@@ -77,27 +71,17 @@ export default function ManageExercisesScreen() {
   }, []);
 
   const applyPendingMode = useCallback(async () => {
-    const modeToApply = pendingMode;
-
-    // Persistimos modo (para que sobreviva cerrar la app)
-    await saveExercisesSortMode(modeToApply);
-    setSortMode(modeToApply);
-
-    vibrateConfirm();
-
-    const customOrdered = await getExercises(); // orden custom sagrado
-
-    if (modeToApply === SORT_MODE.CUSTOM) {
-      setExercises(customOrdered);
-    } else if (modeToApply === SORT_MODE.AZ) {
-      setExercises(sortExercises(customOrdered, SORT_MODE.AZ));
-    } else {
-      setExercises(sortExercises(customOrdered, SORT_MODE.ZA));
+    try {
+      const customOrdered = await getExercises();
+      await saveExercisesSortMode(pendingMode);
+      setSortMode(pendingMode);
+      setExercises(sortExercises(customOrdered, pendingMode));
+      vibrateConfirm();
+      closeSortModal();
+    } catch {
+      Alert.alert('Error', 'No se pudo aplicar el orden de los ejercicios.');
     }
-
-    closeSortModal();
-    await refreshExercises();
-  }, [pendingMode, closeSortModal, vibrateConfirm, refreshExercises]);
+  }, [pendingMode, closeSortModal, vibrateConfirm]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -136,10 +120,15 @@ export default function ManageExercisesScreen() {
 
       setExercises(data);
 
-      // Esto actualiza el orden CUSTOM sagrado en AsyncStorage (array + ids)
-      await saveExercisesOrder(data);
+      try {
+        const ordered = await reorderExercises(data.map(item => item.id));
+        setExercises(ordered);
+      } catch {
+        Alert.alert('Error', 'No se pudo guardar el orden de los ejercicios.');
+        await refreshExercises();
+      }
     },
-    [sortMode]
+    [sortMode, refreshExercises]
   );
 
   const handleDelete = useCallback(
@@ -150,14 +139,17 @@ export default function ManageExercisesScreen() {
           text: 'Borrar',
           style: 'destructive',
           onPress: async () => {
-            await deleteExercise(item.id);
-            // deleteExercise ya actualiza el custom order sagrado
-            await refreshExercises();
+            try {
+              const remaining = await deleteExercise(item.id);
+              setExercises(sortExercises(remaining, sortMode));
+            } catch {
+              Alert.alert('Error', 'No se pudo eliminar el ejercicio.');
+            }
           },
         },
       ]);
     },
-    [refreshExercises]
+    [sortMode]
   );
 
   const renderItem = useCallback(
@@ -222,7 +214,7 @@ export default function ManageExercisesScreen() {
       <DraggableFlatList
         data={exercises}
         onDragEnd={handleDragEnd}
-        keyExtractor={item => item.id}
+        keyExtractor={item => String(item.id)}
         renderItem={renderItem}
         scrollEnabled={!isSortModalOpen}
         dragEnabled={isDragEnabled}

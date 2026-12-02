@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -21,35 +22,37 @@ export const ThemeContext = createContext({
 export function ThemeProvider({ children }) {
   const [isDark, setIsDark] = useState(false);
   const [loadingTheme, setLoadingTheme] = useState(true);
+  const currentTheme = useRef(false);
 
   useEffect(() => {
+    let active = true;
     (async () => {
       try {
         const saved = await getThemePreference();
-        if (saved !== null) setIsDark(saved);
+        if (active && saved !== null) {
+          currentTheme.current = saved;
+          setIsDark(saved);
+        }
+      } catch (error) {
+        console.warn('No se pudo leer la preferencia de tema.', error);
       } finally {
-        setLoadingTheme(false);
+        if (active) setLoadingTheme(false);
       }
     })();
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setIsDark(prev => {
-      const next = !prev;
-      saveThemePreference(next).catch(() => {});
-      return next;
-    });
+    return () => { active = false; };
   }, []);
 
   const setDark = useCallback((bool) => {
     const desired = Boolean(bool);
-    setIsDark(prev => {
-      if (prev !== desired) {
-        saveThemePreference(desired).catch(() => {});
-      }
-      return desired;
+    if (currentTheme.current === desired) return;
+    currentTheme.current = desired;
+    setIsDark(desired);
+    saveThemePreference(desired).catch(error => {
+      console.warn('No se pudo guardar la preferencia de tema.', error);
     });
   }, []);
+
+  const toggleTheme = useCallback(() => setDark(!currentTheme.current), [setDark]);
 
   const value = useMemo(
     () => ({ isDark, loadingTheme, toggleTheme, setDark }),

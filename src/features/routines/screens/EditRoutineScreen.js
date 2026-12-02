@@ -13,12 +13,12 @@ import {
   TouchableOpacity,
   Button,
   StyleSheet,
-  Alert,
 } from 'react-native';
+import { Alert } from '../../../shared/feedback/appAlert';
 import { MaterialIcons as Icon } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { getExercises } from '../../exercises/data/exerciseRepository';
+import useRoutineExerciseOptions from '../hooks/useRoutineExerciseOptions';
+import { parseRoutineCount } from '../domain/parseRoutineCount';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import ExercisePickerModal from '../components/ExercisePickerModal';
@@ -32,11 +32,13 @@ export default function EditRoutineScreen({ route, navigation }) {
 
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
-  const [allExercises, setAllExercises]         = useState([]); // [{label, value}]
+  const allExercises = useRoutineExerciseOptions();
+  const [loaded, setLoaded] = useState(false);
   const [seleccion, setSeleccion]               = useState(null);
   const [seriesInput, setSeriesInput]           = useState('');
   const [repsInput, setRepsInput]               = useState('');
   const [routineExercises, setRoutineExercises] = useState([]);
+  const nextRowKey = useRef(0);
 
   // Modales
   const [selectVisible, setSelectVisible] = useState(false);
@@ -75,32 +77,10 @@ export default function EditRoutineScreen({ route, navigation }) {
     });
   }, [navigation]);
 
-  // Refrescar el catálogo al volver de crear un ejercicio.
-  useFocusEffect(
-    useCallback(() => {
-      let isActive = true;
-
-      (async () => {
-        const exercises = await getExercises();
-        if (isActive) {
-          setAllExercises(
-            exercises.map(exercise => ({
-              label: exercise.name,
-              value: exercise.id,
-            }))
-          );
-        }
-      })();
-
-      return () => {
-        isActive = false;
-      };
-    }, [])
-  );
-
   // Cargar la rutina que se está editando.
   useEffect(() => {
     let isActive = true;
+    setLoaded(false);
 
     (async () => {
       const routines = await getRoutines();
@@ -112,53 +92,67 @@ export default function EditRoutineScreen({ route, navigation }) {
         navigation.goBack();
         return;
       }
-      setNombre(rt.name);
+      setNombre(rt.name || '');
       setDescripcion(rt.description || '');
-      setRoutineExercises(rt.exercises);
-    })();
+      setRoutineExercises((rt.exercises ?? []).map(entry => ({
+        key: String(nextRowKey.current++),
+        exercise: entry,
+      })));
+      setLoaded(true);
+    })().catch(() => {
+      if (isActive) {
+        Alert.alert('Error', 'No se pudo cargar la rutina.');
+        navigation.goBack();
+      }
+    });
 
     return () => {
       isActive = false;
     };
   }, [navigation, routineId]);
 
-  const displayLabel = seleccion
-    ? allExercises.find(e => e.value === seleccion)?.label
-    : 'Selecciona ejercicio';
+  const selectedExercise = allExercises.find(e => e.value === seleccion);
+  const displayLabel = selectedExercise?.label ?? 'Selecciona ejercicio';
 
   const handleAddExercise = () => {
-    const s = parseInt(seriesInput, 10);
-    const r = parseInt(repsInput, 10);
-    if (!seleccion || isNaN(s) || s <= 0 || isNaN(r) || r <= 0) {
+    const s = parseRoutineCount(seriesInput);
+    const r = parseRoutineCount(repsInput);
+    if (!selectedExercise || s === null || r === null) {
       return Alert.alert('Atención', 'Selecciona ejercicio, series y repeticiones válidas.');
     }
-    if (routineExercises.some(e => e.id === seleccion)) {
+    if (routineExercises.some(({ exercise }) => (exercise.exerciseId ?? exercise.id) === seleccion)) {
       return Alert.alert('Atención', 'Ese ejercicio ya está en la rutina.');
     }
-    const { label } = allExercises.find(e => e.value === seleccion);
-    setRoutineExercises(prev => [...prev, { id: seleccion, name: label, series: s, reps: r }]);
+    const row = {
+      key: String(nextRowKey.current++),
+      exercise: { id: seleccion, name: selectedExercise.label, series: s, reps: r },
+    };
+    setRoutineExercises(prev => [...prev, row]);
     setSeleccion(null);
     setSeriesInput('');
     setRepsInput('');
   };
 
-  const handleRemove = (id) =>
-    setRoutineExercises(prev => prev.filter(e => e.id !== id));
+  const handleRemove = (item) =>
+    setRoutineExercises(prev => prev.filter(row => row.exercise !== item));
 
   const openEdit = (item) => {
     setEditingItem(item);
-    setEditSeries(String(item.series ?? ''));
+    setEditSeries(String(item.series ?? item.sets ?? ''));
     setEditReps(String(item.reps ?? ''));
     setEditVisible(true);
   };
 
   const saveEdit = () => {
-    const s = parseInt(editSeries, 10);
-    const r = parseInt(editReps, 10);
-    if (isNaN(s) || s <= 0 || isNaN(r) || r <= 0) {
+    const s = parseRoutineCount(editSeries);
+    const r = parseRoutineCount(editReps);
+    if (s === null || r === null) {
       return Alert.alert('Atención', 'Series y repeticiones deben ser válidas.');
     }
-    setRoutineExercises(prev => prev.map(x => (x.id === editingItem.id ? { ...x, series: s, reps: r } : x)));
+    const exercise = { ...editingItem, reps: r };
+    if ('series' in exercise || !('sets' in exercise)) exercise.series = s;
+    if ('sets' in exercise) exercise.sets = s;
+    setRoutineExercises(prev => prev.map(row => row.exercise === editingItem ? { ...row, exercise } : row));
     setEditVisible(false);
     setEditingItem(null);
   };
@@ -169,7 +163,7 @@ export default function EditRoutineScreen({ route, navigation }) {
 
   const renderRow = ({ item, drag, isActive }) => (
     <RoutineExerciseRow
-      item={item}
+      item={item.exercise}
       drag={drag}
       isActive={isActive}
       backgroundColor={cardBg}
@@ -194,7 +188,7 @@ export default function EditRoutineScreen({ route, navigation }) {
       id:          routineId,
       name:        nombre.trim(),
       description: descripcion.trim(),
-      exercises:   routineExercises,
+      exercises:   routineExercises.map(row => row.exercise),
     };
     try {
       await updateRoutine(updated);
@@ -211,7 +205,7 @@ export default function EditRoutineScreen({ route, navigation }) {
     <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
       <DraggableFlatList
         data={routineExercises}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={row => row.key}
         renderItem={renderRow}
         onDragEnd={onDragEnd}
         activationDistance={6}
@@ -280,7 +274,7 @@ export default function EditRoutineScreen({ route, navigation }) {
                 title="Guardar cambios"
                 onPress={handleSave}
                 color={borderColor}
-                disabled={submitting}
+                disabled={!loaded || submitting}
               />
             </View>
           </View>

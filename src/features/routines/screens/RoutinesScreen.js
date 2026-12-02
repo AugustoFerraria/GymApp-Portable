@@ -6,8 +6,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import { FAB } from 'react-native-paper';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { deleteRoutine, getRoutines } from '../data/routineRepository';
+import { useNavigation } from '@react-navigation/native';
+import useRoutineList from '../hooks/useRoutineList';
 import ScreenBackground from '../../../shared/components/ScreenBackground';
 import { MaterialIcons as Icon } from '@expo/vector-icons';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
@@ -18,7 +18,7 @@ export default function RoutinesScreen() {
   const navigation = useNavigation();
   const { isDark, toggleTheme } = useAppTheme();
 
-  const [routines, setRoutines] = useState([]);
+  const { routines, loadError, confirmDeleteRoutine } = useRoutineList();
   const [expandedId, setExpandedId] = useState(null);
   const [fabOpen, setFabOpen] = useState(false);
 
@@ -36,19 +36,10 @@ export default function RoutinesScreen() {
     });
   }, [navigation, isDark, toggleTheme]);
 
-  useFocusEffect(
-    useCallback(() => {
-      (async () => {
-        const arr = await getRoutines();
-        setRoutines(arr);
-      })();
-    }, [])
-  );
-
-  const handleDelete = async (id) => {
-    const updated = await deleteRoutine(id);
-    setRoutines(updated);
-    if (expandedId === id) setExpandedId(null);
+  const handleDelete = (routine) => {
+    confirmDeleteRoutine(routine, () => {
+      setExpandedId(current => current === routine.id ? null : current);
+    });
   };
 
   const toggleExpand = (id) => {
@@ -83,7 +74,7 @@ export default function RoutinesScreen() {
         )}
         ListEmptyComponent={
           <Text style={[styles.emptyText, { color: emptyColor }]}>
-            No tienes rutinas aún
+            {loadError ? 'No se pudieron cargar las rutinas.' : 'No tienes rutinas aún'}
           </Text>
         }
       />

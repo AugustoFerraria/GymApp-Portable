@@ -88,6 +88,20 @@ test('leer sin rutinas no siembra ni consulta el catálogo de ejercicios', async
   assert.deepEqual(calls.map(call => call.key), [STORAGE_KEYS.routines]);
 });
 
+test('una lista de rutinas sin ejercicios tampoco consulta el catálogo', async () => {
+  const routines = [{ id: 'old' }, { id: 'empty', exercises: [] }];
+  resetStorage({ [STORAGE_KEYS.routines]: JSON.stringify(routines) });
+  assert.deepEqual(await getRoutines(), routines);
+  assert.deepEqual(calls.map(call => call.key), [STORAGE_KEYS.routines]);
+});
+
+test('resuelve el nombre de un ejercicio antiguo identificado por exerciseId y conserva sus series', async () => {
+  await saveExercisesOrder([renamed]);
+  const entry = { exerciseId: exercise.id, sets: 4, reps: 8 };
+  await saveRoutine({ ...routine, exercises: [entry] });
+  assert.deepEqual((await getRoutines())[0].exercises, [{ ...entry, name: renamed.name }]);
+});
+
 test('los resultados de editar y borrar rutinas también muestran el nombre vigente', async () => {
   await seed();
   await saveRoutine({ ...routine, id: 'arms2' });

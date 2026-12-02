@@ -72,12 +72,16 @@ export default function RoutineCard({
       </TouchableOpacity>
 
       <Animated.View
+        pointerEvents={expanded ? 'auto' : 'none'}
+        accessibilityElementsHidden={!expanded}
+        importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
         style={[
           styles.menu,
           { backgroundColor: menuBg, height, opacity, overflow: 'hidden' },
         ]}
       >
         <TouchableOpacity
+          disabled={!expanded}
           style={[styles.menuButton, styles.viewButton]}
           onPress={() => {
             onView(item);
@@ -91,6 +95,7 @@ export default function RoutineCard({
         </TouchableOpacity>
 
         <TouchableOpacity
+          disabled={!expanded}
           style={[styles.menuButton, styles.editButton]}
           onPress={() => {
             onEdit(item.id);
@@ -104,8 +109,9 @@ export default function RoutineCard({
         </TouchableOpacity>
 
         <TouchableOpacity
+          disabled={!expanded}
           style={[styles.menuButton, styles.deleteButton]}
-          onPress={() => onDelete(item.id)}
+          onPress={() => onDelete(item)}
         >
           <View style={styles.menuItem}>
             <Icon name="delete" color="#FF4D4D" size={24} style={styles.menuIcon} />

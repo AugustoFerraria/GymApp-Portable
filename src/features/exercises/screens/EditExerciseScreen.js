@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import { Keyboard } from 'react-native';
+import { Alert } from '../../../shared/feedback/appAlert';
 import ExerciseForm from '../components/ExerciseForm';
 import { updateExercise } from '../data/exerciseRepository';
 
@@ -25,6 +26,7 @@ export default function EditExerciseScreen({ route, navigation }) {
 
     isSubmitting.current = true;
     setSubmitting(true);
+    Keyboard.dismiss();
     const updated = {
       ...exercise,
       name: name.trim(),
@@ -32,9 +34,9 @@ export default function EditExerciseScreen({ route, navigation }) {
     };
     try {
       await updateExercise(updated);
-      navigation.goBack();
+      if (navigation.isFocused()) navigation.goBack();
     } catch {
-      Alert.alert('Error', 'No se pudo actualizar el ejercicio. Intenta nuevamente.');
+      if (navigation.isFocused()) Alert.alert('Error', 'No se pudo actualizar el ejercicio. Intenta nuevamente.');
     } finally {
       isSubmitting.current = false;
       setSubmitting(false);

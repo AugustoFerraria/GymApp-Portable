@@ -31,5 +31,13 @@ export default {
     record('setItem', key, value);
     values.set(key, value);
   },
+  async multiGet(keys) {
+    record('multiGet', keys);
+    return keys.map(key => [key, values.get(key) ?? null]);
+  },
+  async multiSet(entries) {
+    record('multiSet', entries.map(([key]) => key));
+    for (const [key, value] of entries) values.set(key, value);
+  },
 };
 

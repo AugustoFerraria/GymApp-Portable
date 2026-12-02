@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import { Keyboard } from 'react-native';
+import { Alert } from '../../../shared/feedback/appAlert';
 import ExerciseForm from '../components/ExerciseForm';
 import { saveExercise } from '../data/exerciseRepository';
 
-export default function CreateExerciseScreen({ navigation, route }) {
+export default function CreateExerciseScreen({ navigation }) {
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -18,17 +19,17 @@ export default function CreateExerciseScreen({ navigation, route }) {
 
     isSubmitting.current = true;
     setSubmitting(true);
+    Keyboard.dismiss();
     const nuevo = {
       id: Date.now().toString(),
-      name: nombre,
-      description: descripcion,
+      name: nombre.trim(),
+      description: descripcion.trim(),
     };
     try {
       await saveExercise(nuevo);
-      route.params?.onGoBack();
-      navigation.goBack();
+      if (navigation.isFocused()) navigation.goBack();
     } catch {
-      Alert.alert('Error', 'No se pudo guardar el ejercicio. Intenta nuevamente.');
+      if (navigation.isFocused()) Alert.alert('Error', 'No se pudo guardar el ejercicio. Intenta nuevamente.');
     } finally {
       isSubmitting.current = false;
       setSubmitting(false);

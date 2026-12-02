@@ -43,16 +43,31 @@ export function filterProgressByDateRange(data, range) {
 }
 
 export function hasProgressChartData(data, range) {
-  return filterProgressByDateRange(data, range).some(
-    entry => typeof entry.weight === 'number' && !Number.isNaN(entry.weight)
-  );
+  return data.some(entry => {
+    if (!Number.isFinite(entry?.weight)) return false;
+    if (!range) return true;
+    const date = new Date(entry.date);
+    return entry.date != null && date >= range.start && date <= range.end;
+  });
 }
 
 export function getAvailableProgressPeriods(data, now = new Date()) {
+  const end = new Date(now).setHours(23, 59, 59, 999);
+  let latest = -Infinity;
+  let hasWeight = false;
+  for (const entry of data) {
+    if (!Number.isFinite(entry?.weight)) continue;
+    hasWeight = true;
+    if (entry.date == null) continue;
+    const timestamp = new Date(entry.date).getTime();
+    if (timestamp <= end && timestamp > latest) latest = timestamp;
+  }
+  // All presets end tonight, so only the latest eligible date is needed.
   return Object.fromEntries(PROGRESS_PERIODS.map(option => [
     option.value,
-    // The calendar stays available to choose dates; validate the range on Apply.
-    option.value === 'custom' || hasProgressChartData(data, getProgressDateRange(option.value, null, null, now)),
+    option.months
+      ? latest >= getProgressDateRange(option.value, null, null, now).start.getTime()
+      : option.value === 'custom' || hasWeight,
   ]));
 }
 

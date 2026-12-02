@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   SafeAreaView,
   FlatList,
@@ -11,29 +11,18 @@ import {
 } from 'react-native';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
-import { deleteRoutine, getRoutines } from '../data/routineRepository';
+import useRoutineList from '../hooks/useRoutineList';
 
 export default function ViewRoutineScreen({ navigation }) {
   const { isDark } = useAppTheme();
-  const [routines, setRoutines] = useState([]);
+  const { routines, loadError, confirmDeleteRoutine } = useRoutineList();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedRoutine, setSelectedRoutine] = useState(null);
-
-  useEffect(() => {
-    (async () => {
-      setRoutines(await getRoutines());
-    })();
-  }, []);
 
   const openMenu = routine => {
     setSelectedRoutine(routine);
     setModalVisible(true);
   };
-  const handleDelete = async id => {
-    setModalVisible(false);
-    setRoutines(await deleteRoutine(id));
-  };
-
   const bgScreen    = isDark ? '#0B0F14' : '#FFFFFF';
   const cardBg      = isDark ? '#131922' : '#FFFFFF';
   const labelColor  = isDark ? '#FFFFFF' : '#111827';
@@ -64,7 +53,7 @@ export default function ViewRoutineScreen({ navigation }) {
         )}
         ListEmptyComponent={
           <Text style={[styles.emptyText, { color: descColor }]}>
-            No tienes rutinas aún
+            {loadError ? 'No se pudieron cargar las rutinas.' : 'No tienes rutinas aún'}
           </Text>
         }
       />
@@ -103,7 +92,7 @@ export default function ViewRoutineScreen({ navigation }) {
                 <Button
                   title="Eliminar"
                   color="#FF4D4D"
-                  onPress={() => handleDelete(selectedRoutine.id)}
+                  onPress={() => confirmDeleteRoutine(selectedRoutine, () => setModalVisible(false))}
                 />
                 <Button
                   title="Cancelar"

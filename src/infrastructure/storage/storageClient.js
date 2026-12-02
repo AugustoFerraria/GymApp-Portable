@@ -8,6 +8,9 @@ const storageClient = {
   setItem(key, value) {
     return AsyncStorage.setItem(key, value);
   },
+  multiSet(entries) {
+    return AsyncStorage.multiSet(entries);
+  },
 };
 
 export default storageClient;

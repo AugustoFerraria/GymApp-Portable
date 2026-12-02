@@ -1,267 +1,169 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text as RNText, StyleSheet, Dimensions, Animated } from 'react-native';
-import { LineChart } from 'react-native-chart-kit';
-import { Text as SvgText } from 'react-native-svg';
+import React, { memo, useLayoutEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useDerivedValue,
+  useSharedValue, withDelay, withTiming,
+} from 'react-native-reanimated';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
+import { buildProgressPlot } from '../domain/progressPlot';
 
-const screenWidth = Dimensions.get('window').width - 40;
-const chartHeight = 300;
+const HEIGHT = 320;
+const TOP = 26;
+const LEFT = 64;
+const PLOT_HEIGHT = 225;
+const FADE_MS = 500;
+const RISE_MS = 1500;
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const truncateToOneDecimal = (value) => {
-  return Math.trunc(Number(value) * 10) / 10;
-};
+function formatTick(value, step) {
+  const decimals = step > 0 ? Math.max(1, Math.ceil(-Math.log10(step))) : 1;
+  return String(Number(value.toFixed(Math.min(decimals, 15))));
+}
 
-const formatTruncatedValue = (value) => {
-  const truncated = truncateToOneDecimal(value);
-  return Number.isInteger(truncated) ? String(truncated) : truncated.toFixed(1);
-};
+function curveSegment(x1, y1, x2, y2) {
+  'worklet';
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  return ` Q ${(x1 + midX) / 2} ${y1} ${midX} ${midY} Q ${(x2 + midX) / 2} ${y2} ${x2} ${y2}`;
+}
 
-export default function ProgressChart({ data, viewMode, periodSelector, emptyMessage, isDark, animationKey }) {
-  // Filtrar sólo valores numéricos válidos
-  const filtered = useMemo(() => {
-    return data.filter(entry => {
-      const v = viewMode === 'Peso' ? entry.weight : entry.reps;
-      return typeof v === 'number' && !isNaN(v);
-    });
-  }, [data, viewMode]);
+function Marker({ point, plotWidth }) {
+  const fill = point.failure ? '#FF3B30' : '#FFF200';
+  const stroke = point.failure ? '#B91C1C' : '#FFD700';
+  const label = String(point.value);
+  const nearRightEdge = plotWidth - point.x < label.length * 3.5;
+  return (
+    <G>
+      <Circle cx={point.x} cy={point.y} r={6} fill={fill} stroke={stroke} strokeWidth={2} />
+      <SvgText x={point.x} y={point.y + 22} fill={fill} textAnchor={nearRightEdge ? 'end' : 'middle'} fontSize={12} fontWeight="bold">
+        {label}
+      </SvgText>
+    </G>
+  );
+}
 
-  const labels = useMemo(() => {
-    return filtered.map(item => {
-      const d = new Date(item.date);
-      return !isNaN(d) ? d.toLocaleDateString() : '–';
-    });
-  }, [filtered]);
-
-  const targetValues = useMemo(() => {
-    return filtered.map(item =>
-      viewMode === 'Peso' ? item.weight : item.reps
-    );
-  }, [filtered, viewMode]);
-
-  // firma estable para el effect.
-  const valuesSignature = useMemo(() => {
-    return `${viewMode}|${labels.join('|')}|${targetValues.join('|')}`;
-  }, [viewMode, labels, targetValues]);
-
-  // valores renderizados por el chart.
-  const [animatedValues, setAnimatedValues] = useState(targetValues);
-
-  // opacidad del último punto.
-  const [lastPointOpacity, setLastPointOpacity] = useState(1);
-
-  // referencia al dataset anterior.
-  const previousValuesRef = useRef([]);
-  const previousAnimationKeyRef = useRef(animationKey);
-
-  // evitar animación en el primer render.
-  const isFirstRenderRef = useRef(true);
-
-  // animación de fade-in del último punto.
-  const fadeAnim = useRef(new Animated.Value(1)).current;
-
-  // animación vertical del último punto.
-  const riseAnim = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    // Reset only the plot animation when the period changes, keeping the selector mounted.
-    if (previousAnimationKeyRef.current !== animationKey) {
-      previousAnimationKeyRef.current = animationKey;
-      previousValuesRef.current = [];
-      isFirstRenderRef.current = true;
+const Plot = memo(function Plot({ plot, width, metric, opacity, rise }) {
+  const { points, ticks } = plot;
+  const plotWidth = width - LEFT;
+  const verticalGrid = useMemo(() => points.map(({ x }) => `M ${x} -16 V ${PLOT_HEIGHT}`).join(' '), [points]);
+  const lastPoint = points[points.length - 1];
+  const previousPoint = points[points.length - 2];
+  const historyPath = useMemo(() => {
+    let path = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length - 1; i++) {
+      path += curveSegment(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
     }
-    if (!targetValues.length) {
-      fadeAnim.stopAnimation();
-      riseAnim.stopAnimation();
-      setAnimatedValues([]);
-      setLastPointOpacity(1);
-      previousValuesRef.current = [];
-      isFirstRenderRef.current = true;
-      return;
-    }
+    return path;
+  }, [points]);
 
-    const previousValues = previousValuesRef.current;
-
-    // Primer render: mostrar datos actuales.
-    if (isFirstRenderRef.current) {
-      isFirstRenderRef.current = false;
-      setAnimatedValues(targetValues);
-      setLastPointOpacity(1);
-      previousValuesRef.current = targetValues;
-      return;
-    }
-
-    // Detectar si se agregó un punto nuevo al final.
-    const isNewPointAppended =
-      previousValues.length > 0 &&
-      targetValues.length === previousValues.length + 1 &&
-      previousValues.every((value, index) => value === targetValues[index]);
-
-    if (!isNewPointAppended) {
-      // Cualquier otro cambio se renderiza normal.
-      setAnimatedValues(targetValues);
-      setLastPointOpacity(1);
-      previousValuesRef.current = targetValues;
-      return;
-    }
-
-    const lastIndex = targetValues.length - 1;
-    const finalLastValue = targetValues[lastIndex];
-
-    // el nuevo punto arranca en y = 0.
-    const startValues = [...previousValues, 0];
-
-    setAnimatedValues(startValues);
-    setLastPointOpacity(0);
-    previousValuesRef.current = targetValues;
-
-    fadeAnim.stopAnimation();
-    riseAnim.stopAnimation();
-
-    fadeAnim.setValue(0);
-    riseAnim.setValue(0);
-
-    const fadeListenerId = fadeAnim.addListener(({ value }) => {
-      setLastPointOpacity(value);
-    });
-
-    const riseListenerId = riseAnim.addListener(({ value }) => {
-      const nextValues = [...previousValues, finalLastValue * value];
-      setAnimatedValues(nextValues);
-    });
-
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 800,
-        useNativeDriver: false,
-      }),
-      Animated.timing(riseAnim, {
-        toValue: 1,
-        duration: 2000,
-        useNativeDriver: false,
-      }),
-    ]).start(({ finished }) => {
-      fadeAnim.removeListener(fadeListenerId);
-      riseAnim.removeListener(riseListenerId);
-
-      if (finished) {
-        setAnimatedValues(targetValues);
-        setLastPointOpacity(1);
-      }
-    });
-
-    return () => {
-      fadeAnim.removeListener(fadeListenerId);
-      riseAnim.removeListener(riseListenerId);
-      fadeAnim.stopAnimation();
-      riseAnim.stopAnimation();
-    };
-  }, [valuesSignature, targetValues, viewMode, fadeAnim, riseAnim, animationKey]);
-
-  const values = previousAnimationKeyRef.current === animationKey && animatedValues.length === targetValues.length
-    ? animatedValues
-    : targetValues;
-  const panelColor = isDark ? 'rgba(70, 77, 79, 0.42)' : 'rgba(229, 231, 235, 0.65)';
-
-  if (!filtered.length) {
-    return (
-      <View style={[styles.container, { backgroundColor: panelColor }]}>
-        <RNText style={[styles.empty, { color: isDark ? '#9AA4B2' : '#666' }]}>
-          {emptyMessage ?? 'No hay datos disponibles'}
-        </RNText>
-      </View>
-    );
-  }
-
-  const getPointColors = (index) => {
-    const isFailure = Boolean(filtered[index]?.failure);
-
-    return {
-      fill: isFailure ? '#FF3B30' : '#FFF200',
-      stroke: isFailure ? '#B91C1C' : '#FFD700',
-      text: isFailure ? '#FF3B30' : '#FFF200',
-    };
-  };
-
-  // fade-in sólo para el último punto.
-  const getPointOpacity = (index) => {
-    return index === values.length - 1 ? lastPointOpacity : 1;
-  };
+  // La curva y el punto comparten la misma altura animada. El trazado histórico es estático.
+  const lastX = lastPoint.x;
+  const lastY = lastPoint.y;
+  const startX = previousPoint?.x ?? lastX;
+  const startY = previousPoint?.y ?? lastY;
+  const movingY = useDerivedValue(() => PLOT_HEIGHT + (lastY - PLOT_HEIGHT) * rise.value);
+  const tail = useDerivedValue(() =>
+    `M ${startX} ${startY}` + curveSegment(startX, startY, lastX, movingY.value));
+  const lineProps = useAnimatedProps(() => ({ d: tail.value, opacity: opacity.value }));
+  const fillProps = useAnimatedProps(() => ({
+    d: `${tail.value} L ${lastX} ${PLOT_HEIGHT} L ${startX} ${PLOT_HEIGHT} Z`,
+    opacity: opacity.value,
+  }));
+  const markerStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: movingY.value - lastY }],
+  }));
+  const color = '#F3F319';
+  const tickStep = Math.abs(ticks[0].value - ticks[1].value);
 
   return (
-    <View style={[styles.container, { backgroundColor: panelColor }]}>
-      <LineChart
-  data={{ labels, datasets: [{ data: values }] }}
-  width={screenWidth}
-  height={chartHeight}
-  yAxisSuffix={viewMode === 'Peso' ? 'kg' : ''}
-  yAxisInterval={1}
-  fromZero
-  segments={4}
-  withInnerLines
-  withDots
-  withShadow
-  withVerticalLabels={false}
-  chartConfig={{
-    backgroundColor: '#B0B0B0',
-    backgroundGradientFrom: '#242A2C',
-    backgroundGradientTo: '#242A2C',
-    backgroundGradientFromOpacity: 0,
-    backgroundGradientToOpacity: 0,
-    decimalPlaces: 1,
-    color: (opacity = 1) => `rgba(243,243,25,${opacity})`,
-    labelColor: (opacity = 1) => `rgba(243,243,25,${opacity})`,
-    style: { borderRadius: 16 },
-    propsForBackgroundLines: {
-      strokeDasharray: [6, 4],
-      stroke: 'rgba(243,243,25,0.3)',
-    },
-    fillShadowGradient: 'rgba(243,243,25,0.2)',
-    fillShadowGradientOpacity: 1,
-  }}
-  style={styles.chart}
-  bezier
-  formatYLabel={(value) => formatTruncatedValue(value)}
-  getDotColor={(_, index) => getPointColors(index).fill}
-  getDotProps={(_, index) => ({
-    r: '6',
-    strokeWidth: '2',
-    stroke: getPointColors(index).stroke,
-    opacity: getPointOpacity(index),
-  })}
-  renderDotContent={({ x, y, index, indexData }) => (
-    <SvgText
-      key={`dot-label-${index}`}
-      x={x}
-      y={y + 22}
-      fill={getPointColors(index).text}
-      opacity={getPointOpacity(index)}
-      fontSize="12"
-      fontWeight="bold"
-      textAnchor="middle"
+    <View style={{ width, height: HEIGHT }}>
+      <Svg width={width} height={HEIGHT}>
+        <Defs>
+          <LinearGradient id="plotFill" gradientUnits="userSpaceOnUse" x1={0} y1={-16} x2={0} y2={284}>
+            <Stop offset="0%" stopColor="rgba(243,243,25,0.2)" stopOpacity={1} />
+            <Stop offset="100%" stopColor={color} stopOpacity={0.1} />
+          </LinearGradient>
+        </Defs>
+        <G transform={`translate(${LEFT} ${TOP})`}>
+          {ticks.map(({ y, value }, index) => (
+            <G key={index}>
+              <Line x1={0} y1={y} x2={plotWidth} y2={y} stroke={color} strokeOpacity={0.3} strokeDasharray="6 4" />
+              <SvgText x={-12} y={y} textAnchor="end" fontSize={12} fill={color} fillOpacity={0.8}>
+                {`${index === 0 || index === ticks.length - 1 ? value : formatTick(value, tickStep)}${metric === 'weight' ? 'kg' : ''}`}
+              </SvgText>
+            </G>
+          ))}
+          <Path d={verticalGrid} fill="none" stroke={color} strokeOpacity={0.3} strokeDasharray="6 4" />
+          {points.length > 2 && (
+            <>
+              <Path d={`${historyPath} L ${startX} ${PLOT_HEIGHT} L 0 ${PLOT_HEIGHT} Z`} fill="url(#plotFill)" />
+              <Path d={historyPath} fill="none" stroke={color} strokeOpacity={0.2} strokeWidth={3} />
+            </>
+          )}
+          {previousPoint && (
+            <>
+              <AnimatedPath animatedProps={fillProps} fill="url(#plotFill)" />
+              <AnimatedPath animatedProps={lineProps} fill="none" stroke={color} strokeOpacity={0.2} strokeWidth={3} />
+            </>
+          )}
+          {points.slice(0, -1).map(point => (
+            <Marker key={point.index} point={point} plotWidth={plotWidth} />
+          ))}
+        </G>
+      </Svg>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, markerStyle]}>
+        <Svg width={width} height={HEIGHT}>
+          <G transform={`translate(${LEFT} ${TOP})`}>
+            <Marker point={lastPoint} plotWidth={plotWidth} />
+          </G>
+        </Svg>
+      </Animated.View>
+    </View>
+  );
+});
+
+export default function ProgressChart({ data, viewMode, periodSelector, emptyMessage, isDark, animationKey, pendingEntry }) {
+  const [width, setWidth] = useState(0);
+  const metric = viewMode === 'Peso' ? 'weight' : 'reps';
+  const plot = useMemo(() => buildProgressPlot(data, metric, width - LEFT, PLOT_HEIGHT), [data, metric, width]);
+  const opacity = useSharedValue(1);
+  const rise = useSharedValue(1);
+  useLayoutEffect(() => {
+    const savedId = pendingEntry.current;
+    pendingEntry.current = null;
+    if (savedId && savedId === data[data.length - 1]?.entryId) {
+      opacity.value = 0;
+      rise.value = 0;
+      const easing = Easing.inOut(Easing.ease);
+      opacity.value = withTiming(1, { duration: FADE_MS, easing });
+      rise.value = withDelay(FADE_MS, withTiming(1, { duration: RISE_MS, easing }));
+    } else {
+      opacity.value = 1;
+      rise.value = 1;
+    }
+    return () => { cancelAnimation(opacity); cancelAnimation(rise); };
+  }, [animationKey, data, metric, pendingEntry, opacity, rise]);
+  return (
+    <View
+      onLayout={event => setWidth(Math.floor(event.nativeEvent.layout.width))}
+      style={[styles.container, { backgroundColor: isDark ? 'rgba(70,77,79,0.42)' : 'rgba(229,231,235,0.65)' }]}
     >
-      {formatTruncatedValue(indexData)}
-    </SvgText>
-  )}
-/>
-      {periodSelector}
+      {plot ? (
+        <>
+          <Plot plot={plot} metric={metric} width={width} opacity={opacity} rise={rise} />
+          {periodSelector}
+        </>
+      ) : (
+        <Text style={[styles.empty, { color: isDark ? '#9AA4B2' : '#666' }]}>
+          {emptyMessage ?? 'No hay datos disponibles'}
+        </Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginVertical: 16,
-    alignItems: 'center',
-    width: screenWidth,
-    borderRadius: 16,
-  },
-  chart: {
-    borderRadius: 16,
-    paddingVertical: 10,
-  },
-  empty: {
-    textAlign: 'center',
-    color: '#666',
-    marginVertical: 16,
-  },
+  container: { alignSelf: 'stretch', marginVertical: 16, marginRight: 8, borderRadius: 16 },
+  empty: { textAlign: 'center', marginVertical: 16 },
 });

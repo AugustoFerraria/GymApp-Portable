@@ -1,5 +1,6 @@
 import storageClient from '../../infrastructure/storage/storageClient';
 import { STORAGE_KEYS } from '../../infrastructure/storage/storageKeys';
+import { enqueueStorageOperation } from '../../infrastructure/storage/storageMutationQueue';
 
 export async function getThemePreference() {
   const value = await storageClient.getItem(STORAGE_KEYS.themePreference);
@@ -7,8 +8,6 @@ export async function getThemePreference() {
 }
 
 export function saveThemePreference(isDark) {
-  return storageClient.setItem(
-    STORAGE_KEYS.themePreference,
-    String(Boolean(isDark))
-  );
+  const key = STORAGE_KEYS.themePreference;
+  return enqueueStorageOperation(key, () => storageClient.setItem(key, String(Boolean(isDark))));
 }
