@@ -1,203 +1,188 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Platform, Pressable, StyleSheet, Switch, Text, TextInput, Vibration, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import { getExercises, getExercisesSortMode } from '../../exercises/data/exerciseRepository';
+import { SORT_MODE } from '../../exercises/constants/sortModes';
+import { sortExercises } from '../../exercises/domain/sortExercises';
+import { AppButton, AppIconButton } from '../../../shared/components/AppButtons';
+import AppScreenHeader from '../../../shared/components/AppScreenHeader';
+import AppSheet from '../../../shared/components/AppSheet';
+import { PROGRESS_ROUTES } from '../../../shared/navigation/routeNames';
+import { typography } from '../../../shared/theme/design';
+import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import DateRangeModal from '../components/DateRangeModal';
+import ProgressChart from '../components/ProgressChart';
+import ProgressTable from '../components/ProgressTable';
+import ProgressPeriodSelector from '../components/ProgressPeriodSelector';
 import {
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  Button,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-  Platform,
-  Vibration,
-} from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+  filterProgressByDateRange, getProgressDateRange, getExercisesWithProgressInRange,
+  getAvailableProgressPeriods, hasProgressChartData,
+} from '../domain/progressDateRange';
+import { parseProgressInput } from '../domain/progressInput';
+import { getBestProgress } from '../domain/bestProgress';
+import { addProgress, getProgresses } from '../data/progressRepository';
 
-import {
-  getExercises,
-  getExercisesSortMode,
-} from "../../exercises/data/exerciseRepository";
-import { SORT_MODE } from "../../exercises/constants/sortModes";
-import { sortExercises } from "../../exercises/domain/sortExercises";
-import { PROGRESS_ROUTES } from "../../../shared/navigation/routeNames";
-import { useAppTheme } from "../../../shared/theme/ThemeContext";
-import DateRangeModal from "../components/DateRangeModal";
-import ProgressChart from "../components/ProgressChart";
-import ProgressTable from "../components/ProgressTable";
-import ProgressPeriodSelector from "../components/ProgressPeriodSelector";
-import {
-  filterProgressByDateRange,
-  getProgressDateRange,
-  getExercisesWithProgressInRange,
-  getAvailableProgressPeriods,
-  hasProgressChartData,
-} from "../domain/progressDateRange";
-import { parseProgressInput } from "../domain/progressInput";
-import { addProgress, getProgresses } from "../data/progressRepository";
+function formatDate(date) {
+  return date ? new Date(date).toLocaleDateString('es-AR') : '–/–/–';
+}
+
+function latestRecordedExercise(exercises, progresses) {
+  const available = new Set(exercises.map(exercise => exercise.id));
+  let latestDate = -Infinity;
+  let exerciseId = '';
+  for (const entry of progresses) {
+    const time = new Date(entry.date).getTime();
+    if (time >= latestDate && Number.isFinite(entry.weight) && available.has(entry.exerciseId)) {
+      exerciseId = entry.exerciseId;
+      latestDate = time;
+    }
+  }
+  return exerciseId;
+}
 
 export default function ProgressScreen() {
   const navigation = useNavigation();
-  const { isDark } = useAppTheme();
-  const insets = useSafeAreaInsets();
+  const { isDark, colors } = useAppTheme();
 
-  const [weight, setWeight] = useState("");
-  const [reps, setReps] = useState("");
+  const [weight, setWeight] = useState('');
+  const [reps, setReps] = useState('');
   const [toFailure, setToFailure] = useState(false);
+  const [recordOpen, setRecordOpen] = useState(false);
+  const [recordError, setRecordError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState('');
   const isSubmitting = useRef(false);
   const pendingChartEntry = useRef(null);
 
   const [allExercises, setAllExercises] = useState([]);
   const [allProgresses, setAllProgresses] = useState([]);
-
-  const [selectedExercise, setSelectedExercise] = useState("");
-  const [error, setError] = useState("");
+  const [selectedExercise, setSelectedExercise] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const refreshRequestId = useRef(0);
+  const initializedSelection = useRef(false);
 
-    // Filtro por fechas
   const [headerDateRange, setHeaderDateRange] = useState(null);
   const isFilterActive = headerDateRange !== null;
-  const [filterStart, setFilterStart] = useState(null); // Date | null
-  const [filterEnd, setFilterEnd] = useState(null);     // Date | null
+  const [filterStart, setFilterStart] = useState(null);
+  const [filterEnd, setFilterEnd] = useState(null);
   const [period, setPeriod] = useState('all');
 
-  // Modal de rango
   const [isRangeModalOpen, setIsRangeModalOpen] = useState(false);
   const [rangeTarget, setRangeTarget] = useState('chart');
-  const [rangeError, setRangeError] = useState("");
+  const [rangeError, setRangeError] = useState('');
   const [tempStart, setTempStart] = useState(null);
   const [tempEnd, setTempEnd] = useState(null);
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
-  const refreshRequestId = useRef(0);
-
-  // — Estilos dinámicos —
-  const bgScreen         = isDark ? "#0B0F14" : "#FFFFFF";
-  const cardBg           = isDark ? "#131922" : "#FFFFFF";
-  const labelColor       = isDark ? "#fff" : "#111827";
-  const inputBg          = isDark ? "#363636ff" : "#FFFFFF";
-  const inputTextColor   = isDark ? "#fff" : "#111827";
-  const placeholderColor = isDark ? "#fff" : "#666666";
-  const borderColor      = "#FFD700";
 
   const refresh = useCallback(async () => {
     const requestId = ++refreshRequestId.current;
-
     try {
       const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises()]);
       const progresses = await getProgresses();
       if (requestId !== refreshRequestId.current) return;
 
-      setAllExercises(mode === SORT_MODE.CUSTOM ? customOrdered : sortExercises(customOrdered, mode));
+      const exercises = mode === SORT_MODE.CUSTOM ? customOrdered : sortExercises(customOrdered, mode);
+      setAllExercises(exercises);
       setAllProgresses(progresses);
-      setError("");
-    } catch {
-      if (requestId === refreshRequestId.current) {
-        setError("No se pudieron cargar los datos de progreso.");
+      if (!initializedSelection.current) {
+        initializedSelection.current = true;
+        setSelectedExercise(current => current === '' ? latestRecordedExercise(exercises, progresses) : current);
       }
+      setLoadError('');
+    } catch {
+      if (requestId === refreshRequestId.current) setLoadError('No se pudieron cargar los datos de progreso.');
     }
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      refresh();
-
-      return () => {
-        refreshRequestId.current += 1;
-      };
-    }, [refresh])
-  );
+  useFocusEffect(useCallback(() => {
+    refresh();
+    return () => { refreshRequestId.current += 1; };
+  }, [refresh]));
 
   const dropdownExercises = useMemo(
     () => getExercisesWithProgressInRange(allExercises, allProgresses, headerDateRange),
     [allExercises, allProgresses, headerDateRange]
   );
-  const selectionAvailable = dropdownExercises.some(exercise => exercise.id === selectedExercise);
+  const selectedItem = dropdownExercises.find(exercise => exercise.id === selectedExercise);
   const data = useMemo(
-    () => selectionAvailable ? allProgresses.filter(entry => entry.exerciseId === selectedExercise) : [],
-    [allProgresses, selectedExercise, selectionAvailable]
+    () => selectedItem ? allProgresses.filter(entry => entry.exerciseId === selectedExercise) : [],
+    [allProgresses, selectedExercise, selectedItem]
   );
+  const bestRecord = useMemo(() => getBestProgress(data), [data]);
   useEffect(() => {
-    if (selectedExercise && !selectionAvailable) {
-      setSelectedExercise("");
+    if (selectedExercise !== '' && !selectedItem) {
+      setSelectedExercise('');
       setDropdownOpen(false);
     }
     if (!headerDateRange && period !== 'all') {
       const range = getProgressDateRange(period, filterStart, filterEnd);
       if (!hasProgressChartData(data, range)) setPeriod('all');
     }
-  }, [selectedExercise, selectionAvailable, headerDateRange, period, filterStart, filterEnd, data]);
-
-  const handleAdd = async () => {
-    if (!selectionAvailable) {
-      setError("Debes seleccionar un ejercicio.");
-      return;
-    }
-    const parsed = parseProgressInput(weight, reps);
-    if (parsed.error) {
-      setError(parsed.error);
-      return;
-    }
-    if (isSubmitting.current) return;
-
-    isSubmitting.current = true;
-    setSubmitting(true);
-
-    const entry = {
-      date: new Date().toISOString(),
-      weight: parsed.weight,
-      reps: parsed.reps,
-      failure: toFailure,
-    };
-
-    try {
-      const updatedHistory = await addProgress(selectedExercise, entry);
-      pendingChartEntry.current = updatedHistory[updatedHistory.length - 1].entryId;
-      setAllProgresses(current => [
-        ...current.filter(progress => progress.exerciseId !== selectedExercise),
-        ...updatedHistory,
-      ]);
-
-      setWeight("");
-      setReps("");
-      setToFailure(false);
-      setError("");
-    } catch {
-      setError("No se pudo guardar el progreso. Intenta nuevamente.");
-    } finally {
-      isSubmitting.current = false;
-      setSubmitting(false);
-    }
-  };
-
-  const displayLabel = selectedExercise
-    ? allExercises.find(e => e.id === selectedExercise)?.name
-    : (isFilterActive && !dropdownExercises.length ? "Sin ejercicios en rango" : "Selecciona ejercicio");
+  }, [selectedExercise, selectedItem, headerDateRange, period, filterStart, filterEnd, data]);
 
   const dateRange = useMemo(
     () => headerDateRange ?? getProgressDateRange(period, filterStart, filterEnd),
     [headerDateRange, period, filterStart, filterEnd, data]
   );
-  const visibleData = useMemo(
-    () => filterProgressByDateRange(data, dateRange),
+  const dataAsc = useMemo(
+    () => [...filterProgressByDateRange(data, dateRange)].sort((a, b) => new Date(a.date) - new Date(b.date)),
     [data, dateRange]
   );
+  const dataDesc = useMemo(() => [...dataAsc].reverse(), [dataAsc]);
   const availablePeriods = useMemo(() => getAvailableProgressPeriods(data), [data]);
 
-  const dataAsc = useMemo(
-    () => [...visibleData].sort((a, b) => new Date(a.date) - new Date(b.date)),
-    [visibleData]
-  );
-  const dataDesc = useMemo(
-    () => [...dataAsc].reverse(),
-    [dataAsc]
-  );
+  function openRecord() {
+    setNotice('');
+    if (!selectedItem) {
+      setDropdownOpen(true);
+      return;
+    }
+    setRecordError('');
+    setRecordOpen(true);
+  }
 
-  // — Modal rango —
+  async function handleAdd() {
+    if (isSubmitting.current) return;
+    if (!selectedItem) {
+      setRecordError('Debes seleccionar un ejercicio.');
+      return;
+    }
+    const parsed = parseProgressInput(weight, reps);
+    if (parsed.error) {
+      setRecordError(parsed.error);
+      return;
+    }
+
+    isSubmitting.current = true;
+    setSubmitting(true);
+    const entry = { date: new Date().toISOString(), ...parsed, failure: toFailure };
+    try {
+      const updatedHistory = await addProgress(selectedExercise, entry);
+      refreshRequestId.current += 1;
+      pendingChartEntry.current = updatedHistory.at(-1)?.entryId;
+      setAllProgresses(current => [...current.filter(progress => progress.exerciseId !== selectedExercise), ...updatedHistory]);
+      setWeight('');
+      setReps('');
+      setToFailure(false);
+      setRecordError('');
+      setRecordOpen(false);
+      if (!filterProgressByDateRange([entry], dateRange).length) {
+        setNotice('Registro guardado fuera del período mostrado.');
+      }
+      if (Platform.OS === 'android') Vibration.vibrate(18);
+    } catch {
+      setRecordError('No se pudo guardar el progreso. Intenta nuevamente.');
+    } finally {
+      isSubmitting.current = false;
+      setSubmitting(false);
+    }
+  }
+
   const openRangeModal = useCallback((target = 'chart') => {
-    setRangeError("");
+    setRangeError('');
     setRangeTarget(target);
     setDropdownOpen(false);
     const start = target === 'header' ? headerDateRange?.start : filterStart;
@@ -210,23 +195,22 @@ export default function ProgressScreen() {
   }, [headerDateRange, filterStart, filterEnd]);
 
   const closeRangeModal = useCallback(() => {
-    setRangeError("");
+    setRangeError('');
     setIsRangeModalOpen(false);
     setShowStartPicker(false);
     setShowEndPicker(false);
   }, []);
 
   const applyRange = useCallback(() => {
-    setRangeError("");
+    setRangeError('');
     if (!tempStart || !tempEnd) {
-      setRangeError("Seleccioná fecha desde y hasta.");
+      setRangeError('Seleccioná fecha desde y hasta.');
       return;
     }
     const s = new Date(tempStart);
     const e = new Date(tempEnd);
     s.setHours(0, 0, 0, 0);
     e.setHours(0, 0, 0, 0);
-
     if (e < s) {
       setRangeError("La fecha 'hasta' no puede ser anterior a 'desde'.");
       return;
@@ -237,211 +221,154 @@ export default function ProgressScreen() {
       setHeaderDateRange(nextRange);
     } else {
       if (!hasProgressChartData(data, nextRange)) {
-        setRangeError("No preferis probar con un periodo en el que hayas entrenado?");
+        setRangeError('No hay registros para este ejercicio en el período elegido.');
         return;
       }
       setFilterStart(s);
       setFilterEnd(e);
       setPeriod('custom');
     }
+    setNotice('');
     Vibration.vibrate([0, 35, 60, 35]);
-
     closeRangeModal();
   }, [tempStart, tempEnd, rangeTarget, data, closeRangeModal]);
 
-  // As in the original calendar: a second press clears the header filter.
-  const onPressCalendar = useCallback(() => {
+  function onPressCalendar() {
     if (isFilterActive) {
       setHeaderDateRange(null);
-      setDropdownOpen(false);
+      setNotice('');
       Vibration.vibrate([0, 25]);
     } else {
       openRangeModal('header');
     }
-  }, [isFilterActive, openRangeModal]);
+  }
 
-  const selectPeriod = useCallback((nextPeriod) => {
+  function selectPeriod(nextPeriod) {
     if (availablePeriods[nextPeriod] === false) return;
     if (nextPeriod === 'custom') {
       openRangeModal();
       return;
     }
     setPeriod(nextPeriod);
-    setDropdownOpen(false);
+    setNotice('');
     Vibration.vibrate([0, 25]);
-  }, [availablePeriods, openRangeModal]);
+  }
 
-  const formatDate = useCallback((d) => {
-    if (!d) return "--/--/----";
-    return new Date(d).toLocaleDateString();
-  }, []);
-
-  const rangeLabel = dateRange ? `${formatDate(dateRange.start)} - ${formatDate(dateRange.end)}` : null;
+  const displayLabel = selectedItem?.name ?? (isFilterActive && !dropdownExercises.length ? 'Sin ejercicios en rango' : 'Selecciona ejercicio');
+  const rangeLabel = dateRange ? `${formatDate(dateRange.start)} – ${formatDate(dateRange.end)}` : null;
+  const inputStyle = [typography.body, styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }];
 
   return (
-    <View style={[styles.safe, { backgroundColor: bgScreen }]}>
-      <View style={[styles.header, { height: 56 + insets.top, paddingTop: insets.top }]}>
-        <Text style={styles.headerTitle}>Progreso</Text>
-
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={styles.headerButton}
-            accessibilityRole="button"
-            accessibilityLabel="Gestionar progreso"
-            onPress={() => navigation.navigate(PROGRESS_ROUTES.MANAGE)}
-          >
-            <Icon name="edit" color="#fff" size={24} />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.headerButton} onPress={onPressCalendar} accessibilityRole="button" accessibilityLabel={isFilterActive ? "Quitar filtro de ejercicios por fecha" : "Filtrar ejercicios por fecha"}>
-            <Icon
-              name={isFilterActive ? "close" : "date-range"}
-              color="#fff"
-              size={24}
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {isFilterActive && (
-        <View style={[styles.filterBar, { backgroundColor: cardBg }]}>
-          <Text style={{ color: labelColor, fontSize: 12 }}>
-            Filtrando por fechas: {rangeLabel}
-          </Text>
-        </View>
-      )}
-
-      <ProgressTable
-        data={dataDesc}
-        isDark={isDark}
-        labelColor={labelColor}
-        contentContainerStyle={styles.content}
-        header={(
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <AppScreenHeader
+        title="Progreso"
+        action={<AppButton label="Registro" icon="plus" accessibilityLabel="Agregar registro" disabled={!dropdownExercises.length} onPress={openRecord} />}
+        toolbar={(
           <>
-            <Text style={[styles.label, { color: labelColor }]}>Ejercicio:</Text>
-
-            <View style={styles.dropdownWrapper}>
-              <TouchableOpacity
-                style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
-                disabled={submitting}
-                onPress={() => {
-                  if (!dropdownExercises.length) return;
-                  setDropdownOpen(o => !o);
-                }}
-              >
-                <Text
-                  style={[
-                    styles.dropdownBtnText,
-                    { color: selectedExercise ? inputTextColor : placeholderColor },
-                  ]}
-                >
-                  {displayLabel}
-                </Text>
-
-                <Icon
-                  name={dropdownOpen ? "keyboard-arrow-up" : "keyboard-arrow-down"}
-                  color={placeholderColor}
-                  size={24}
-                />
-              </TouchableOpacity>
-
-              {dropdownOpen && (
-                <ScrollView
-                  style={[styles.dropdownContainer, { backgroundColor: bgScreen, borderColor }]}
-                  nestedScrollEnabled
-                >
-                  {dropdownExercises.map(opt => (
-                    <TouchableOpacity
-                      key={opt.id}
-                      disabled={submitting}
-                      style={[styles.dropdownItem, { backgroundColor: cardBg }]}
-                      onPress={() => {
-                        setSelectedExercise(opt.id);
-                        setDropdownOpen(false);
-                      }}
-                    >
-                      <Text style={[styles.dropdownItemText, { color: labelColor }]}>
-                        {opt.name}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              )}
-            </View>
-
-            <TextInput
-              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
-              editable={!submitting}
-              placeholder="Peso (kg)"
-              placeholderTextColor={placeholderColor}
-              keyboardType="numeric"
-              value={weight}
-              onChangeText={setWeight}
-            />
-            <TextInput
-              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
-              editable={!submitting}
-              placeholder="Repeticiones"
-              placeholderTextColor={placeholderColor}
-              keyboardType="numeric"
-              value={reps}
-              onChangeText={setReps}
-            />
-
-            <View style={styles.switchRow}>
-              <Text style={[styles.switchLabel, { color: labelColor }]}>Llegó al fallo</Text>
-              <Switch
-                disabled={submitting}
-                value={toFailure}
-                onValueChange={setToFailure}
-                trackColor={{ false: isDark ? "#777" : "#ccc", true: "#ff0000a2" }}
-                thumbColor={toFailure ? "#fff" : isDark ? "#eee" : "#fff"}
-              />
-            </View>
-
-            <View style={styles.btnWrapper}>
-              <Button
-                title="Agregar registro"
-                onPress={handleAdd}
-                color="#FFD700"
-                disabled={submitting}
-              />
-            </View>
-
-            {error ? <Text accessibilityLiveRegion="polite" style={styles.errorText}>{error}</Text> : null}
-
-            <ProgressChart
-              key={selectedExercise}
-              pendingEntry={pendingChartEntry}
-              animationKey={`${selectedExercise}-${isFilterActive ? 'header' : period}-${rangeLabel ?? 'all'}`}
-              data={dataAsc}
-              viewMode="Peso"
-              isDark={isDark}
-              emptyMessage={selectedExercise ? 'No hay registros en este período' : 'Selecciona un ejercicio para ver su progreso'}
-              periodSelector={
-                !isFilterActive && <ProgressPeriodSelector
-                  period={period}
-                  availablePeriods={availablePeriods}
-                  onSelect={selectPeriod}
-                  rangeLabel={rangeLabel}
-                  isDark={isDark}
-                />
-              }
+            <AppIconButton label="Gestionar progreso" icon="pencil-outline" onPress={() => navigation.navigate(PROGRESS_ROUTES.MANAGE)} />
+            <AppIconButton
+              label={isFilterActive ? 'Quitar filtro de ejercicios por fecha' : 'Filtrar ejercicios por fecha'}
+              icon={isFilterActive ? 'calendar-remove-outline' : 'calendar-range'}
+              active={isFilterActive}
+              onPress={onPressCalendar}
             />
           </>
         )}
       />
 
-      {/* Modal rango de fechas (SIN oscurecer fondo) */}
+      <ProgressTable data={dataDesc} contentContainerStyle={styles.content} header={(
+        <>
+          {isFilterActive && (
+            <View style={[styles.filter, { backgroundColor: colors.surfaceRaised }]}>
+              <Icon name="calendar-range" color={colors.muted} size={16} accessible={false} />
+              <Text style={[typography.meta, styles.wrap, { color: colors.text }]}>{rangeLabel}</Text>
+            </View>
+          )}
+          <Text style={[typography.meta, styles.exerciseLabel, { color: colors.muted }]}>Ejercicio</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={displayLabel}
+            accessibilityHint="Elegir ejercicio para ver su progreso"
+            accessibilityState={{ expanded: dropdownOpen, disabled: !dropdownExercises.length }}
+            disabled={!dropdownExercises.length}
+            onPress={() => setDropdownOpen(true)}
+            style={({ pressed }) => [styles.select, { backgroundColor: pressed ? colors.surfaceRaised : colors.surface, borderColor: colors.border }]}
+          >
+            <Text style={[typography.medium, styles.wrap, { color: selectedItem ? colors.text : colors.muted }]}>{displayLabel}</Text>
+            <Icon name="chevron-down" size={20} color={colors.muted} accessible={false} />
+          </Pressable>
+          {(loadError || notice) && (
+            <Text accessibilityLiveRegion="polite" style={[typography.meta, styles.notice, { color: loadError ? colors.danger : colors.text }]}>{loadError || notice}</Text>
+          )}
+
+          <ProgressChart
+            key={selectedExercise}
+            pendingEntry={pendingChartEntry}
+            animationKey={`${isFilterActive ? 'header' : period}-${rangeLabel ?? 'all'}`}
+            data={dataAsc}
+            bestRecord={bestRecord}
+            emptyMessage={selectedItem ? 'Todavía no hay registros en este período.' : 'Elegí un ejercicio para ver su progreso.'}
+            periodSelector={!isFilterActive && (
+              <ProgressPeriodSelector period={period} availablePeriods={availablePeriods} onSelect={selectPeriod} rangeLabel={rangeLabel} />
+            )}
+          />
+        </>
+      )} />
+
+      <AppSheet visible={dropdownOpen} title="Elegir ejercicio" onDismiss={() => setDropdownOpen(false)}>
+        {dropdownOpen && dropdownExercises.map(exercise => {
+          const selected = exercise.id === selectedExercise;
+          return (
+            <Pressable
+              key={`${typeof exercise.id}:${exercise.id}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => {
+                setSelectedExercise(exercise.id);
+                setNotice('');
+                setDropdownOpen(false);
+              }}
+              style={({ pressed }) => [styles.exerciseOption, { borderBottomColor: colors.border, backgroundColor: pressed ? colors.surfaceRaised : 'transparent' }]}
+            >
+              <Text style={[typography.medium, styles.wrap, { color: selected ? colors.accent : colors.text }]}>{exercise.name}</Text>
+              {selected && <Icon name="check" size={20} color={colors.accent} accessible={false} />}
+            </Pressable>
+          );
+        })}
+      </AppSheet>
+
+      <AppSheet visible={recordOpen} title="Agregar registro" onDismiss={() => setRecordOpen(false)} dismissible={!submitting}>
+        <Text style={[typography.medium, styles.recordExercise, { color: colors.muted }]}>{selectedItem?.name}</Text>
+        <View style={styles.formRow}>
+          <View style={styles.field}>
+            <Text style={[typography.meta, { color: colors.text }]}>Peso (kg)</Text>
+            <TextInput accessibilityLabel="Peso (kg)" style={inputStyle} keyboardType="numeric" editable={!submitting}
+              placeholder="0,0" placeholderTextColor={colors.muted} value={weight} onChangeText={setWeight} />
+          </View>
+          <View style={styles.field}>
+            <Text style={[typography.meta, { color: colors.text }]}>Repeticiones</Text>
+            <TextInput accessibilityLabel="Repeticiones" style={inputStyle} keyboardType="number-pad" editable={!submitting}
+              placeholder="0" placeholderTextColor={colors.muted} value={reps} onChangeText={setReps} />
+          </View>
+        </View>
+        <View style={styles.switchRow}>
+          <Text style={[typography.medium, styles.wrap, { color: colors.text }]}>Llegó al fallo</Text>
+          <Switch accessibilityLabel="Llegó al fallo" disabled={submitting} value={toFailure} onValueChange={setToFailure}
+            trackColor={{ false: colors.border, true: colors.failure }} thumbColor={toFailure ? colors.background : colors.muted} />
+        </View>
+        {recordError ? <Text accessibilityLiveRegion="polite" style={[typography.meta, styles.recordError, { color: colors.danger }]}>{recordError}</Text> : null}
+        <AppButton label={submitting ? 'Guardando…' : 'Guardar registro'} icon="check" disabled={submitting} onPress={handleAdd} />
+      </AppSheet>
+
       <DateRangeModal
         errorMessage={rangeError}
         helpText={rangeTarget === 'header' ? 'Elegí un “desde” y “hasta”. Solo aparecerán los ejercicios con registros en ese intervalo, y su gráfico e historial se limitarán a esas fechas.' : undefined}
         visible={isRangeModalOpen}
         onDismiss={closeRangeModal}
         isDark={isDark}
-        labelColor={labelColor}
-        borderColor={borderColor}
-        inputBg={inputBg}
+        labelColor={colors.text}
+        borderColor={colors.border}
+        inputBg={colors.surfaceRaised}
         tempStart={tempStart}
         tempEnd={tempEnd}
         showStartPicker={showStartPicker}
@@ -450,17 +377,17 @@ export default function ProgressScreen() {
         onOpenStartPicker={() => setShowStartPicker(true)}
         onOpenEndPicker={() => setShowEndPicker(true)}
         onStartPickerChange={(event, selected) => {
-          if (Platform.OS !== "ios") setShowStartPicker(false);
-          if (event?.type === "set" && selected) {
+          if (Platform.OS !== 'ios') setShowStartPicker(false);
+          if (event?.type === 'set' && selected) {
             setTempStart(selected);
-            setRangeError("");
+            setRangeError('');
           }
         }}
         onEndPickerChange={(event, selected) => {
-          if (Platform.OS !== "ios") setShowEndPicker(false);
-          if (event?.type === "set" && selected) {
+          if (Platform.OS !== 'ios') setShowEndPicker(false);
+          if (event?.type === 'set' && selected) {
             setTempEnd(selected);
-            setRangeError("");
+            setRangeError('');
           }
         }}
         onCancel={closeRangeModal}
@@ -471,67 +398,18 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1 },
-  header: {
-    backgroundColor: "#FFD700",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-  headerTitle: { flex: 1, fontSize: 20, fontWeight: "bold", color: "#fff" },
-  headerActions: { flexDirection: "row" },
-  headerButton: {
-    padding: 8,
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  filterBar: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#00000022",
-  },
-
-  content: { padding: 16, paddingBottom: 32 },
-  label: { fontSize: 16, marginBottom: 8 },
-
-  dropdownWrapper: { marginBottom: 16 },
-  dropdownBtn: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-  },
-  dropdownBtnText: { fontSize: 16 },
-  dropdownContainer: {
-    marginTop: 4,
-    borderWidth: 1,
-    borderRadius: 15,
-    maxHeight: 350,
-  },
-  dropdownItem: {
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000ff",
-  },
-  dropdownItemText: { fontSize: 16 },
-
-  input: { borderWidth: 1, borderRadius: 5, padding: 8, marginBottom: 16 },
-
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 16,
-  },
-  switchLabel: { fontSize: 16 },
-  btnWrapper: { marginBottom: 16 },
-  errorText: { color: "red", textAlign: "center", marginBottom: 16 },
-
+  screen: { flex: 1 },
+  content: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 18 },
+  filter: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 10, padding: 9, marginBottom: 11 },
+  exerciseLabel: { marginBottom: 4 },
+  select: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 46, gap: 9, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 11, borderWidth: 1 },
+  wrap: { flexShrink: 1 },
+  notice: { marginTop: 9 },
+  exerciseOption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 48, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth },
+  recordExercise: { marginBottom: 13 },
+  formRow: { flexDirection: 'row', gap: 10 },
+  field: { flex: 1, gap: 5 },
+  input: { minHeight: 48, borderWidth: 1, borderRadius: 11, paddingVertical: 8, paddingHorizontal: 12 },
+  switchRow: { minHeight: 47, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginVertical: 8 },
+  recordError: { marginBottom: 9 },
 });

@@ -1,4 +1,5 @@
 import React from "react";
+import { useAppTheme } from "../../../shared/theme/ThemeContext";
 
 function toInputValue(value) {
   if (!value) return "";
@@ -18,6 +19,7 @@ export default function DatePicker({
   borderColor,
   textColor,
 }) {
+  const { colors } = useAppTheme();
   const handleChange = event => {
     const parts = event.currentTarget.value.split("-").map(Number);
     if (parts.length !== 3 || parts.some(Number.isNaN)) return;
@@ -39,7 +41,7 @@ export default function DatePicker({
         padding: 10,
         borderRadius: 8,
         border: `1px solid ${borderColor}`,
-        backgroundColor: isDark ? "#1A1F29" : "#FFFFFF",
+        backgroundColor: colors.surfaceRaised,
         color: textColor,
         colorScheme: isDark ? "dark" : "light",
         fontSize: 16,

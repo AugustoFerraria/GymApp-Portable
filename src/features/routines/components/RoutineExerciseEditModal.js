@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { typography } from '../../../shared/theme/design';
 
 export default function RoutineExerciseEditModal({
   visible,
@@ -25,14 +26,15 @@ export default function RoutineExerciseEditModal({
     >
       <View style={styles.backdrop}>
         <View style={[styles.card, { backgroundColor, borderColor }]}>
-          <Text style={[styles.title, { color: textColor }]}>Editar ejercicio</Text>
-          <Text style={[styles.exerciseName, { color: textColor }]}>
+          <Text style={[typography.section, styles.title, { color: textColor }]}>Editar ejercicio</Text>
+          <Text style={[typography.body, styles.exerciseName, { color: textColor }]}>
             {exercise?.name}
           </Text>
 
           <TextInput
             style={[
               styles.input,
+              typography.body,
               { backgroundColor, borderColor, color: inputColor },
             ]}
             placeholder="Series"
@@ -44,6 +46,7 @@ export default function RoutineExerciseEditModal({
           <TextInput
             style={[
               styles.input,
+              typography.body,
               { backgroundColor, borderColor, color: inputColor },
             ]}
             placeholder="Repeticiones"
@@ -55,10 +58,10 @@ export default function RoutineExerciseEditModal({
 
           <View style={styles.actions}>
             <TouchableOpacity onPress={onClose} style={styles.actionButton}>
-              <Text style={{ color: mutedColor }}>Cancelar</Text>
+              <Text style={[typography.button, { color: mutedColor }]}>Cancelar</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={onSave} style={styles.actionButton}>
-              <Text style={styles.saveText}>Guardar</Text>
+              <Text style={[typography.button, { color: textColor }]}>Guardar</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -90,5 +93,4 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12 },
   actionButton: { padding: 8 },
-  saveText: { color: '#2E86FF', fontWeight: '700' },
 });

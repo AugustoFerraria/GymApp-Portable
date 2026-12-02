@@ -1,5 +1,6 @@
 import React from 'react';
 import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { typography } from '../../../shared/theme/design';
 
 export default function ExercisePickerModal({
   visible,
@@ -26,7 +27,7 @@ export default function ExercisePickerModal({
             { backgroundColor: modalBackground, borderColor },
           ]}
         >
-          <Text style={[styles.title, { color: textColor }]}>Selecciona ejercicio</Text>
+          <Text style={[typography.section, styles.title, { color: textColor }]}>Selecciona ejercicio</Text>
           <FlatList
             data={exercises}
             keyExtractor={item => String(item.value)}
@@ -38,7 +39,7 @@ export default function ExercisePickerModal({
                 ]}
                 onPress={() => onSelect(item.value)}
               >
-                <Text style={{ color: textColor }}>{item.label}</Text>
+                <Text style={[typography.body, { color: textColor }]}>{item.label}</Text>
               </TouchableOpacity>
             )}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -47,7 +48,7 @@ export default function ExercisePickerModal({
           />
           <View style={styles.actions}>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-              <Text style={{ color: mutedColor }}>Cerrar</Text>
+              <Text style={[typography.button, { color: mutedColor }]}>Cerrar</Text>
             </TouchableOpacity>
           </View>
         </View>

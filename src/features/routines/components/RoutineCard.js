@@ -1,141 +1,113 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
+import React, { useState } from 'react';
+import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { typography } from '../../../shared/theme/design';
+import { AppButton, AppIconButton } from '../../../shared/components/AppButtons';
+import AppSheet from '../../../shared/components/AppSheet';
+import { parseRoutineCount } from '../domain/parseRoutineCount';
 
-export default function RoutineCard({
-  item,
-  expanded,
-  onToggle,
-  onView,
-  onEdit,
-  onDelete,
-}) {
-  const animation = useRef(new Animated.Value(expanded ? 1 : 0)).current;
-  const { isDark } = useAppTheme();
+function routineSummary(exercises = []) {
+  let series = 0;
+  for (const exercise of exercises) {
+    const count = parseRoutineCount(String(exercise.series ?? exercise.sets ?? ''));
+    if (count === null) {
+      series = null;
+      break;
+    }
+    series += count;
+  }
+  const exerciseLabel = exercises.length === 1 ? '1 ejercicio' : `${exercises.length} ejercicios`;
+  if (!Number.isSafeInteger(series) || series < 1) return exerciseLabel;
+  return `${exerciseLabel} · ${series} ${series === 1 ? 'serie' : 'series'}`;
+}
 
-  useEffect(() => {
-    Animated.timing(animation, {
-      toValue: expanded ? 1 : 0,
-      duration: 300,
-      useNativeDriver: false,
-    }).start();
-  }, [expanded]);
+export function RoutineCover({ title, subtitle, action, toolbar }) {
+  return (
+    <ImageBackground source={require('../../../../assets/routine-hero.jpg')} style={styles.hero} imageStyle={styles.image}>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
+        <Defs>
+          <LinearGradient id="routine-cover-scrim" x1="0%" x2="100%" y1="0%" y2="0%">
+            <Stop offset="0%" stopColor="#070A0C" stopOpacity={0.84} />
+            <Stop offset="45%" stopColor="#070A0C" stopOpacity={0.63} />
+            <Stop offset="100%" stopColor="#070A0C" stopOpacity={0.13} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#routine-cover-scrim)" />
+      </Svg>
+      {!!toolbar && <View style={styles.heroToolbar}>{toolbar}</View>}
+      <View style={styles.heroBody}>
+        <Text accessibilityRole="header" numberOfLines={3} style={[typography.display, styles.heroTitle]}>{title}</Text>
+        <Text style={[typography.medium, styles.heroSubtitle]}>{subtitle}</Text>
+        {action}
+      </View>
+    </ImageBackground>
+  );
+}
 
-  const rotate = animation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '180deg'],
-  });
-  const height = animation.interpolate({
-    inputRange: [0, 0.78],
-    outputRange: [0, 140],
-  });
-  const opacity = animation;
-
-  const cardBg = isDark ? '#131922' : '#FFFFFF';
-  const menuBg = isDark ? '#1A1F29' : '#F9F9F9';
-  const textColor = isDark ? '#FFFFFF' : '#111827';
-  const descColor = isDark ? '#9AA4B2' : '#666666';
-  const arrowCol = isDark ? '#9AA4B2' : '#666666';
+export default function RoutineCard({ item, featured = false, onView, onEdit, onDelete }) {
+  const { colors } = useAppTheme();
+  const [menuVisible, setMenuVisible] = useState(false);
+  const name = item.name || 'Rutina sin nombre';
+  const summary = routineSummary(item.exercises ?? []);
+  const closeMenu = () => setMenuVisible(false);
+  const actions = (
+    <AppIconButton
+      label={`Opciones de ${name}`}
+      icon="dots-vertical"
+      iconColor={featured ? '#F3F6F9' : undefined}
+      onPress={() => setMenuVisible(true)}
+      style={featured ? styles.heroOptions : undefined}
+    />
+  );
 
   return (
-    <View style={styles.cardContainer}>
-      <TouchableOpacity
-        style={[
-          styles.card,
-          expanded && styles.cardExpanded,
-          { backgroundColor: cardBg },
-        ]}
-        onPress={() => onToggle(item.id)}
-      >
-        <View style={styles.cardHeader}>
-          <Text style={[styles.name, { color: textColor }]}>{item.name}</Text>
-          <Animated.View style={{ transform: [{ rotate }] }}>
-            <Icon
-              name="keyboard-arrow-down"
-              color={arrowCol}
-              size={24}
-            />
-          </Animated.View>
+    <>
+      {featured ? (
+        <RoutineCover title={name} subtitle={summary} toolbar={actions}
+          action={<AppButton label="Ver rutina" trailingIcon="arrow-top-right" style={styles.coverAction} onPress={() => onView(item)} />} />
+      ) : (
+        <View style={[styles.row, { borderBottomColor: colors.border }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Ver ${name}. ${summary}`}
+            onPress={() => onView(item)} style={({ pressed }) => [styles.openRow, pressed && { opacity: 0.65 }]}>
+            <View style={[styles.tile, { backgroundColor: colors.surfaceRaised }]}>
+              <Icon name="dumbbell" size={17} color={colors.muted} accessible={false} />
+            </View>
+            <View style={styles.rowCopy}>
+              <Text style={[typography.section, { color: colors.text }]}>{name}</Text>
+              <Text style={[typography.meta, { color: colors.muted }]}>{summary}</Text>
+            </View>
+            <Icon name="chevron-right" size={18} color={colors.muted} accessible={false} />
+          </Pressable>
+          {actions}
         </View>
-        {item.description && (
-          <Text style={[styles.desc, { color: descColor }]}>
-            {item.description}
-          </Text>
-        )}
-      </TouchableOpacity>
+      )}
 
-      <Animated.View
-        pointerEvents={expanded ? 'auto' : 'none'}
-        accessibilityElementsHidden={!expanded}
-        importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
-        style={[
-          styles.menu,
-          { backgroundColor: menuBg, height, opacity, overflow: 'hidden' },
-        ]}
-      >
-        <TouchableOpacity
-          disabled={!expanded}
-          style={[styles.menuButton, styles.viewButton]}
-          onPress={() => {
-            onView(item);
-            onToggle(null);
-          }}
-        >
-          <View style={styles.menuItem}>
-            <Icon name="visibility" color="#2E86FF" size={24} style={styles.menuIcon} />
-            <Text style={[styles.menuText, { color: '#2E86FF' }]}>Ver</Text>
+      {menuVisible && (
+        <AppSheet visible title={name} onDismiss={closeMenu}>
+          <View style={styles.sheetActions}>
+            <AppButton label="Editar" icon="pencil-outline" variant="secondary" onPress={() => { closeMenu(); onEdit(item.id); }} />
+            <AppButton label="Eliminar" icon="delete-outline" variant="danger" onPress={() => onDelete(item, closeMenu)} />
           </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          disabled={!expanded}
-          style={[styles.menuButton, styles.editButton]}
-          onPress={() => {
-            onEdit(item.id);
-            onToggle(null);
-          }}
-        >
-          <View style={styles.menuItem}>
-            <Icon name="edit" color="#2E86FF" size={24} style={styles.menuIcon} />
-            <Text style={[styles.menuText, { color: '#2E86FF' }]}>Editar</Text>
-          </View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          disabled={!expanded}
-          style={[styles.menuButton, styles.deleteButton]}
-          onPress={() => onDelete(item)}
-        >
-          <View style={styles.menuItem}>
-            <Icon name="delete" color="#FF4D4D" size={24} style={styles.menuIcon} />
-            <Text style={[styles.menuText, { color: '#FF4D4D' }]}>Eliminar</Text>
-          </View>
-        </TouchableOpacity>
-      </Animated.View>
-    </View>
+        </AppSheet>
+      )}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  cardContainer: { marginBottom: 12 },
-  card: { borderRadius: 8, padding: 16, elevation: 2 },
-  cardExpanded: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  name: { fontSize: 18, fontWeight: '600' },
-  desc: { marginTop: 4 },
-  menu: { borderRadius: 8 },
-  menuButton: { paddingVertical: 18, borderRadius: 6, alignSelf: 'stretch', paddingHorizontal: 16 },
-  viewButton: {},
-  editButton: { backgroundColor: 'rgba(46,134,255,0.1)' },
-  deleteButton: { backgroundColor: 'rgba(255,77,77,0.1)' },
-  menuItem: { flexDirection: 'row', alignItems: 'center' },
-  menuIcon: { marginRight: 8 },
-  menuText: { fontSize: 16 },
+  hero: { minHeight: 265, borderWidth: 1, borderColor: '#343C35', borderRadius: 20, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: '#070A0C' },
+  image: { width: '100%', height: '100%', borderRadius: 20 },
+  heroToolbar: { position: 'absolute', top: 8, right: 8, zIndex: 1 },
+  heroOptions: { backgroundColor: 'rgba(7,10,12,0.58)' },
+  heroBody: { padding: 19, paddingTop: 44 },
+  heroTitle: { color: '#F3F6F9', fontSize: 57, lineHeight: 54, maxWidth: '75%' },
+  heroSubtitle: { color: '#D3DBD5', fontSize: 13, marginTop: 9 },
+  coverAction: { alignSelf: 'flex-start', marginTop: 13 },
+  row: { minHeight: 61, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center' },
+  openRow: { flex: 1, minHeight: 60, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tile: { width: 37, height: 37, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  rowCopy: { flex: 1 },
+  sheetActions: { gap: 8 },
 });

@@ -7,14 +7,15 @@ import {
   StyleSheet,
   View,
   Modal,
-  Button,
 } from 'react-native';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { typography } from '../../../shared/theme/design';
+import { AppButton } from '../../../shared/components/AppButtons';
 import useRoutineList from '../hooks/useRoutineList';
 
 export default function ViewRoutineScreen({ navigation }) {
-  const { isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   const { routines, loadError, confirmDeleteRoutine } = useRoutineList();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedRoutine, setSelectedRoutine] = useState(null);
@@ -23,12 +24,12 @@ export default function ViewRoutineScreen({ navigation }) {
     setSelectedRoutine(routine);
     setModalVisible(true);
   };
-  const bgScreen    = isDark ? '#0B0F14' : '#FFFFFF';
-  const cardBg      = isDark ? '#131922' : '#FFFFFF';
-  const labelColor  = isDark ? '#FFFFFF' : '#111827';
-  const descColor   = isDark ? '#9AA4B2' : '#666666';
-  const modalBg     = isDark ? '#1A1F29' : '#FFFFFF';
-  const modalText   = isDark ? '#FFFFFF' : '#111827';
+  const bgScreen = colors.background;
+  const cardBg = colors.surface;
+  const labelColor = colors.text;
+  const descColor = colors.muted;
+  const modalBg = colors.surfaceRaised;
+  const modalText = colors.text;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
@@ -38,21 +39,21 @@ export default function ViewRoutineScreen({ navigation }) {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={[styles.card, { backgroundColor: cardBg }]}
+            style={[styles.card, { backgroundColor: cardBg, borderColor: colors.border }]}
             onPress={() => openMenu(item)}
           >
-            <Text style={[styles.name, { color: labelColor }]}>
+            <Text style={[typography.section, styles.name, { color: labelColor }]}>
               {item.name}
             </Text>
             {item.description && (
-              <Text style={[styles.desc, { color: descColor }]}>
+              <Text style={[typography.body, styles.desc, { color: descColor }]}>
                 {item.description}
               </Text>
             )}
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          <Text style={[styles.emptyText, { color: descColor }]}>
+          <Text style={[typography.body, styles.emptyText, { color: descColor }]}>
             {loadError ? 'No se pudieron cargar las rutinas.' : 'No tienes rutinas aún'}
           </Text>
         }
@@ -67,12 +68,12 @@ export default function ViewRoutineScreen({ navigation }) {
         >
           <View style={styles.modalOverlay}>
             <View style={[styles.modalContainer, { backgroundColor: modalBg }]}>
-              <Text style={[styles.modalTitle, { color: modalText }]}>
+              <Text style={[typography.section, styles.modalTitle, { color: modalText }]}>
                 {selectedRoutine.name}
               </Text>
               <View style={styles.modalButtons}>
-                <Button
-                  title="Ver"
+                <AppButton
+                  label="Ver"
                   onPress={() => {
                     setModalVisible(false);
                     navigation.navigate(ROUTINE_ROUTES.EXERCISES, {
@@ -80,8 +81,9 @@ export default function ViewRoutineScreen({ navigation }) {
                     });
                   }}
                 />
-                <Button
-                  title="Editar"
+                <AppButton
+                  label="Editar"
+                  variant="secondary"
                   onPress={() => {
                     setModalVisible(false);
                     navigation.navigate(ROUTINE_ROUTES.EDIT, {
@@ -89,13 +91,15 @@ export default function ViewRoutineScreen({ navigation }) {
                     });
                   }}
                 />
-                <Button
-                  title="Eliminar"
-                  color="#FF4D4D"
+                <AppButton
+                  label="Eliminar"
+                  variant="secondary"
+                  style={{ backgroundColor: colors.dangerSurface, borderColor: colors.danger }}
                   onPress={() => confirmDeleteRoutine(selectedRoutine, () => setModalVisible(false))}
                 />
-                <Button
-                  title="Cancelar"
+                <AppButton
+                  label="Cancelar"
+                  variant="secondary"
                   onPress={() => setModalVisible(false)}
                 />
               </View>
@@ -114,6 +118,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     marginBottom: 12,
+    borderWidth: 1,
     elevation: 2,
   },
   name: { fontSize: 18, fontWeight: '600' },

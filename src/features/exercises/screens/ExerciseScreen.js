@@ -1,58 +1,55 @@
 import React from 'react';
-import { FlatList, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import ScreenBackground from '../../../shared/components/ScreenBackground';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { typography } from '../../../shared/theme/design';
 
 export default function ExerciseScreen({ navigation, route }) {
   const { routine } = route.params;
   const exercises = Array.isArray(routine?.exercises) ? routine.exercises : [];
-  const { isDark } = useAppTheme();
-
-  const cardBg    = isDark ? '#131922' : '#FFFFFF';
-  const nameColor = isDark ? '#FFFFFF' : '#111827';
-  const subColor  = isDark ? '#9AA4B2' : '#666666';
+  const { colors } = useAppTheme();
 
   return (
-    <ScreenBackground>
-      <FlatList
-        data={exercises}
-        keyExtractor={(item, index) => `${item.id ?? item.exerciseId}-${index}`}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={[styles.card, { backgroundColor: cardBg }]}
-            onPress={() =>
-              navigation.navigate(ROUTINE_ROUTES.EXERCISE_DETAIL, { exercise: item })
-            }
-          >
-            <Text style={[styles.name, { color: nameColor }]}>
-              {item.name}
-            </Text>
-            <Text style={[styles.sub,  { color: subColor }]}>
-              {item.series ?? item.sets} series – {item.reps} repeticiones
-            </Text>
-          </TouchableOpacity>
-        )}
-        ListEmptyComponent={
-          <Text style={[styles.emptyText, { color: subColor }]}>
-            Esta rutina no tiene ejercicios aún
-          </Text>
-        }
-      />
-    </ScreenBackground>
+    <FlatList
+      data={exercises}
+      keyExtractor={(item, index) => `${item.id ?? item.exerciseId ?? item.name ?? 'exercise'}-${index}`}
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={styles.list}
+      ListHeaderComponent={(
+        <View style={styles.heading}>
+          <Text accessibilityRole="header" style={[typography.display, { color: colors.text }]}>{routine?.name || 'Rutina sin nombre'}</Text>
+          {!!routine?.description && <Text style={[typography.body, styles.description, { color: colors.muted }]}>{routine.description}</Text>}
+          <Text style={[typography.section, styles.exercisesHeading, { color: colors.text }]}>Ejercicios</Text>
+        </View>
+      )}
+      renderItem={({ item }) => (
+        <Pressable onPress={() => navigation.navigate(ROUTINE_ROUTES.EXERCISE_DETAIL, { exercise: item })} accessibilityRole="button" accessibilityLabel={`Ver detalle de ${item.name}`} style={[styles.exercise, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.tile, { backgroundColor: colors.surfaceRaised }]}>
+            <MaterialCommunityIcons name="dumbbell" size={18} color={colors.muted} accessible={false} />
+          </View>
+          <View style={styles.exerciseCopy}>
+            <Text style={[typography.medium, styles.exerciseName, { color: colors.text }]}>{item.name}</Text>
+            <Text style={[typography.meta, { color: colors.muted }]}>{item.series ?? item.sets} series · {item.reps} repeticiones</Text>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
+        </Pressable>
+      )}
+      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      ListEmptyComponent={<Text style={[typography.body, styles.emptyText, { color: colors.muted }]}>Esta rutina todavía no tiene ejercicios.</Text>}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  list:      { padding: 16 },
-  card:      {
-    borderRadius:  8,
-    padding:       16,
-    marginBottom:  12,
-    elevation:     2,
-  },
-  name:      { fontSize: 18, fontWeight: '600' },
-  sub:       { marginTop: 4 },
-  emptyText: { textAlign: 'center', marginTop: 32 },
+  list: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 24 },
+  heading: { paddingTop: 13, paddingBottom: 12 },
+  description: { marginTop: 8 },
+  exercisesHeading: { marginTop: 24 },
+  exercise: { minHeight: 78, borderWidth: 1, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' },
+  tile: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  exerciseCopy: { flex: 1, minWidth: 0 },
+  exerciseName: { flexShrink: 1 },
+  separator: { height: 10 },
+  emptyText: { textAlign: 'center', paddingVertical: 28 },
 });

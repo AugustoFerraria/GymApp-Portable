@@ -13,7 +13,7 @@
     },
     "androidStatusBar": {
       "barStyle": "light-content",
-      "backgroundColor": "#FFD700"
+      "backgroundColor": "#0B0E12"
     },
     "ios": {
       "supportsTablet": true

@@ -1,11 +1,11 @@
 import React, { useState, useLayoutEffect, useCallback, useRef } from 'react';
 import {
+  Keyboard,
   SafeAreaView,
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  Button,
   StyleSheet,
 } from 'react-native';
 import { Alert } from '../../../shared/feedback/appAlert';
@@ -15,13 +15,15 @@ import useRoutineExerciseOptions from '../hooks/useRoutineExerciseOptions';
 import { parseRoutineCount } from '../domain/parseRoutineCount';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { typography } from '../../../shared/theme/design';
+import { AppButton } from '../../../shared/components/AppButtons';
 import ExercisePickerModal from '../components/ExercisePickerModal';
 import RoutineExerciseEditModal from '../components/RoutineExerciseEditModal';
 import RoutineExerciseRow from '../components/RoutineExerciseRow';
 import { saveRoutine } from '../data/routineRepository';
 
 export default function CreateRoutineScreen({ navigation }) {
-  const { isDark } = useAppTheme();
+  const { colors } = useAppTheme();
 
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
@@ -43,30 +45,30 @@ export default function CreateRoutineScreen({ navigation }) {
   const isSubmitting = useRef(false);
 
   // Colores
-  const bgScreen = isDark ? "#0B0F14" : "#FFFFFF";
-  const cardBg = isDark ? "#131922" : "#FFFFFF";
-  const labelColor = isDark ? "#E6E6E6" : "#111827";
-  const borderColor = "#FFD700";
-  const inputBg = isDark ? "#1A1F29" : "#FFFFFF";
-  const inputColor = isDark ? "#F3F4F6" : "#111827";
-  const placeholder = isDark ? "#fff" : "#666666";
+  const bgScreen = colors.background;
+  const cardBg = colors.surface;
+  const labelColor = colors.text;
+  const borderColor = colors.border;
+  const inputBg = colors.surfaceRaised;
+  const inputColor = colors.text;
+  const placeholder = colors.muted;
 
   // Header
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerStyle:     { backgroundColor: '#FFD700' },
-      headerTintColor: '#fff',
+      headerStyle:     { backgroundColor: colors.navigation },
+      headerTintColor: colors.text,
       headerRight: () => (
         <Icon
           name="add"
-          color="#fff"
+          color={colors.accent}
           size={28}
           style={{ marginRight: 16 }}
           onPress={() => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
         />
       ),
     });
-  }, [navigation]);
+  }, [navigation, colors]);
 
   const selectedExercise = allExercises.find(e => e.value === seleccion);
   const displayLabel = selectedExercise?.label ?? 'Selecciona ejercicio';
@@ -84,6 +86,7 @@ export default function CreateRoutineScreen({ navigation }) {
     setSeleccion(null);
     setSeriesInput('');
     setRepsInput('');
+    Keyboard.dismiss();
   };
 
   const handleRemove = (item) =>
@@ -162,32 +165,32 @@ export default function CreateRoutineScreen({ navigation }) {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={[styles.container, { backgroundColor: bgScreen }]}>
-            <Text style={[styles.label, { color: labelColor }]}>Nombre de la rutina:</Text>
-            <TextInput
-              style={[styles.input, { backgroundColor: inputBg, borderColor, color: inputColor }]}
+            <Text style={[typography.medium, styles.label, { color: labelColor }]}>Nombre de la rutina:</Text>
+              <TextInput
+              style={[styles.input, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
               placeholder="Ej. Día de pecho"
               placeholderTextColor={placeholder}
               value={nombre}
               onChangeText={setNombre}
             />
 
-            <Text style={[styles.label, { color: labelColor }]}>Descripción (opcional):</Text>
+            <Text style={[typography.medium, styles.label, { color: labelColor }]}>Descripción (opcional):</Text>
             <TextInput
-              style={[styles.input, { backgroundColor: inputBg, borderColor, color: inputColor }]}
+              style={[styles.input, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
               placeholder="Detalles..."
               placeholderTextColor={placeholder}
               value={descripcion}
               onChangeText={setDescripcion}
             />
 
-            <Text style={[styles.label, { color: labelColor }]}>Agregar ejercicio:</Text>
+            <Text style={[typography.medium, styles.label, { color: labelColor }]}>Agregar ejercicio:</Text>
 
             {/* Selector mediante Modal */}
             <TouchableOpacity
               style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
               onPress={() => setSelectVisible(true)}
             >
-              <Text style={{ color: seleccion ? inputColor : placeholder }}>
+              <Text style={[typography.body, { color: seleccion ? inputColor : placeholder }]}>
                 {displayLabel}
               </Text>
               <Icon name="keyboard-arrow-down" color={placeholder} size={24} />
@@ -195,7 +198,7 @@ export default function CreateRoutineScreen({ navigation }) {
 
             <View style={styles.row}>
               <TextInput
-                style={[styles.smallInput, { backgroundColor: inputBg, borderColor, color: inputColor }]}
+                style={[styles.smallInput, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
                 placeholder="Series"
                 placeholderTextColor={placeholder}
                 keyboardType="numeric"
@@ -203,7 +206,7 @@ export default function CreateRoutineScreen({ navigation }) {
                 onChangeText={setSeriesInput}
               />
               <TextInput
-                style={[styles.smallInput, { backgroundColor: inputBg, borderColor, color: inputColor }]}
+                style={[styles.smallInput, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
                 placeholder="Reps"
                 placeholderTextColor={placeholder}
                 keyboardType="numeric"
@@ -213,17 +216,16 @@ export default function CreateRoutineScreen({ navigation }) {
             </View>
 
             <View style={styles.btnWrapper}>
-              <Button title="＋ Agregar a la rutina" onPress={handleAddExercise} color={borderColor} />
+              <AppButton label="Agregar a la rutina" icon="plus" onPress={handleAddExercise} />
             </View>
           </View>
         }
         ListFooterComponent={
           <View style={[styles.container, { backgroundColor: bgScreen }]}>
             <View style={styles.createBtn}>
-              <Button
-                title="Crear rutina"
+              <AppButton
+                label="Crear rutina"
                 onPress={handleCrear}
-                color={borderColor}
                 disabled={submitting}
               />
             </View>

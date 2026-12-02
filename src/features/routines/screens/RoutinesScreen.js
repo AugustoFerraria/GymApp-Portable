@@ -1,107 +1,61 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import {
-  FlatList,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-} from 'react-native';
-import { FAB } from 'react-native-paper';
+import React, { useCallback } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import useRoutineList from '../hooks/useRoutineList';
-import ScreenBackground from '../../../shared/components/ScreenBackground';
-import { MaterialIcons as Icon } from '@expo/vector-icons';
-import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
+import RoutineCard, { RoutineCover } from '../components/RoutineCard';
+import AppScreenHeader from '../../../shared/components/AppScreenHeader';
+import { AppButton, AppIconButton } from '../../../shared/components/AppButtons';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
-import RoutineCard from '../components/RoutineCard';
+import { typography } from '../../../shared/theme/design';
+import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 
 export default function RoutinesScreen() {
   const navigation = useNavigation();
-  const { isDark, toggleTheme } = useAppTheme();
-
+  const { colors } = useAppTheme();
   const { routines, loadError, confirmDeleteRoutine } = useRoutineList();
-  const [expandedId, setExpandedId] = useState(null);
-  const [fabOpen, setFabOpen] = useState(false);
+  const [featured, ...remaining] = routines;
 
-  useEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <TouchableOpacity onPress={toggleTheme} style={{ marginRight: 16 }}>
-          <Icon
-            name={isDark ? 'wb-sunny' : 'dark-mode'}
-            color="#fff"
-            size={24}
-          />
-        </TouchableOpacity>
-      ),
-    });
-  }, [navigation, isDark, toggleTheme]);
-
-  const handleDelete = (routine) => {
-    confirmDeleteRoutine(routine, () => {
-      setExpandedId(current => current === routine.id ? null : current);
-    });
-  };
-
-  const toggleExpand = (id) => {
-    setExpandedId(expandedId === id ? null : id);
-  };
-
-  const handleView = useCallback((routine) => {
-    navigation.navigate(ROUTINE_ROUTES.EXERCISES, { routine });
-  }, [navigation]);
-
-  const handleEdit = useCallback((routineId) => {
-    navigation.navigate(ROUTINE_ROUTES.EDIT, { routineId });
-  }, [navigation]);
-
-  const emptyColor = isDark ? '#9AA4B2' : '#666666';
+  const handleView = useCallback(routine => navigation.navigate(ROUTINE_ROUTES.EXERCISES, { routine }), [navigation]);
+  const handleEdit = useCallback(routineId => navigation.navigate(ROUTINE_ROUTES.EDIT, { routineId }), [navigation]);
+  const create = useCallback(() => navigation.navigate(ROUTINE_ROUTES.CREATE), [navigation]);
+  const catalog = useCallback(() => navigation.navigate(ROUTINE_ROUTES.MANAGE_EXERCISES), [navigation]);
 
   return (
-    <ScreenBackground>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <AppScreenHeader
+        title="Mis rutinas"
+        action={featured && <AppButton label="Nueva" icon="plus" accessibilityLabel="Nueva rutina" variant="secondary" onPress={create} />}
+        toolbar={<AppIconButton label="Abrir catálogo de ejercicios" icon="format-list-bulleted" onPress={catalog} />}
+      />
       <FlatList
-        data={routines}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={routines.length ? styles.list : styles.emptyList}
-        renderItem={({ item }) => (
-          <RoutineCard
-            item={item}
-            expanded={expandedId === item.id}
-            onToggle={toggleExpand}
-            onView={handleView}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+        data={remaining}
+        keyExtractor={item => `${typeof item.id}:${item.id}`}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={featured ? (
+          <>
+            <RoutineCard key={featured.id} item={featured} featured onView={handleView} onEdit={handleEdit} onDelete={confirmDeleteRoutine} />
+            {remaining.length > 0 && <Text accessibilityRole="header" style={[typography.section, styles.section, { color: colors.text }]}>Más rutinas</Text>}
+          </>
+        ) : null}
+        renderItem={({ item }) => <RoutineCard item={item} onView={handleView} onEdit={handleEdit} onDelete={confirmDeleteRoutine} />}
+        ListEmptyComponent={featured ? null : loadError ? (
+          <View style={[styles.error, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[typography.section, { color: colors.text }]}>No pudimos cargar tus rutinas</Text>
+            <Text style={[typography.body, { color: colors.muted }]}>Intentá de nuevo más tarde.</Text>
+          </View>
+        ) : (
+          <RoutineCover title="Tu primera rutina" subtitle="Organizá tus ejercicios, series y repeticiones."
+            action={<AppButton label="Nueva rutina" icon="plus" style={styles.emptyAction} onPress={create} />} />
         )}
-        ListEmptyComponent={
-          <Text style={[styles.emptyText, { color: emptyColor }]}>
-            {loadError ? 'No se pudieron cargar las rutinas.' : 'No tienes rutinas aún'}
-          </Text>
-        }
       />
-
-      <FAB.Group
-        open={fabOpen}
-        icon={fabOpen ? 'close' : 'plus'}
-        actions={[
-          {
-            icon: 'plus',
-            label: 'Nueva rutina',
-            onPress: () => navigation.navigate(ROUTINE_ROUTES.CREATE),
-          },
-          {
-            icon: 'dumbbell',
-            label: 'Ejercicios',
-            onPress: () => navigation.navigate(ROUTINE_ROUTES.MANAGE_EXERCISES),
-          },
-        ]}
-        onStateChange={({ open }) => setFabOpen(open)}
-      />
-    </ScreenBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list:         { padding: 16 },
-  emptyList:    { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
-  emptyText:    { textAlign: 'center', marginTop: 32 },
+  screen: { flex: 1 },
+  content: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 22 },
+  section: { marginTop: 18, marginBottom: 4 },
+  emptyAction: { alignSelf: 'flex-start', marginTop: 15 },
+  error: { borderWidth: 1, borderRadius: 18, padding: 18, gap: 6 },
 });

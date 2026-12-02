@@ -2,6 +2,8 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Modal, Portal } from "react-native-paper";
 import DatePicker from "./DatePicker";
+import { typography } from "../../../shared/theme/design";
+import { useAppTheme } from "../../../shared/theme/ThemeContext";
 
 export default function DateRangeModal({
   visible,
@@ -24,6 +26,7 @@ export default function DateRangeModal({
   helpText,
   errorMessage,
 }) {
+  const { colors } = useAppTheme();
   return (
     <Portal>
       <Modal
@@ -35,8 +38,8 @@ export default function DateRangeModal({
         contentContainerStyle={[
           styles.modalContainer,
           {
-            backgroundColor: isDark ? "#131922" : "#FFFFFF",
-            borderColor: isDark ? "#1F2937" : "#E5E7EB",
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
           },
         ]}
       >
@@ -44,7 +47,7 @@ export default function DateRangeModal({
           Filtrar por rango de fechas
         </Text>
 
-        <Text style={[styles.modalHelp, { color: isDark ? "#9AA4B2" : "#6B7280" }]}>
+        <Text style={[styles.modalHelp, { color: colors.muted }]}>
           {helpText ?? 'Elegí un “desde” y “hasta”. El gráfico y la lista mostrarán los registros de ese período, incluyendo ambos días.'}
         </Text>
 
@@ -53,8 +56,8 @@ export default function DateRangeModal({
             style={[styles.dateBtn, { borderColor, backgroundColor: inputBg }]}
             onPress={onOpenStartPicker}
           >
-            <Text style={{ color: labelColor }}>Desde:</Text>
-            <Text style={{ color: labelColor, fontWeight: "700" }}>
+            <Text style={[typography.meta, { color: labelColor }]}>Desde:</Text>
+            <Text style={[typography.medium, { color: labelColor }]}>
               {formatDate(tempStart)}
             </Text>
           </TouchableOpacity>
@@ -63,8 +66,8 @@ export default function DateRangeModal({
             style={[styles.dateBtn, { borderColor, backgroundColor: inputBg }]}
             onPress={onOpenEndPicker}
           >
-            <Text style={{ color: labelColor }}>Hasta:</Text>
-            <Text style={{ color: labelColor, fontWeight: "700" }}>
+            <Text style={[typography.meta, { color: labelColor }]}>Hasta:</Text>
+            <Text style={[typography.medium, { color: labelColor }]}>
               {formatDate(tempEnd)}
             </Text>
           </TouchableOpacity>
@@ -95,7 +98,7 @@ export default function DateRangeModal({
         {errorMessage ? (
           <Text
             accessibilityLiveRegion="polite"
-            style={[styles.modalError, { color: isDark ? "#FF6B6B" : "#B91C1C" }]}
+            style={[styles.modalError, { color: colors.danger }]}
           >
             {errorMessage}
           </Text>
@@ -106,14 +109,14 @@ export default function DateRangeModal({
             style={[styles.modalBtn, { backgroundColor: "transparent", borderColor }]}
             onPress={onCancel}
           >
-            <Text style={{ color: labelColor }}>Cancelar</Text>
+            <Text style={[typography.button, { color: labelColor }]}>Cancelar</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.modalBtn, { backgroundColor: "#FFD700", borderColor: "#FFD700" }]}
+            style={[styles.modalBtn, { backgroundColor: colors.primary, borderColor: colors.primary }]}
             onPress={onApply}
           >
-            <Text style={{ color: "#111827", fontWeight: "700" }}>Aplicar</Text>
+            <Text style={[typography.button, { color: colors.onPrimary }]}>Aplicar</Text>
           </TouchableOpacity>
         </View>
       </Modal>
@@ -125,16 +128,15 @@ const styles = StyleSheet.create({
   modalContainer: {
     marginHorizontal: 18,
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: "700",
+    ...typography.section,
     marginBottom: 6,
   },
   modalHelp: {
-    fontSize: 12,
+    ...typography.meta,
     marginBottom: 12,
   },
   dateRow: {
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   modalError: {
-    fontSize: 13,
+    ...typography.meta,
     marginTop: 8,
   },
   modalBtn: {

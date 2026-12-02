@@ -25,11 +25,12 @@ import { SORT_MODE } from '../constants/sortModes';
 import { sortExercises } from '../domain/sortExercises';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { typography } from '../../../shared/theme/design';
 import { Alert } from '../../../shared/feedback/appAlert';
 
 export default function ManageExercisesScreen() {
   const navigation = useNavigation();
-  const { isDark } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
   const [exercises, setExercises] = useState([]);
   const [sortMode, setSortMode] = useState(SORT_MODE.CUSTOM);
 
@@ -90,28 +91,29 @@ export default function ManageExercisesScreen() {
           <View style={{ marginRight: 12, alignItems: 'center' }}>
             <Icon
               name="sort"
-              color="#fff"
+              color={colors.text}
               size={26}
               style={{ opacity: isSortModalOpen ? 0.5 : 1 }}
               onPress={isSortModalOpen ? undefined : openSortModal}
             />
-            <Text style={{ color: '#fff', fontSize: 10, marginTop: 2 }}>
+            <Text style={[typography.meta, { color: colors.muted, marginTop: 2 }]}>
               {sortMode === SORT_MODE.CUSTOM ? 'Custom' : sortMode === SORT_MODE.AZ ? 'A–Z' : 'Z–A'}
             </Text>
           </View>
 
           <Icon
             name="add"
-            color="#fff"
+            color={colors.accent}
             size={28}
             style={{ marginRight: 16 }}
             onPress={() => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
           />
         </View>
       ),
-      headerStyle: { backgroundColor: isDark ? '#0B0F14' : '#FFD700' },
+      headerStyle: { backgroundColor: colors.navigation },
+      headerTintColor: colors.text,
     });
-  }, [navigation, isDark, openSortModal, isSortModalOpen, sortMode]);
+  }, [navigation, isDark, colors, openSortModal, isSortModalOpen, sortMode]);
 
   const handleDragEnd = useCallback(
     async ({ data }) => {
@@ -154,10 +156,10 @@ export default function ManageExercisesScreen() {
 
   const renderItem = useCallback(
     ({ item, drag, isActive }) => {
-      const cardBg = isDark ? '#131922' : '#FFFFFF';
-      const cardActiveBg = isDark ? '#1F2937' : '#F3F4F6';
-      const textColor = isDark ? '#FFFFFF' : '#111827';
-      const descColor = isDark ? '#9AA4B2' : '#666666';
+      const cardBg = colors.surface;
+      const cardActiveBg = colors.surfaceRaised;
+      const textColor = colors.text;
+      const descColor = colors.muted;
 
       return (
         <ScaleDecorator>
@@ -167,13 +169,13 @@ export default function ManageExercisesScreen() {
               style={[styles.dragHandle, { opacity: isDragEnabled ? 1 : 0.25 }]}
               disabled={!isDragEnabled}
             >
-              <Icon name="drag-handle" color={isDark ? '#9AA4B2' : '#999'} size={24} />
+              <Icon name="drag-handle" color={colors.muted} size={24} />
             </TouchableOpacity>
 
             <View style={styles.cardContent}>
-              <Text style={[styles.name, { color: textColor }]}>{item.name}</Text>
+              <Text style={[typography.section, styles.name, { color: textColor }]}>{item.name}</Text>
               {item.description ? (
-                <Text style={[styles.desc, { color: descColor }]}>{item.description}</Text>
+                <Text style={[typography.body, styles.desc, { color: descColor }]}>{item.description}</Text>
               ) : null}
             </View>
 
@@ -184,23 +186,23 @@ export default function ManageExercisesScreen() {
                 }
                 style={styles.iconSpacing}
               >
-                <Icon name="edit" size={28} color="#2E86FF" />
+                <Icon name="edit" size={28} color={colors.accent} />
               </TouchableOpacity>
 
               <TouchableOpacity onPress={() => handleDelete(item)}>
-                <Icon name="delete" size={28} color="#FF4D4D" />
+                <Icon name="delete" size={28} color={colors.danger} />
               </TouchableOpacity>
             </View>
           </View>
         </ScaleDecorator>
       );
     },
-    [navigation, isDark, isDragEnabled, handleDelete]
+    [navigation, colors, isDark, isDragEnabled, handleDelete]
   );
 
-  const modalBg = isDark ? '#131922' : '#FFFFFF';
-  const modalText = isDark ? '#FFFFFF' : '#111827';
-  const modalSub = isDark ? '#9AA4B2' : '#6B7280';
+  const modalBg = colors.surface;
+  const modalText = colors.text;
+  const modalSub = colors.muted;
 
   const modeHelpText =
     pendingMode === SORT_MODE.CUSTOM
@@ -210,7 +212,7 @@ export default function ManageExercisesScreen() {
         : 'Z–A: orden alfabético descendente. No se puede reordenar manualmente.';
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? '#0B0F14' : '#FFFFFF' }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <DraggableFlatList
         data={exercises}
         onDragEnd={handleDragEnd}
@@ -226,26 +228,26 @@ export default function ManageExercisesScreen() {
           onDismiss={closeSortModal}
           contentContainerStyle={[
             styles.modalContainer,
-            { backgroundColor: modalBg, borderColor: isDark ? '#1F2937' : '#E5E7EB' },
+            { backgroundColor: modalBg, borderColor: colors.border },
           ]}
         >
-          <Text style={[styles.modalTitle, { color: modalText }]}>Ordenar ejercicios</Text>
-          <Text style={[styles.modalHelp, { color: modalSub }]}>{modeHelpText}</Text>
+          <Text style={[typography.section, styles.modalTitle, { color: modalText }]}>Ordenar ejercicios</Text>
+          <Text style={[typography.meta, styles.modalHelp, { color: modalSub }]}>{modeHelpText}</Text>
 
           <RadioButton.Group onValueChange={setPendingMode} value={pendingMode}>
             <View style={styles.radioRow}>
-              <RadioButton value={SORT_MODE.CUSTOM} />
-              <Text style={[styles.radioLabel, { color: modalText }]}>Custom (reordenable)</Text>
+              <RadioButton value={SORT_MODE.CUSTOM} color={colors.accent} />
+              <Text style={[typography.body, styles.radioLabel, { color: modalText }]}>Custom (reordenable)</Text>
             </View>
 
             <View style={styles.radioRow}>
-              <RadioButton value={SORT_MODE.AZ} />
-              <Text style={[styles.radioLabel, { color: modalText }]}>A–Z</Text>
+              <RadioButton value={SORT_MODE.AZ} color={colors.accent} />
+              <Text style={[typography.body, styles.radioLabel, { color: modalText }]}>A–Z</Text>
             </View>
 
             <View style={styles.radioRow}>
-              <RadioButton value={SORT_MODE.ZA} />
-              <Text style={[styles.radioLabel, { color: modalText }]}>Z–A</Text>
+              <RadioButton value={SORT_MODE.ZA} color={colors.accent} />
+              <Text style={[typography.body, styles.radioLabel, { color: modalText }]}>Z–A</Text>
             </View>
           </RadioButton.Group>
 

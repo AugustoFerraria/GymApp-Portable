@@ -21,6 +21,7 @@ import {
 import { SORT_MODE } from "../../exercises/constants/sortModes";
 import { sortExercises } from "../../exercises/domain/sortExercises";
 import { useAppTheme } from "../../../shared/theme/ThemeContext";
+import { typography } from "../../../shared/theme/design";
 import {
   deleteProgress,
   getProgresses,
@@ -28,7 +29,7 @@ import {
 } from "../data/progressRepository";
 
 export default function ManageProgressScreen() {
-  const { isDark } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
 
   const [allProgresses, setAllProgresses] = useState([]);
   const [exercises, setExercises] = useState([]);
@@ -45,15 +46,15 @@ export default function ManageProgressScreen() {
   const [editFailure, setEditFailure] = useState(false);
 
   // Colores dinámicos
-  const bgScreen = isDark ? "#0B0F14" : "#FFFFFF";
-  const filterBg = isDark ? "#0F141B" : "#F9F9F9";
-  const cardBg = isDark ? "#131922" : "#FFFFFF";
-  const labelColor = isDark ? "#E6E6E6" : "#111827";
-  const subTextColor = isDark ? "#9AA4B2" : "#666666";
-  const inputBg = isDark ? "#1A1F29" : "#FFFFFF";
-  const inputTextColor = isDark ? "#F3F4F6" : "#111827";
-  const placeholderColor = isDark ? "#64748B" : "#666666";
-  const borderColor = "#FFD700";
+  const bgScreen = colors.background;
+  const filterBg = colors.surface;
+  const cardBg = colors.surface;
+  const labelColor = colors.text;
+  const subTextColor = colors.muted;
+  const inputBg = colors.surfaceRaised;
+  const inputTextColor = colors.text;
+  const placeholderColor = colors.muted;
+  const borderColor = colors.border;
 
   useFocusEffect(
     useCallback(() => {
@@ -144,7 +145,7 @@ export default function ManageProgressScreen() {
         {isEd ? (
           <>
             <TextInput
-              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor }]}
+              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
               value={editWeight}
               onChangeText={setEditWeight}
               keyboardType="numeric"
@@ -152,7 +153,7 @@ export default function ManageProgressScreen() {
               placeholderTextColor={placeholderColor}
             />
             <TextInput
-              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor }]}
+              style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
               value={editReps}
               onChangeText={setEditReps}
               keyboardType="numeric"
@@ -164,14 +165,14 @@ export default function ManageProgressScreen() {
               <Switch
                 value={editFailure}
                 onValueChange={setEditFailure}
-                trackColor={{ false: isDark ? "#777" : "#ccc", true: "#ff0000a2" }}
-                thumbColor={editFailure ? "#fff" : (isDark ? "#eee" : "#fff")}
+                trackColor={{ false: colors.border, true: colors.failure }}
+                thumbColor={colors.surface}
               />
             </View>
           </>
         ) : (
           <Text style={[styles.value, { color: labelColor }]}>
-            {item.weight} kg — {item.reps} reps — {item.failure ? "Fallo: Sí" : "Fallo: No"}
+            {item.weight} kg — <Text style={{ color: item.failure ? colors.failure : labelColor }}>{item.reps} reps — {item.failure ? "Fallo: Sí" : "Fallo: No"}</Text>
           </Text>
         )}
 
@@ -179,19 +180,19 @@ export default function ManageProgressScreen() {
           {isEd ? (
             <>
               <TouchableOpacity disabled={busy} onPress={() => handleEditSave(item)}>
-                <Text style={styles.btnText}>Guardar</Text>
+                <Text style={[styles.btnText, { color: colors.accent }]}>Guardar</Text>
               </TouchableOpacity>
               <TouchableOpacity disabled={busy} onPress={() => setEditingKey(null)}>
-                <Text style={styles.btnText}>Cancelar</Text>
+                <Text style={[styles.btnText, { color: colors.accent }]}>Cancelar</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
               <TouchableOpacity disabled={busy} onPress={() => handleEditStart(item)}>
-                <Text style={styles.btnText}>Editar</Text>
+                <Text style={[styles.btnText, { color: colors.accent }]}>Editar</Text>
               </TouchableOpacity>
               <TouchableOpacity disabled={busy} onPress={() => handleDelete(item)}>
-                <Text style={[styles.btnText, styles.deleteText]}>Eliminar</Text>
+                <Text style={[styles.btnText, { color: colors.danger }]}>Eliminar</Text>
               </TouchableOpacity>
             </>
           )}
@@ -207,7 +208,7 @@ export default function ManageProgressScreen() {
           style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
           onPress={() => setDropdownOpen((o) => !o)}
         >
-          <Text style={[styles.dropdownBtnText, { color: isDark ? "#FFF" : labelColor }]}>
+          <Text style={[styles.dropdownBtnText, { color: labelColor }]}>
             {displayLabel}
           </Text>
 
@@ -224,7 +225,7 @@ export default function ManageProgressScreen() {
             nestedScrollEnabled
           >
             <TouchableOpacity
-              style={[styles.dropdownItem, { backgroundColor: cardBg }]}
+              style={[styles.dropdownItem, { backgroundColor: cardBg, borderBottomColor: borderColor }]}
               onPress={() => {
                 setSelectedExercise("");
                 setDropdownOpen(false);
@@ -236,7 +237,7 @@ export default function ManageProgressScreen() {
             {exercises.map((opt) => (
               <TouchableOpacity
                 key={opt.id}
-                style={[styles.dropdownItem, { backgroundColor: cardBg }]}
+                style={[styles.dropdownItem, { backgroundColor: cardBg, borderBottomColor: borderColor }]}
                 onPress={() => {
                   setSelectedExercise(opt.id);
                   setDropdownOpen(false);
@@ -251,7 +252,7 @@ export default function ManageProgressScreen() {
         )}
       </View>
 
-      {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={[styles.error, { color: colors.danger }]}>{error}</Text> : null}
       <FlatList
         data={displayed}
         keyExtractor={item => item.entryId}
@@ -269,7 +270,7 @@ export default function ManageProgressScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   filters: { padding: 16 },
-  error: { color: "#C62828", paddingHorizontal: 16, paddingVertical: 8 },
+  error: { paddingHorizontal: 16, paddingVertical: 8 },
   list: { padding: 16 },
 
   dropdownBtn: {
@@ -281,38 +282,39 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 12,
   },
-  dropdownBtnText: { fontSize: 16 },
+  dropdownBtnText: { ...typography.medium },
   dropdownContainer: {
     marginTop: 4,
     borderWidth: 1,
-    borderRadius: 15,
+    borderRadius: 12,
     maxHeight: 350,
   },
   dropdownItem: {
     paddingVertical: 12,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#888",
+    borderBottomColor: "transparent",
   },
-  dropdownItemText: { fontSize: 16 },
+  dropdownItemText: { ...typography.body },
 
   card: {
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 14,
     padding: 12,
     marginBottom: 12,
     elevation: 2,
   },
-  title: { fontSize: 18, fontWeight: "600" },
-  sub: { fontSize: 14, marginVertical: 4 },
-  value: { fontSize: 16, marginVertical: 8 },
+  title: { ...typography.section },
+  sub: { ...typography.meta, marginVertical: 4 },
+  value: { ...typography.body, marginVertical: 8 },
 
   input: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#888",
+    borderWidth: 1,
+    borderColor: "transparent",
+    borderRadius: 10,
     marginVertical: 8,
     paddingVertical: 4,
-    fontSize: 16,
+    ...typography.body,
   },
   switchRow: {
     flexDirection: "row",
@@ -320,11 +322,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 8,
   },
-  switchLabel: { fontSize: 16 },
+  switchLabel: { ...typography.body },
 
   actions: { flexDirection: "row", justifyContent: "flex-end", marginTop: 8 },
-  btnText: { color: "#FFD700", marginLeft: 12, fontWeight: "600" },
-  deleteText: { color: "#FF4D4D" },
+  btnText: { ...typography.button, marginLeft: 12 },
 
-  empty: { textAlign: "center", marginTop: 32 },
+  empty: { ...typography.body, textAlign: "center", marginTop: 32 },
 });

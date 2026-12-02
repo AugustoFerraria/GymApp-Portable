@@ -1,53 +1,51 @@
 import React, { memo, useLayoutEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Animated, {
   cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useDerivedValue,
-  useSharedValue, withDelay, withTiming,
+  useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polygon, Stop, Text as SvgText } from 'react-native-svg';
+import { typography } from '../../../shared/theme/design';
+import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { buildProgressPlot } from '../domain/progressPlot';
+import { getCalendarDaysSince } from '../domain/bestProgress';
+import { formatProgressDate, formatWeight } from './progressLabels';
 
-const HEIGHT = 320;
-const TOP = 26;
-const LEFT = 64;
-const PLOT_HEIGHT = 225;
-const FADE_MS = 500;
-const RISE_MS = 1500;
+const HEIGHT = 167;
+const TOP = 12;
+const LEFT = 48;
+const RIGHT = 14;
+const PLOT_HEIGHT = 144;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-
-function formatTick(value, step) {
-  const decimals = step > 0 ? Math.max(1, Math.ceil(-Math.log10(step))) : 1;
-  return String(Number(value.toFixed(Math.min(decimals, 15))));
-}
 
 function curveSegment(x1, y1, x2, y2) {
   'worklet';
-  const midX = (x1 + x2) / 2;
-  const midY = (y1 + y2) / 2;
-  return ` Q ${(x1 + midX) / 2} ${y1} ${midX} ${midY} Q ${(x2 + midX) / 2} ${y2} ${x2} ${y2}`;
+  const center = (x1 + x2) / 2;
+  return ` C ${center} ${y1} ${center} ${y2} ${x2} ${y2}`;
 }
 
-function Marker({ point, plotWidth }) {
-  const fill = point.failure ? '#FF3B30' : '#FFF200';
-  const stroke = point.failure ? '#B91C1C' : '#FFD700';
-  const label = String(point.value);
-  const nearRightEdge = plotWidth - point.x < label.length * 3.5;
+function Marker({ point, selected, isBest, color, surface, radius }) {
+  const { x, y, failure } = point;
+  const fill = failure || selected || isBest ? color : surface;
+  const diamond = radius + 1;
   return (
     <G>
-      <Circle cx={point.x} cy={point.y} r={6} fill={fill} stroke={stroke} strokeWidth={2} />
-      <SvgText x={point.x} y={point.y + 22} fill={fill} textAnchor={nearRightEdge ? 'end' : 'middle'} fontSize={12} fontWeight="bold">
-        {label}
-      </SvgText>
+      {selected && <Circle cx={x} cy={y} r={radius + 5} fill={color} fillOpacity={0.22} />}
+      {failure ? (
+        <Polygon points={`${x},${y - diamond} ${x + diamond},${y} ${x},${y + diamond} ${x - diamond},${y}`}
+          fill={fill} stroke={color} strokeWidth={1.2} />
+      ) : (
+        <Circle cx={x} cy={y} r={radius} fill={fill} stroke={color} strokeWidth={1.2} />
+      )}
     </G>
   );
 }
 
-const Plot = memo(function Plot({ plot, width, metric, opacity, rise }) {
-  const { points, ticks } = plot;
-  const plotWidth = width - LEFT;
-  const verticalGrid = useMemo(() => points.map(({ x }) => `M ${x} -16 V ${PLOT_HEIGHT}`).join(' '), [points]);
-  const lastPoint = points[points.length - 1];
-  const previousPoint = points[points.length - 2];
+const Plot = memo(function Plot({ points, ticks, width, activeIndex, bestIndex, colors, rise }) {
+  const plotWidth = width - LEFT - RIGHT;
+  const lastPoint = points.at(-1);
+  const previousPoint = points.at(-2);
   const historyPath = useMemo(() => {
     let path = `M ${points[0].x} ${points[0].y}`;
     for (let i = 1; i < points.length - 1; i++) {
@@ -56,66 +54,57 @@ const Plot = memo(function Plot({ plot, width, metric, opacity, rise }) {
     return path;
   }, [points]);
 
-  // La curva y el punto comparten la misma altura animada. El trazado histórico es estático.
-  const lastX = lastPoint.x;
-  const lastY = lastPoint.y;
-  const startX = previousPoint?.x ?? lastX;
-  const startY = previousPoint?.y ?? lastY;
+  // Solo se anima el tramo recién guardado. El historial dibujado conserva su posición.
+  const { x: lastX, y: lastY } = lastPoint;
+  const { x: startX, y: startY } = previousPoint ?? lastPoint;
   const movingY = useDerivedValue(() => PLOT_HEIGHT + (lastY - PLOT_HEIGHT) * rise.value);
-  const tail = useDerivedValue(() =>
-    `M ${startX} ${startY}` + curveSegment(startX, startY, lastX, movingY.value));
-  const lineProps = useAnimatedProps(() => ({ d: tail.value, opacity: opacity.value }));
-  const fillProps = useAnimatedProps(() => ({
-    d: `${tail.value} L ${lastX} ${PLOT_HEIGHT} L ${startX} ${PLOT_HEIGHT} Z`,
-    opacity: opacity.value,
-  }));
-  const markerStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: movingY.value - lastY }],
-  }));
-  const color = '#F3F319';
-  const tickStep = Math.abs(ticks[0].value - ticks[1].value);
+  const tail = useDerivedValue(() => `M ${startX} ${startY}` + curveSegment(startX, startY, lastX, movingY.value));
+  const tailProps = useAnimatedProps(() => ({ d: tail.value }));
+  const fillProps = useAnimatedProps(() => ({ d: `${tail.value} L ${lastX} ${PLOT_HEIGHT} L ${startX} ${PLOT_HEIGHT} Z` }));
+  const markerStyle = useAnimatedStyle(() => ({ transform: [{ translateY: movingY.value - lastY }] }));
+  const radius = points.length > 35 ? 2.1 : 3.6;
 
   return (
-    <View style={{ width, height: HEIGHT }}>
+    <View pointerEvents="none" accessible={false} style={{ width, height: HEIGHT }}>
       <Svg width={width} height={HEIGHT}>
         <Defs>
-          <LinearGradient id="plotFill" gradientUnits="userSpaceOnUse" x1={0} y1={-16} x2={0} y2={284}>
-            <Stop offset="0%" stopColor="rgba(243,243,25,0.2)" stopOpacity={1} />
-            <Stop offset="100%" stopColor={color} stopOpacity={0.1} />
+          <LinearGradient id="progress-area" x1={0} x2={0} y1={0} y2={PLOT_HEIGHT} gradientUnits="userSpaceOnUse">
+            <Stop offset="0%" stopColor={colors.accent} stopOpacity={0.23} />
+            <Stop offset="100%" stopColor={colors.accent} stopOpacity={0.018} />
           </LinearGradient>
         </Defs>
         <G transform={`translate(${LEFT} ${TOP})`}>
           {ticks.map(({ y, value }, index) => (
             <G key={index}>
-              <Line x1={0} y1={y} x2={plotWidth} y2={y} stroke={color} strokeOpacity={0.3} strokeDasharray="6 4" />
-              <SvgText x={-12} y={y} textAnchor="end" fontSize={12} fill={color} fillOpacity={0.8}>
-                {`${index === 0 || index === ticks.length - 1 ? value : formatTick(value, tickStep)}${metric === 'weight' ? 'kg' : ''}`}
+              <Line x1={0} y1={y} x2={plotWidth} y2={y} stroke={colors.border} strokeWidth={1} />
+              <SvgText x={-7} y={y + 3} textAnchor="end" fontSize={10} fontFamily={typography.meta.fontFamily} fill={colors.muted}>
+                {formatWeight(value)}
               </SvgText>
             </G>
           ))}
-          <Path d={verticalGrid} fill="none" stroke={color} strokeOpacity={0.3} strokeDasharray="6 4" />
           {points.length > 2 && (
             <>
-              <Path d={`${historyPath} L ${startX} ${PLOT_HEIGHT} L 0 ${PLOT_HEIGHT} Z`} fill="url(#plotFill)" />
-              <Path d={historyPath} fill="none" stroke={color} strokeOpacity={0.2} strokeWidth={3} />
+              <Path d={`${historyPath} L ${startX} ${PLOT_HEIGHT} L 0 ${PLOT_HEIGHT} Z`} fill="url(#progress-area)" />
+              <Path d={historyPath} fill="none" stroke={colors.accent} strokeWidth={2.2} />
             </>
           )}
           {previousPoint && (
             <>
-              <AnimatedPath animatedProps={fillProps} fill="url(#plotFill)" />
-              <AnimatedPath animatedProps={lineProps} fill="none" stroke={color} strokeOpacity={0.2} strokeWidth={3} />
+              <AnimatedPath animatedProps={fillProps} fill="url(#progress-area)" />
+              <AnimatedPath animatedProps={tailProps} fill="none" stroke={colors.accent} strokeWidth={2.2} />
             </>
           )}
           {points.slice(0, -1).map(point => (
-            <Marker key={point.index} point={point} plotWidth={plotWidth} />
+            <Marker key={point.index} point={point} selected={point.index === activeIndex} isBest={point.index === bestIndex}
+              color={point.failure ? colors.failure : colors.accent} surface={colors.surface} radius={radius} />
           ))}
         </G>
       </Svg>
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, markerStyle]}>
+      <Animated.View style={[StyleSheet.absoluteFill, markerStyle]}>
         <Svg width={width} height={HEIGHT}>
           <G transform={`translate(${LEFT} ${TOP})`}>
-            <Marker point={lastPoint} plotWidth={plotWidth} />
+            <Marker point={lastPoint} selected={lastPoint.index === activeIndex} isBest={lastPoint.index === bestIndex}
+              color={lastPoint.failure ? colors.failure : colors.accent} surface={colors.surface} radius={radius} />
           </G>
         </Svg>
       </Animated.View>
@@ -123,47 +112,177 @@ const Plot = memo(function Plot({ plot, width, metric, opacity, rise }) {
   );
 });
 
-export default function ProgressChart({ data, viewMode, periodSelector, emptyMessage, isDark, animationKey, pendingEntry }) {
+function PointTooltip({ entry, point, width, colors }) {
+  const tooltipWidth = Math.min(width, 174);
+  const left = Math.max(0, Math.min(width - tooltipWidth, LEFT + point.x - tooltipWidth / 2));
+  const y = TOP + point.y;
+  const position = y < HEIGHT / 2 ? { top: y + 10 } : { bottom: HEIGHT - y + 10 };
+
+  return (
+    <View pointerEvents="none" style={[styles.tooltip, { width: tooltipWidth, left, backgroundColor: colors.background, borderColor: colors.border }, position]}>
+      <Text style={[typography.button, { color: colors.text }]}>{formatWeight(entry.weight)} kg</Text>
+      <Text style={[typography.meta, { color: colors.muted }]}>{formatProgressDate(entry.date, 'full')}</Text>
+      <Text style={[typography.meta, { color: entry.failure ? colors.failure : colors.muted }]}>
+        {entry.reps} reps{entry.failure ? ' · Al fallo' : ''}
+      </Text>
+    </View>
+  );
+}
+
+function recordAge(days) {
+  if (days === null) return 'Sin fecha';
+  if (days < 0) return 'Fecha futura';
+  if (days === 0) return 'Hoy';
+  return days === 1 ? 'Hace 1 día' : `Hace ${days} días`;
+}
+
+export default function ProgressChart({ data, bestRecord, periodSelector, emptyMessage, animationKey, pendingEntry }) {
+  const { colors } = useAppTheme();
+  const reduceMotion = useReducedMotion();
   const [width, setWidth] = useState(0);
-  const metric = viewMode === 'Peso' ? 'weight' : 'reps';
-  const plot = useMemo(() => buildProgressPlot(data, metric, width - LEFT, PLOT_HEIGHT), [data, metric, width]);
-  const opacity = useSharedValue(1);
+  const [selection, setSelection] = useState(null);
   const rise = useSharedValue(1);
+  const entries = useMemo(() => data.filter(entry => Number.isFinite(entry.weight)), [data]);
+  const bestIndex = useMemo(() => bestRecord ? entries.findIndex(entry => entry.entryId === bestRecord.entryId) : -1, [entries, bestRecord]);
+  const first = entries[0];
+  const latest = entries.at(-1);
+
+  const plot = useMemo(() => {
+    const plotWidth = width - LEFT - RIGHT;
+    const geometry = buildProgressPlot(entries, 'weight', plotWidth, PLOT_HEIGHT);
+    if (!geometry) return null;
+    return {
+      ticks: geometry.ticks,
+      points: geometry.points.map(point => ({
+        ...point,
+        x: geometry.count === 1 ? plotWidth / 2 : point.index / (geometry.count - 1) * plotWidth,
+      })),
+    };
+  }, [entries, width]);
+
   useLayoutEffect(() => {
     const savedId = pendingEntry.current;
     pendingEntry.current = null;
-    if (savedId && savedId === data[data.length - 1]?.entryId) {
-      opacity.value = 0;
-      rise.value = 0;
-      const easing = Easing.inOut(Easing.ease);
-      opacity.value = withTiming(1, { duration: FADE_MS, easing });
-      rise.value = withDelay(FADE_MS, withTiming(1, { duration: RISE_MS, easing }));
+    if (savedId && savedId === latest?.entryId) {
+      setSelection(null);
+      rise.value = reduceMotion ? 1 : 0;
+      if (!reduceMotion) rise.value = withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) });
     } else {
-      opacity.value = 1;
       rise.value = 1;
     }
-    return () => { cancelAnimation(opacity); cancelAnimation(rise); };
-  }, [animationKey, data, metric, pendingEntry, opacity, rise]);
+    return () => cancelAnimation(rise);
+  }, [animationKey, latest, pendingEntry, reduceMotion, rise]);
+
+  const isInspecting = selection?.scope === animationKey;
+  const selectedId = isInspecting ? selection.id : latest?.entryId;
+  const pointPosition = plot?.points.findIndex(point => entries[point.index].entryId === selectedId) ?? -1;
+  const activePoint = plot?.points[pointPosition] ?? plot?.points.at(-1);
+  const active = activePoint ? entries[activePoint.index] : latest;
+
+  function selectPoint(point, toggle = false) {
+    const id = entries[point.index].entryId;
+    setSelection(current => toggle && current?.scope === animationKey && current.id === id
+      ? null
+      : { scope: animationKey, id });
+  }
+
+  function inspectPoint({ nativeEvent }) {
+    const x = nativeEvent.locationX ?? nativeEvent.offsetX;
+    if (!Number.isFinite(x)) return;
+    const location = x - LEFT;
+    let closest = plot.points[0];
+    for (const point of plot.points) {
+      if (Math.abs(point.x - location) < Math.abs(closest.x - location)) closest = point;
+    }
+    selectPoint(closest, true);
+  }
+
+  function moveSelection(direction) {
+    const index = Math.max(0, Math.min(plot.points.length - 1, (pointPosition < 0 ? plot.points.length - 1 : pointPosition) + direction));
+    selectPoint(plot.points[index]);
+  }
+
+  function inspectWithKeyboard(event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    moveSelection(event.key === 'ArrowRight' ? 1 : -1);
+  }
+
+  const firstDate = first && formatProgressDate(first.date);
+  const lastDate = latest && formatProgressDate(latest.date);
+  const recordDescription = active && `${formatProgressDate(active.date, 'full')} · ${active.reps} reps${active.failure ? ' · Al fallo' : ''}`;
+  const bestDays = getCalendarDaysSince(bestRecord?.date);
+
   return (
-    <View
-      onLayout={event => setWidth(Math.floor(event.nativeEvent.layout.width))}
-      style={[styles.container, { backgroundColor: isDark ? 'rgba(70,77,79,0.42)' : 'rgba(229,231,235,0.65)' }]}
-    >
-      {plot ? (
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      {bestRecord && (
+        <View style={styles.readouts}>
+          <View style={styles.metric}>
+            <View style={styles.recordLabel}>
+              <Icon name="trophy-outline" size={15} color={colors.accent} accessible={false} />
+              <Text style={[typography.meta, styles.value, { color: colors.muted }]}>Mejor registro</Text>
+            </View>
+            <View style={styles.weight}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[typography.value, styles.value, { color: colors.text }]}>{formatWeight(bestRecord.weight)}</Text>
+              <Text style={[typography.medium, { color: colors.muted }]}>kg</Text>
+            </View>
+          </View>
+          <View style={[styles.age, { borderLeftColor: colors.border }]}>
+            <Text style={[typography.section, styles.ageText, { color: colors.accent }]}>{recordAge(bestDays)}</Text>
+            {bestDays !== null && (
+              <Text style={[typography.meta, styles.ageText, { color: colors.muted }]}>{formatProgressDate(bestRecord.date, 'full')}</Text>
+            )}
+          </View>
+        </View>
+      )}
+      {active ? (
         <>
-          <Plot plot={plot} metric={metric} width={width} opacity={opacity} rise={rise} />
           {periodSelector}
+          <View style={styles.plot} onLayout={({ nativeEvent }) => setWidth(Math.floor(nativeEvent.layout.width))}>
+            {plot && (
+              <>
+                <Plot {...plot} width={width} activeIndex={activePoint.index} bestIndex={bestIndex} colors={colors} rise={rise} />
+                <Pressable style={StyleSheet.absoluteFill}
+                  onPress={inspectPoint}
+                  onKeyDown={Platform.OS === 'web' ? inspectWithKeyboard : undefined}
+                  accessibilityRole="adjustable"
+                  accessibilityLabel="Gráfico de peso"
+                  accessibilityValue={{ text: `${formatWeight(active.weight)} kg, ${recordDescription}` }}
+                  accessibilityActions={[{ name: 'increment', label: 'Siguiente registro' }, { name: 'decrement', label: 'Registro anterior' }]}
+                  onAccessibilityAction={({ nativeEvent }) => moveSelection(nativeEvent.actionName === 'increment' ? 1 : -1)}
+                />
+                {isInspecting && pointPosition >= 0 && <PointTooltip entry={active} point={activePoint} width={width} colors={colors} />}
+              </>
+            )}
+          </View>
+          <View style={[styles.dates, firstDate === lastDate && styles.singleDate]}>
+            <Text style={[typography.meta, { color: colors.muted }]}>{firstDate}</Text>
+            {firstDate !== lastDate && <Text style={[typography.meta, { color: colors.muted }]}>{lastDate}</Text>}
+          </View>
         </>
       ) : (
-        <Text style={[styles.empty, { color: isDark ? '#9AA4B2' : '#666' }]}>
-          {emptyMessage ?? 'No hay datos disponibles'}
-        </Text>
+        <View style={styles.empty}>
+          <Text style={[typography.section, { color: colors.text }]}>Evolución del peso</Text>
+          <Text style={[typography.body, styles.emptyMessage, { color: colors.muted }]}>{emptyMessage}</Text>
+        </View>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { alignSelf: 'stretch', marginVertical: 16, marginRight: 8, borderRadius: 16 },
-  empty: { textAlign: 'center', marginVertical: 16 },
+  card: { borderWidth: 1, borderRadius: 18, padding: 13, marginTop: 12 },
+  readouts: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingBottom: 9 },
+  metric: { flex: 1 },
+  recordLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  weight: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  value: { flexShrink: 1 },
+  age: { maxWidth: '52%', flexShrink: 1, alignItems: 'flex-end', paddingLeft: 12, paddingVertical: 3, borderLeftWidth: 1 },
+  ageText: { textAlign: 'right' },
+  plot: { height: HEIGHT, marginTop: 7 },
+  dates: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: LEFT, paddingRight: RIGHT },
+  singleDate: { justifyContent: 'center' },
+  tooltip: { position: 'absolute', zIndex: 1, borderWidth: 1, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5 },
+  empty: { minHeight: 103, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, gap: 5 },
+  emptyMessage: { textAlign: 'center' },
 });

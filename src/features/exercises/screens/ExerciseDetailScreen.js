@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Alert } from '../../../shared/feedback/appAlert';
 import ScreenBackground from '../../../shared/components/ScreenBackground';
+import { typography } from '../../../shared/theme/design';
+import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { getExercises } from '../data/exerciseRepository';
 
 export default function ExerciseDetailScreen({ route }) {
+  const { colors } = useAppTheme();
   const { exercise } = route.params;
   const exerciseId = exercise.id ?? exercise.exerciseId;
   const [description, setDescription] = useState('');
@@ -23,13 +26,13 @@ export default function ExerciseDetailScreen({ route }) {
   return (
     <ScreenBackground>
       <View style={styles.container}>
-        <Text style={styles.title}>
+        <Text style={[typography.title, styles.title, { color: colors.text }]}>
           {exercise.name}
         </Text>
 
-        <View style={styles.separator} />
+        <View style={[styles.separator, { backgroundColor: colors.border }]} />
 
-        <Text style={styles.description}>
+        <Text style={[typography.body, styles.description, { color: colors.muted }]}>
           {description.trim().length
             ? description
             : '— Sin descripción —'
@@ -48,19 +51,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   title: {
-    fontSize: 32,
-    fontWeight: 'bold',
     textAlign: 'center',
   },
   separator: {
     height: 1,
-    backgroundColor: '#000000',
     marginVertical: 16,
   },
   description: {
-    fontSize: 20,
-    lineHeight: 24,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
   },
 });

@@ -10,27 +10,29 @@ import EditRoutineScreen from '../../features/routines/screens/EditRoutineScreen
 import RoutinesScreen from '../../features/routines/screens/RoutinesScreen';
 import ViewRoutineScreen from '../../features/routines/screens/ViewRoutineScreen';
 import { ROUTINE_ROUTES } from '../../shared/navigation/routeNames';
+import { typography } from '../../shared/theme/design';
 import { useAppTheme } from '../../shared/theme/ThemeContext';
 
 const Stack = createStackNavigator();
 
 export default function RoutinesStackNavigator() {
-  const { isDark } = useAppTheme();
+  const { colors } = useAppTheme();
 
   return (
     <Stack.Navigator
       initialRouteName={ROUTINE_ROUTES.HOME}
       screenOptions={{
-        headerStyle: { backgroundColor: '#FFD700' },
-        headerTintColor: '#fff',
-        headerTitleAlign: 'center',
-        cardStyle: { backgroundColor: isDark ? '#0B0F14' : '#FFFFFF' },
+        headerStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerTintColor: colors.text,
+        headerTitleStyle: { ...typography.title, fontSize: 25, lineHeight: 30 },
+        cardStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Screen
         name={ROUTINE_ROUTES.HOME}
         component={RoutinesScreen}
-        options={{ title: 'Mis Rutinas' }}
+        options={{ title: 'Mis rutinas', headerShown: false }}
       />
       <Stack.Screen
         name={ROUTINE_ROUTES.CREATE}

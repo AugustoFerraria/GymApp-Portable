@@ -3,10 +3,12 @@ import {
   SafeAreaView,
   View,
   TextInput,
-  Button,
+  Text,
   StyleSheet,
 } from 'react-native';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { typography } from '../../../shared/theme/design';
+import { AppButton } from '../../../shared/components/AppButtons';
 
 export default function ExerciseForm({
   name,
@@ -19,13 +21,13 @@ export default function ExerciseForm({
   inputHeight,
   disabled = false,
 }) {
-  const { isDark } = useAppTheme();
+  const { colors } = useAppTheme();
 
-  const bgScreen = isDark ? '#0B0F14' : '#FFFFFF';
-  const inputBg = isDark ? '#131922' : '#FFFFFF';
-  const textColor = isDark ? '#FFFFFF' : '#111827';
-  const placeholderColor = isDark ? '#9AA4B2' : '#666666';
-  const borderColor = isDark ? '#1F2937' : '#DDDDDD';
+  const bgScreen = colors.background;
+  const inputBg = colors.surfaceRaised;
+  const textColor = colors.text;
+  const placeholderColor = colors.muted;
+  const borderColor = colors.border;
   const inputSizeStyle = inputHeight
     ? { height: inputHeight }
     : styles.autoHeightInput;
@@ -41,6 +43,7 @@ export default function ExerciseForm({
           style={[
             styles.input,
             inputSizeStyle,
+            typography.body,
             { backgroundColor: inputBg, borderColor, color: textColor },
           ]}
         />
@@ -52,13 +55,13 @@ export default function ExerciseForm({
           style={[
             styles.input,
             inputSizeStyle,
+            typography.body,
             { backgroundColor: inputBg, borderColor, color: textColor },
           ]}
         />
-        <Button
-          title={submitLabel}
+        <AppButton
+          label={submitLabel}
           onPress={onSubmit}
-          color="#FFD700"
           disabled={disabled}
         />
       </View>

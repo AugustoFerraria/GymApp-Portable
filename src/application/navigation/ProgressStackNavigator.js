@@ -3,18 +3,19 @@ import { createStackNavigator } from '@react-navigation/stack';
 import ManageProgressScreen from '../../features/progress/screens/ManageProgressScreen';
 import ProgressScreen from '../../features/progress/screens/ProgressScreen';
 import { PROGRESS_ROUTES } from '../../shared/navigation/routeNames';
+import { typography } from '../../shared/theme/design';
 import { useAppTheme } from '../../shared/theme/ThemeContext';
 
 const Stack = createStackNavigator();
 
 export default function ProgressStackNavigator() {
-  const { isDark } = useAppTheme();
+  const { colors } = useAppTheme();
 
   return (
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
-        cardStyle: { backgroundColor: isDark ? '#0B0F14' : '#FFFFFF' },
+        cardStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Screen
@@ -26,10 +27,11 @@ export default function ProgressStackNavigator() {
         component={ManageProgressScreen}
         options={{
           headerShown: true,
-          headerStyle: { backgroundColor: '#FFD700' },
-          headerTintColor: '#fff',
-          headerTitleAlign: 'center',
-          title: 'Gestionar Progreso',
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+          headerTintColor: colors.text,
+          headerTitleStyle: { ...typography.title, fontSize: 25, lineHeight: 30 },
+          title: 'Gestionar progreso',
         }}
       />
     </Stack.Navigator>

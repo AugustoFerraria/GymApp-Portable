@@ -11,18 +11,20 @@ import {
   getThemePreference,
   saveThemePreference,
 } from './themePreferenceRepository';
+import { darkColors, lightColors } from './design';
 
 export const ThemeContext = createContext({
-  isDark: false,
+  isDark: true,
+  colors: darkColors,
   loadingTheme: true,
   toggleTheme: () => {},
   setDark: (_bool) => {},
 });
 
 export function ThemeProvider({ children }) {
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const [loadingTheme, setLoadingTheme] = useState(true);
-  const currentTheme = useRef(false);
+  const currentTheme = useRef(true);
 
   useEffect(() => {
     let active = true;
@@ -55,7 +57,7 @@ export function ThemeProvider({ children }) {
   const toggleTheme = useCallback(() => setDark(!currentTheme.current), [setDark]);
 
   const value = useMemo(
-    () => ({ isDark, loadingTheme, toggleTheme, setDark }),
+    () => ({ isDark, colors: isDark ? darkColors : lightColors, loadingTheme, toggleTheme, setDark }),
     [isDark, loadingTheme, toggleTheme, setDark]
   );
 
