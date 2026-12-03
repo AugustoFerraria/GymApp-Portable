@@ -96,21 +96,21 @@ export default function ManageExercisesScreen() {
               style={{ opacity: isSortModalOpen ? 0.5 : 1 }}
               onPress={isSortModalOpen ? undefined : openSortModal}
             />
-            <Text style={[typography.meta, { color: colors.muted, marginTop: 2 }]}>
+            <Text style={[typography.meta, { color: isDark ? colors.muted : colors.text, marginTop: 2 }]}>
               {sortMode === SORT_MODE.CUSTOM ? 'Custom' : sortMode === SORT_MODE.AZ ? 'A–Z' : 'Z–A'}
             </Text>
           </View>
 
           <Icon
             name="add"
-            color={colors.accent}
+            color={isDark ? colors.accent : colors.text}
             size={28}
             style={{ marginRight: 16 }}
             onPress={() => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
           />
         </View>
       ),
-      headerStyle: { backgroundColor: colors.navigation },
+      headerStyle: { backgroundColor: isDark ? colors.navigation : colors.primary },
       headerTintColor: colors.text,
     });
   }, [navigation, isDark, colors, openSortModal, isSortModalOpen, sortMode]);

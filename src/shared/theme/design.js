@@ -15,22 +15,28 @@ export const darkColors = Object.freeze({
   danger: '#FFB4AB',
   failure: '#FF6860',
   dangerSurface: '#3B2428',
+  chartSurface: '#171C23',
+  chartLine: primary,
+  selectedPeriod: '#20272E',
 });
 
 export const lightColors = Object.freeze({
-  background: '#F5F4F0',
+  background: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceRaised: '#ECE9E0',
-  navigation: '#ECEAE4',
-  text: '#151D16',
-  muted: '#526056',
-  border: '#D1DAD1',
-  accent: '#765C00',
+  surfaceRaised: '#F0F0F0',
+  navigation: '#FFFFFF',
+  text: '#111827',
+  muted: '#666666',
+  border: '#DDDDDD',
+  accent: '#756000',
   primary,
   onPrimary,
-  danger: '#A22C26',
-  failure: '#B4232C',
+  danger: '#B91C1C',
+  failure: '#B91C1C',
   dangerSurface: '#FDEDEB',
+  chartSurface: 'rgba(229,231,235,0.65)',
+  chartLine: '#F3F319',
+  selectedPeriod: 'rgba(255,215,0,0.26)',
 });
 
 export const typography = Object.freeze({

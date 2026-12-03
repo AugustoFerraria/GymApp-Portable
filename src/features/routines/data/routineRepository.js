@@ -56,6 +56,18 @@ export async function getRoutines() {
   return resolveExerciseNames(routines);
 }
 
+export function markRoutineOpened(routineId) {
+  return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
+    const routines = await getRoutinesUnlocked();
+    const index = routines.findIndex(routine => routine?.id === routineId && isRoutine(routine));
+    if (index < 1) return;
+
+    const [opened] = routines.splice(index, 1);
+    routines.unshift(opened);
+    await storageClient.setItem(STORAGE_KEYS.routines, JSON.stringify(routines));
+  });
+}
+
 export function saveRoutine(routine) {
   return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
     const routines = await getRoutinesUnlocked();

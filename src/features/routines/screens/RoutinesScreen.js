@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { markRoutineOpened } from '../data/routineRepository';
 import useRoutineList from '../hooks/useRoutineList';
 import RoutineCard, { RoutineCover } from '../components/RoutineCard';
 import AppScreenHeader from '../../../shared/components/AppScreenHeader';
@@ -8,6 +9,7 @@ import { AppButton, AppIconButton } from '../../../shared/components/AppButtons'
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { typography } from '../../../shared/theme/design';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
+import { Alert } from '../../../shared/feedback/appAlert';
 
 export default function RoutinesScreen() {
   const navigation = useNavigation();
@@ -15,7 +17,12 @@ export default function RoutinesScreen() {
   const { routines, loadError, confirmDeleteRoutine } = useRoutineList();
   const [featured, ...remaining] = routines;
 
-  const handleView = useCallback(routine => navigation.navigate(ROUTINE_ROUTES.EXERCISES, { routine }), [navigation]);
+  const handleView = useCallback(routine => {
+    markRoutineOpened(routine.id).catch(() => {
+      Alert.alert('No se pudo guardar el orden de las rutinas');
+    });
+    navigation.navigate(ROUTINE_ROUTES.EXERCISES, { routine });
+  }, [navigation]);
   const handleEdit = useCallback(routineId => navigation.navigate(ROUTINE_ROUTES.EDIT, { routineId }), [navigation]);
   const create = useCallback(() => navigation.navigate(ROUTINE_ROUTES.CREATE), [navigation]);
   const catalog = useCallback(() => navigation.navigate(ROUTINE_ROUTES.MANAGE_EXERCISES), [navigation]);

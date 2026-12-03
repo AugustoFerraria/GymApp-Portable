@@ -9,7 +9,7 @@ import { useAppTheme } from '../../shared/theme/ThemeContext';
 const Stack = createStackNavigator();
 
 export default function ProgressStackNavigator() {
-  const { colors } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
 
   return (
     <Stack.Navigator
@@ -27,7 +27,7 @@ export default function ProgressStackNavigator() {
         component={ManageProgressScreen}
         options={{
           headerShown: true,
-          headerStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: isDark ? colors.background : colors.primary },
           headerShadowVisible: false,
           headerTintColor: colors.text,
           headerTitleStyle: { ...typography.title, fontSize: 25, lineHeight: 30 },

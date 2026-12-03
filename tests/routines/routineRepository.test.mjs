@@ -7,6 +7,7 @@ import storage, { resetStorage, failNext } from '../support/asyncStorage.mjs';
 beforeEach(() => resetStorage());
 const first = { id: 'r1', name: 'Pecho', exercises: [{ exerciseId: 'e1', sets: 3, reps: 10 }] };
 const second = { id: 'r2', name: 'Espalda', exercises: [] };
+const third = { id: 'r3', name: 'Piernas', exercises: [] };
 test('un almacenamiento vacío devuelve una lista vacía', async () => {
   assert.deepEqual(await repository.getRoutines(), []);
 });
@@ -27,6 +28,20 @@ test('editar o borrar un id inexistente no elimina otras rutinas', async () => {
 test('los guardados simultáneos no pierden rutinas', async () => {
   await Promise.all([repository.saveRoutine(first), repository.saveRoutine(second)]);
   assert.deepEqual(await repository.getRoutines(), [first, second]);
+});
+test('abrir rutinas actualiza el orden persistido sin duplicarlas', async () => {
+  resetStorage({ [keys.routines]: JSON.stringify([first, second, third]) });
+
+  await repository.markRoutineOpened(third.id);
+  assert.deepEqual(await repository.getRoutines(), [third, first, second]);
+
+  await Promise.all([
+    repository.markRoutineOpened(second.id),
+    repository.markRoutineOpened(third.id),
+  ]);
+  assert.deepEqual(await repository.getRoutines(), [third, second, first]);
+  assert.equal((await repository.getRoutines()).length, 3);
+  assert.deepEqual(JSON.parse(await storage.getItem(keys.routines)), [third, second, first]);
 });
 test('propaga errores de escritura y permite un guardado posterior', async () => {
   const error = new Error('Disk unavailable');

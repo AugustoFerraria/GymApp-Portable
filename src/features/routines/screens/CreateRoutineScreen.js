@@ -23,7 +23,7 @@ import RoutineExerciseRow from '../components/RoutineExerciseRow';
 import { saveRoutine } from '../data/routineRepository';
 
 export default function CreateRoutineScreen({ navigation }) {
-  const { colors } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
 
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
@@ -56,19 +56,19 @@ export default function CreateRoutineScreen({ navigation }) {
   // Header
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerStyle:     { backgroundColor: colors.navigation },
+      headerStyle:     { backgroundColor: isDark ? colors.navigation : colors.primary },
       headerTintColor: colors.text,
       headerRight: () => (
         <Icon
           name="add"
-          color={colors.accent}
+          color={isDark ? colors.accent : colors.text}
           size={28}
           style={{ marginRight: 16 }}
           onPress={() => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
         />
       ),
     });
-  }, [navigation, colors]);
+  }, [navigation, isDark, colors]);
 
   const selectedExercise = allExercises.find(e => e.value === seleccion);
   const displayLabel = selectedExercise?.label ?? 'Selecciona ejercicio';

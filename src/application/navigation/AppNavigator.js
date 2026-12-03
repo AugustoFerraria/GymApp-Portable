@@ -39,7 +39,7 @@ export default function AppNavigator() {
           tabBarStyle: [styles.bar, { height: 62 + insets.bottom, backgroundColor: colors.navigation, borderTopColor: colors.border }],
           tabBarIcon: ({ color, focused }) => (
             <View style={styles.icon}>
-              {focused && <View style={[styles.indicator, { backgroundColor: color }]} />}
+              {focused && <View style={[styles.indicator, { backgroundColor: colors.primary }]} />}
               <Icon name={TAB_ICONS[route.name]} color={color} size={22} accessible={false} />
             </View>
           ),

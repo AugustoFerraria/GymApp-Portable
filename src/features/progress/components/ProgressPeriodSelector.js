@@ -6,7 +6,7 @@ import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { PROGRESS_PERIODS } from '../domain/progressDateRange';
 
 const SHORT_LABELS = { all: 'Todo', year: '1 a', sixMonths: '6 m', twoMonths: '2 m', month: '1 m' };
-const ORDER = ['month', 'twoMonths', 'sixMonths', 'year', 'all', 'custom'];
+const ORDER = ['all', 'year', 'sixMonths', 'twoMonths', 'month', 'custom'];
 const OPTIONS = ORDER.map(value => PROGRESS_PERIODS.find(option => option.value === value));
 
 export default function ProgressPeriodSelector({ period, onSelect, rangeLabel, availablePeriods }) {
@@ -29,7 +29,7 @@ export default function ProgressPeriodSelector({ period, onSelect, rangeLabel, a
               onPress={() => onSelect(value)}
               style={({ pressed }) => [
                 styles.option,
-                (selected || pressed) && { backgroundColor: colors.surfaceRaised },
+                (selected || pressed) && { backgroundColor: selected ? colors.selectedPeriod : colors.surfaceRaised },
                 disabled && styles.disabled,
               ]}
             >

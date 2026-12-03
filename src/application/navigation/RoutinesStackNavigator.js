@@ -16,13 +16,13 @@ import { useAppTheme } from '../../shared/theme/ThemeContext';
 const Stack = createStackNavigator();
 
 export default function RoutinesStackNavigator() {
-  const { colors } = useAppTheme();
+  const { isDark, colors } = useAppTheme();
 
   return (
     <Stack.Navigator
       initialRouteName={ROUTINE_ROUTES.HOME}
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: isDark ? colors.background : colors.primary },
         headerShadowVisible: false,
         headerTintColor: colors.text,
         headerTitleStyle: { ...typography.title, fontSize: 25, lineHeight: 30 },

@@ -16,7 +16,7 @@ export function createNavigationTheme(isDark) {
       card: palette.background,
       text: palette.text,
       border: palette.border,
-      primary: palette.accent,
+      primary: palette.primary,
       notification: palette.danger,
     },
   };

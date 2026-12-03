@@ -111,7 +111,6 @@ export default function ProgressScreen() {
     () => selectedItem ? allProgresses.filter(entry => entry.exerciseId === selectedExercise) : [],
     [allProgresses, selectedExercise, selectedItem]
   );
-  const bestRecord = useMemo(() => getBestProgress(data), [data]);
   useEffect(() => {
     if (selectedExercise !== '' && !selectedItem) {
       setSelectedExercise('');
@@ -131,6 +130,7 @@ export default function ProgressScreen() {
     () => [...filterProgressByDateRange(data, dateRange)].sort((a, b) => new Date(a.date) - new Date(b.date)),
     [data, dateRange]
   );
+  const bestRecord = useMemo(() => getBestProgress(dataAsc), [dataAsc]);
   const dataDesc = useMemo(() => [...dataAsc].reverse(), [dataAsc]);
   const availablePeriods = useMemo(() => getAvailableProgressPeriods(data), [data]);
 
