@@ -262,6 +262,7 @@ export default function ProgressScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AppScreenHeader
         title="Progreso"
+        titleStyle={styles.title}
         action={<AppButton label="Registro" icon="plus" accessibilityLabel="Agregar registro" disabled={!dropdownExercises.length} onPress={openRecord} />}
         toolbar={(
           <>
@@ -398,6 +399,7 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
+  title: { fontSize: 42, lineHeight: 51 },
   screen: { flex: 1 },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 18 },
   filter: { flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 10, padding: 9, marginBottom: 11 },

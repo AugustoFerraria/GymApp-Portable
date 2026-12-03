@@ -6,7 +6,7 @@ import { typography } from '../theme/design';
 import { useAppTheme } from '../theme/ThemeContext';
 import { AppIconButton } from './AppButtons';
 
-export default function AppScreenHeader({ title, action, toolbar }) {
+export default function AppScreenHeader({ title, titleStyle, action, toolbar }) {
   const { isDark, colors, toggleTheme } = useAppTheme();
 
   return (
@@ -29,7 +29,7 @@ export default function AppScreenHeader({ title, action, toolbar }) {
           </View>
         </View>
         <View style={styles.titleRow}>
-          <Text accessibilityRole="header" style={[typography.display, styles.title, { color: colors.text }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[typography.display, styles.title, titleStyle, { color: colors.text }]}>{title}</Text>
           {action}
         </View>
       </View>
