@@ -1,4 +1,3 @@
-import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import CreateExerciseScreen from '../../features/exercises/screens/CreateExerciseScreen';
 import EditExerciseScreen from '../../features/exercises/screens/EditExerciseScreen';

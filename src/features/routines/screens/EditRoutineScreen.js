@@ -1,4 +1,5 @@
-import React, {
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
   useState,
   useEffect,
   useLayoutEffect,
@@ -7,7 +8,6 @@ import React, {
 } from 'react';
 import {
   Keyboard,
-  SafeAreaView,
   View,
   Text,
   TextInput,
@@ -199,7 +199,7 @@ export default function EditRoutineScreen({ route, navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.safe, { backgroundColor: bgScreen }]}>
       <DraggableFlatList
         data={routineExercises}
         keyExtractor={row => row.key}

@@ -1,10 +1,10 @@
-import React, { useState, useCallback, useLayoutEffect } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState, useCallback, useLayoutEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Vibration,
 } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
@@ -203,7 +203,7 @@ export default function ManageExercisesScreen() {
         </ScaleDecorator>
       );
     },
-    [navigation, colors, isDark, isDragEnabled, handleDelete]
+    [navigation, colors, isDragEnabled, handleDelete]
   );
 
   const modalBg = colors.surface;
@@ -218,14 +218,13 @@ export default function ManageExercisesScreen() {
         : 'Z–A: orden alfabético descendente. No se puede reordenar manualmente.';
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.container, { backgroundColor: colors.background }]}>
       <DraggableFlatList
         data={exercises}
         onDragEnd={handleDragEnd}
         keyExtractor={item => String(item.id)}
         renderItem={renderItem}
         scrollEnabled={!isSortModalOpen}
-        dragEnabled={isDragEnabled}
       />
 
       <Portal>

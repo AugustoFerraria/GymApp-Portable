@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -54,7 +54,7 @@ function Trophy({ weight, size, onLoad, onError }) {
   return (
     <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`Nuevo récord, ${formatWeight(weight)} kilogramos`}
       style={{ width: size, height: size }}>
-      <Image source={trophy} resizeMode="contain" fadeDuration={0} style={styles.image}
+      <Image source={trophy} fadeDuration={0} style={styles.image}
         onLoad={onLoad} onError={onError} />
       <View style={styles.engraving}>
         <Text allowFontScaling={false} style={[styles.text, { fontSize: titleSize, lineHeight: titleSize }]}>
@@ -89,7 +89,7 @@ export default function RecordCelebration({ record, onFinish }) {
   const scale = time.interpolate({ inputRange: [0, 0.105, 0.15, 0.19, 0.91, 1], outputRange: [0.1, 1.08, 0.97, 1, 1, 0.88] });
   return (
     <Portal>
-      <Animated.View pointerEvents="none" style={[styles.overlay, { opacity: !ready ? 0 : reduced ? 1 : opacity }]}>
+      <Animated.View style={[styles.overlay, { opacity: !ready ? 0 : reduced ? 1 : opacity }]}>
         {ready && !reduced && Array.from({ length: 64 }, (_, i) =>
           <Animated.View key={i} style={[styles.piece, confettiStyle(time, i, width, height)]} />
         )}
@@ -103,10 +103,10 @@ export default function RecordCelebration({ record, onFinish }) {
 }
 
 const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center',
+  overlay: { ...StyleSheet.absoluteFill, pointerEvents: 'none', alignItems: 'center', justifyContent: 'center',
     overflow: 'hidden', backgroundColor: 'rgba(6, 9, 14, 0.63)' },
   piece: { position: 'absolute', left: 0, top: 0, borderRadius: 1 },
-  image: { width: '100%', height: '100%' },
+  image: { resizeMode: 'contain', width: '100%', height: '100%' },
   engraving: { position: 'absolute', top: '14%', height: '37%', width: '100%', justifyContent: 'center', alignItems: 'center' },
   text: { fontFamily: typography.display.fontFamily, includeFontPadding: false, textAlign: 'center', color: '#000' },
 });

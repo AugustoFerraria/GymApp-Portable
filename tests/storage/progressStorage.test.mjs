@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { beforeEach, test } from 'node:test';
 import { readProgressStorage, writeProgressStorage } from '../../src/infrastructure/storage/progressStorage.android.js';
 import { STORAGE_KEYS } from '../../src/infrastructure/storage/storageKeys.js';

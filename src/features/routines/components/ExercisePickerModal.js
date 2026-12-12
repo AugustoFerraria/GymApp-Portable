@@ -1,4 +1,3 @@
-import React from 'react';
 import { FlatList, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../../shared/theme/design';
 

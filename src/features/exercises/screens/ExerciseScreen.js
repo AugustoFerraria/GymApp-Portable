@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { getExercises } from '../data/exerciseRepository';
 import { getRoutineMuscles, MUSCLES } from '../domain/muscles';

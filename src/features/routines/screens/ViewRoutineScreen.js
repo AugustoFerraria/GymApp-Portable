@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
 import {
-  SafeAreaView,
   FlatList,
   TouchableOpacity,
   Text,
@@ -32,7 +32,7 @@ export default function ViewRoutineScreen({ navigation }) {
   const modalText = colors.text;
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.safe, { backgroundColor: bgScreen }]}>
       <FlatList
         data={routines}
         keyExtractor={item => item.id}

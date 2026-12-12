@@ -72,7 +72,8 @@ test('al agregar lee el historial una vez y devuelve la fila confirmada', async 
 });
 
 test('dos series históricas idénticas y otras con igual peso o reps siguen siendo independientes', async () => {
-  const { entryId, ...legacy } = first;
+  const legacy = { ...first };
+  delete legacy.entryId;
   const rows = [legacy, legacy, { ...legacy, reps: 5 }, { ...legacy, weight: 20 }];
   resetStorage({ [keys.progresses]: JSON.stringify(rows) });
   const original = await repository.getProgresses();
@@ -100,4 +101,3 @@ test('un historial con estructura incorrecta no se sobrescribe al agregar', asyn
   await assert.rejects(repository.saveProgress(first), /no es una lista/);
   assert.equal(await storage.getItem(keys.progresses), '{}');
 });
-

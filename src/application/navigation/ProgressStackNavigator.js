@@ -1,4 +1,3 @@
-import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import ManageProgressScreen from '../../features/progress/screens/ManageProgressScreen';
 import ProgressScreen from '../../features/progress/screens/ProgressScreen';

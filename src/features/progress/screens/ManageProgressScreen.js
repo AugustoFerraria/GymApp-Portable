@@ -1,6 +1,6 @@
-import React, { useState, useCallback, useMemo, useRef } from "react";
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState, useCallback, useMemo, useRef } from "react";
 import {
-  SafeAreaView,
   View,
   Text,
   StyleSheet,
@@ -29,7 +29,7 @@ import {
 } from "../data/progressRepository";
 
 export default function ManageProgressScreen() {
-  const { isDark, colors } = useAppTheme();
+  const { colors } = useAppTheme();
 
   const [allProgresses, setAllProgresses] = useState([]);
   const [exercises, setExercises] = useState([]);
@@ -70,7 +70,7 @@ export default function ManageProgressScreen() {
           if (active) setError("No se pudieron cargar los registros.");
         }
       }
-      load();
+      void load();
       return () => { active = false; };
     }, [])
   );
@@ -102,7 +102,7 @@ export default function ManageProgressScreen() {
       {
         text: "Eliminar",
         style: "destructive",
-        onPress: () => applyChange(() => deleteProgress(item), "No se pudo eliminar el registro."),
+        onPress: () => void applyChange(() => deleteProgress(item), "No se pudo eliminar el registro."),
       },
     ]);
   };
@@ -121,7 +121,7 @@ export default function ManageProgressScreen() {
       setError(parsed.error);
       return;
     }
-    applyChange(
+    void applyChange(
       () => updateProgress(item, { ...parsed, failure: editFailure }),
       "No se pudo guardar el cambio. Intenta nuevamente."
     );
@@ -201,7 +201,7 @@ export default function ManageProgressScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.safe, { backgroundColor: bgScreen }]}>
       <View style={[styles.filters, { backgroundColor: filterBg }]}>
         <TouchableOpacity
           style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}

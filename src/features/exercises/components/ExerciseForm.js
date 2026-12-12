@@ -1,6 +1,5 @@
-import React from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  SafeAreaView,
   ScrollView,
   TextInput,
   StyleSheet,
@@ -33,7 +32,7 @@ export default function ExerciseForm({
     : styles.autoHeightInput;
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.safe, { backgroundColor: bgScreen }]}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
         <TextInput
           placeholder={namePlaceholder}

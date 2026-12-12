@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { ActivityIndicator, Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';

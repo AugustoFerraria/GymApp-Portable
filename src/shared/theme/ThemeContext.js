@@ -1,4 +1,4 @@
-import React, {
+import {
   createContext,
   useCallback,
   useContext,
@@ -28,7 +28,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    (async () => {
+    void (async () => {
       try {
         const saved = await getThemePreference();
         if (active && saved !== null) {

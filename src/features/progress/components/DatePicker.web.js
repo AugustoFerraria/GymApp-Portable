@@ -1,4 +1,3 @@
-import React from "react";
 import { useAppTheme } from "../../../shared/theme/ThemeContext";
 
 function toInputValue(value) {

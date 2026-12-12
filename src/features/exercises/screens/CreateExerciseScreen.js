@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Keyboard } from 'react-native';
 import { Alert } from '../../../shared/feedback/appAlert';
 import ExerciseForm from '../components/ExerciseForm';

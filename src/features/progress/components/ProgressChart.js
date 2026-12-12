@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
@@ -79,7 +79,7 @@ const Plot = memo(function Plot({ points, ticks, width, activeIndex, bestIndex, 
   const radius = points.length > 35 ? 2.1 : 3.6;
 
   return (
-    <View pointerEvents="none" accessible={false} style={{ width, height: HEIGHT }}>
+    <View accessible={false} style={{ pointerEvents: 'none', width, height: HEIGHT }}>
       <Svg width={width} height={HEIGHT}>
         <Defs>
           <LinearGradient id="progress-area" x1={0} x2={0} y1={0} y2={PLOT_HEIGHT} gradientUnits="userSpaceOnUse">
@@ -133,7 +133,7 @@ function PointTooltip({ entry, point, width, colors }) {
   const position = y < HEIGHT / 2 ? { top: y + 20 } : { bottom: HEIGHT - y + 10 };
 
   return (
-    <View pointerEvents="none" style={[styles.tooltip, { width: tooltipWidth, left, backgroundColor: colors.background, borderColor: colors.border }, position]}>
+    <View style={[styles.tooltip, { width: tooltipWidth, left, backgroundColor: colors.background, borderColor: colors.border }, position]}>
       <Text style={[typography.button, { color: colors.text }]}>{formatWeight(entry.weight)} kg</Text>
       <Text style={[typography.meta, { color: colors.muted }]}>{formatProgressDate(entry.date, 'full')}</Text>
       <Text style={[typography.meta, { color: entry.failure ? colors.failure : colors.muted }]}>
@@ -158,7 +158,6 @@ export default function ProgressChart({ data, periodSelector, emptyMessage, anim
   const rise = useSharedValue(1);
   const [showReps, setShowReps] = useState(false);
   const taps = useRef([]);
-  // La clave del gráfico cambia con el ejercicio. Al salir de Progreso también se reinicia.
   useFocusEffect(useCallback(() => () => {
     taps.current = [];
     setShowReps(false);
@@ -330,7 +329,7 @@ const styles = StyleSheet.create({
   dates: { flexDirection: 'row', justifyContent: 'space-between', paddingLeft: LEFT, paddingRight: RIGHT },
   singleDate: { justifyContent: 'center' },
   periodSelector: { marginTop: 9 },
-  tooltip: { position: 'absolute', zIndex: 1, borderWidth: 1, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5 },
+  tooltip: { pointerEvents: 'none', position: 'absolute', zIndex: 1, borderWidth: 1, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5 },
   empty: { minHeight: 103, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, gap: 5 },
   emptyMessage: { textAlign: 'center' },
 });

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { markRoutineOpened } from '../data/routineRepository';
@@ -27,6 +27,16 @@ export default function RoutinesScreen() {
   const create = useCallback(() => navigation.navigate(ROUTINE_ROUTES.CREATE), [navigation]);
   const catalog = useCallback(() => navigation.navigate(ROUTINE_ROUTES.MANAGE_EXERCISES), [navigation]);
 
+  const emptyState = loadError ? (
+    <View style={[styles.error, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text style={[typography.section, { color: colors.text }]}>No pudimos cargar tus rutinas</Text>
+      <Text style={[typography.body, { color: colors.muted }]}>Intentá de nuevo más tarde.</Text>
+    </View>
+  ) : (
+    <RoutineCover title="Tu primera rutina" subtitle="Organizá tus ejercicios, series y repeticiones."
+      action={<AppButton label="Nueva rutina" icon="plus" style={styles.emptyAction} onPress={create} />} />
+  );
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <AppScreenHeader
@@ -46,15 +56,7 @@ export default function RoutinesScreen() {
           </>
         ) : null}
         renderItem={({ item }) => <RoutineCard item={item} onView={handleView} onEdit={handleEdit} onDelete={confirmDeleteRoutine} />}
-        ListEmptyComponent={featured ? null : loadError ? (
-          <View style={[styles.error, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[typography.section, { color: colors.text }]}>No pudimos cargar tus rutinas</Text>
-            <Text style={[typography.body, { color: colors.muted }]}>Intentá de nuevo más tarde.</Text>
-          </View>
-        ) : (
-          <RoutineCover title="Tu primera rutina" subtitle="Organizá tus ejercicios, series y repeticiones."
-            action={<AppButton label="Nueva rutina" icon="plus" style={styles.emptyAction} onPress={create} />} />
-        )}
+        ListEmptyComponent={featured ? null : emptyState}
       />
     </View>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Switch, Text, TextInput, Vibration, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -119,27 +119,27 @@ export default function ProgressScreen() {
     () => selectedItem ? allProgresses.filter(entry => entry.exerciseId === selectedExercise) : [],
     [allProgresses, selectedExercise, selectedItem]
   );
+  const today = new Date().setHours(0, 0, 0, 0);
+  const dateRange = useMemo(
+    () => headerDateRange ?? getProgressDateRange(period, filterStart, filterEnd, today),
+    [headerDateRange, period, filterStart, filterEnd, today]
+  );
   useEffect(() => {
     if (selectedExercise !== '' && !selectedItem) {
       setSelectedExercise('');
       setDropdownOpen(false);
     }
     if (!headerDateRange && period !== 'all') {
-      const range = getProgressDateRange(period, filterStart, filterEnd);
-      if (!hasProgressChartData(data, range)) setPeriod('all');
+      if (!hasProgressChartData(data, dateRange)) setPeriod('all');
     }
-  }, [selectedExercise, selectedItem, headerDateRange, period, filterStart, filterEnd, data]);
+  }, [selectedExercise, selectedItem, headerDateRange, period, dateRange, data]);
 
-  const dateRange = useMemo(
-    () => headerDateRange ?? getProgressDateRange(period, filterStart, filterEnd),
-    [headerDateRange, period, filterStart, filterEnd, data]
-  );
   const dataAsc = useMemo(
     () => [...filterProgressByDateRange(data, dateRange)].sort((a, b) => new Date(a.date) - new Date(b.date)),
     [data, dateRange]
   );
   const dataDesc = useMemo(() => [...dataAsc].reverse(), [dataAsc]);
-  const availablePeriods = useMemo(() => getAvailableProgressPeriods(data), [data]);
+  const availablePeriods = useMemo(() => getAvailableProgressPeriods(data, today), [data, today]);
 
   function openRecord() {
     clearCelebration();
