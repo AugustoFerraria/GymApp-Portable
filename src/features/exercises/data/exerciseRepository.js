@@ -17,7 +17,7 @@ function isExercise(item) {
 function reorderByIds(items, ids) {
   const itemsById = new Map();
   for (const item of items) {
-    // Los registros ilegibles permanecen en disco y no llegan a la lista nativa.
+
     if (isExercise(item) && !itemsById.has(item.id)) {
       itemsById.set(item.id, item);
     }
@@ -61,7 +61,7 @@ async function ensureSeededExercises() {
       const exercises = JSON.parse(json);
       if (Array.isArray(exercises)) return exercises;
     } catch {
-      // Conserva el comportamiento previo: una colección inválida se reemplaza por defaults.
+
     }
   }
 
@@ -72,10 +72,6 @@ async function ensureSeededExercises() {
   return defaultExercises;
 }
 
-/**
- * Devuelve siempre el orden CUSTOM persistido. Esta lectura también siembra y
- * reconcilia los datos, tal como hacía el servicio original.
- */
 async function reconcileOrder(exercises) {
   const storedIds = await getCustomOrderIds();
   const ordered = reorderByIds(exercises, storedIds);
@@ -134,7 +130,6 @@ export function updateExercise(updatedExercise) {
   });
 }
 
-// Un arrastre sólo cambia el orden: un listado viejo no puede reemplazar el catálogo.
 export function reorderExercises(ids) {
   return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
     const ordered = reorderByIds(await ensureSeededExercises(), ids);

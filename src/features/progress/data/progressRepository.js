@@ -16,8 +16,6 @@ function isReadable(entry) {
     && isMetric(entry.weight) && isMetric(entry.reps);
 }
 
-// Una lectura antigua siempre genera los mismos ids. La primera escritura los persiste
-// junto con el cambio solicitado, incluso si se quita o desplaza una fila.
 function identifyEntries(entries) {
   let reserved;
   const seen = new Set();
@@ -47,7 +45,7 @@ function accessProgresses(change) {
     if (change?.(entries, ids)) {
       await writeProgressStorage(JSON.stringify(entries), snapshot);
     }
-    // Una fila dañada queda intacta en disco sin romper las pantallas de los demás registros.
+
     return entries.filter(isReadable);
   });
 }
@@ -87,7 +85,7 @@ function findEntryIndex(entries, target) {
     return entries.findIndex(entry => isReadable(entry)
       && entry.entryId === target.entryId && entry.exerciseId === target.exerciseId);
   }
-  // Compatibilidad con llamadas que todavía envían un registro anterior a la migración.
+
   return entries.findIndex(entry => isReadable(entry)
     && entry.exerciseId === target.exerciseId && entry.date === target.date
     && (!('weight' in target) || entry.weight === target.weight)

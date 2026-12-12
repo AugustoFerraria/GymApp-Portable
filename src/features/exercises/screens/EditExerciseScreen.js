@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard } from 'react-native';
 import { Alert } from '../../../shared/feedback/appAlert';
 import ExerciseForm from '../components/ExerciseForm';
+import MusclePicker from '../components/MusclePicker';
 import { updateExercise } from '../data/exerciseRepository';
 
 export default function EditExerciseScreen({ route, navigation }) {
@@ -9,12 +10,14 @@ export default function EditExerciseScreen({ route, navigation }) {
 
   const [name, setName] = useState('');
   const [description, setDesc] = useState('');
+  const [override, setOverride] = useState(exercise.muscleOverride);
   const [submitting, setSubmitting] = useState(false);
   const isSubmitting = useRef(false);
 
   useEffect(() => {
     setName(exercise.name);
     setDesc(exercise.description || '');
+    setOverride(exercise.muscleOverride);
   }, [exercise]);
 
   const onSave = async () => {
@@ -31,6 +34,7 @@ export default function EditExerciseScreen({ route, navigation }) {
       ...exercise,
       name: name.trim(),
       description: description.trim(),
+      muscleOverride: override,
     };
     try {
       await updateExercise(updated);
@@ -53,6 +57,8 @@ export default function EditExerciseScreen({ route, navigation }) {
       submitLabel="Guardar cambios"
       namePlaceholder="Nombre"
       disabled={submitting}
-    />
+    >
+      <MusclePicker name={name} description={description} override={override} onChange={setOverride} />
+    </ExerciseForm>
   );
 }

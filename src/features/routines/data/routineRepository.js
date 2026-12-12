@@ -32,12 +32,10 @@ async function getRoutinesUnlocked() {
 }
 
 async function resolveExerciseNames(storedRoutines) {
-  // Conservar los registros ilegibles en disco al editar otras rutinas.
+
   const routines = storedRoutines.filter(isRoutine);
   if (!routines.some(routine => routine.exercises?.length)) return routines;
 
-  // The catalog owns exercise names; routine entries only own their training settings.
-  // Resolve on read, so old snapshots cannot undo a rename or require a migration.
   const exercisesById = new Map((await getExercises()).map(exercise => [exercise.id, exercise]));
   return routines.map(routine => {
     if (!Array.isArray(routine.exercises)) return routine;
@@ -60,11 +58,21 @@ export function markRoutineOpened(routineId) {
   return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
     const routines = await getRoutinesUnlocked();
     const index = routines.findIndex(routine => routine?.id === routineId && isRoutine(routine));
-    if (index < 1) return;
+    if (index < 0) return;
+    const writes = [[STORAGE_KEYS.lastOpenedRoutine, JSON.stringify(routineId)]];
+    if (index > 0) {
+      const [opened] = routines.splice(index, 1);
+      routines.unshift(opened);
+      writes.push([STORAGE_KEYS.routines, JSON.stringify(routines)]);
+    }
+    await storageClient.multiSet(writes);
+  });
+}
 
-    const [opened] = routines.splice(index, 1);
-    routines.unshift(opened);
-    await storageClient.setItem(STORAGE_KEYS.routines, JSON.stringify(routines));
+export function getLastOpenedRoutineId() {
+  return enqueueStorageOperation(STORAGE_KEYS.routines, async () => {
+    const raw = await storageClient.getItem(STORAGE_KEYS.lastOpenedRoutine);
+    return raw ? JSON.parse(raw) : null;
   });
 }
 

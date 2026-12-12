@@ -31,6 +31,9 @@ test('los guardados simultáneos no pierden rutinas', async () => {
 });
 test('abrir rutinas actualiza el orden persistido sin duplicarlas', async () => {
   resetStorage({ [keys.routines]: JSON.stringify([first, second, third]) });
+  assert.equal(await repository.getLastOpenedRoutineId(), null);
+  await repository.markRoutineOpened(first.id);
+  assert.equal(await repository.getLastOpenedRoutineId(), first.id);
 
   await repository.markRoutineOpened(third.id);
   assert.deepEqual(await repository.getRoutines(), [third, first, second]);
@@ -41,6 +44,7 @@ test('abrir rutinas actualiza el orden persistido sin duplicarlas', async () => 
   ]);
   assert.deepEqual(await repository.getRoutines(), [third, second, first]);
   assert.equal((await repository.getRoutines()).length, 3);
+  assert.equal(await repository.getLastOpenedRoutineId(), third.id);
   assert.deepEqual(JSON.parse(await storage.getItem(keys.routines)), [third, second, first]);
 });
 test('propaga errores de escritura y permite un guardado posterior', async () => {
@@ -100,4 +104,3 @@ test('si falla la consulta del catálogo, editar y borrar no aplican cambios par
   await assert.rejects(repository.deleteRoutine(second.id), /Catálogo/);
   assert.equal(await read(keys.routines), stored);
 });
-

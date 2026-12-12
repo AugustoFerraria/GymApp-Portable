@@ -1,0 +1,794 @@
+[
+  {
+    "primary": ["chest"], "secondary": ["triceps","frontDelt"],
+    "names": [
+      "banca", "banco plano", "barbell bench press", "bench", "bench press", "benchpress",
+      "chest press", "dumbbell bench press", "dumbbell press", "flat bench press", "flexion brazos",
+      "flexiones", "flexiones abiertas", "flexiones anillas", "flexiones aplauso",
+      "flexiones arqueras", "flexiones brazos", "flexiones brazos inclinadas",
+      "flexiones declinadas", "flexiones declinadas pies elevados", "flexiones inclinadas",
+      "flexiones palmada", "flexiones pecho", "flexiones suelo", "flexoextensiones brazos",
+      "floor press", "fondos inclinados", "fondos pecho", "fuerza banco", "lagartija", "lagartijas",
+      "pecho maquina", "pecho plano", "press banca", "press banca barra", "press banca mancuernas",
+      "press banca plana", "press banca plano", "press banca plano barra", "press banco",
+      "press banco plano", "press banco plano mancuernas", "press convergente", "press hammer",
+      "press horizontal", "press horizontal pecho", "press iso lateral", "press pecho",
+      "press pecho convergente", "press pecho hammer", "press pecho horizontal",
+      "press pecho maquina", "press pecho plano", "press pecho sentado", "press pectoral",
+      "press piso", "press piso mancuernas", "press plano", "press plano banco", "press plano barra",
+      "press plano convergente", "press plano mancuernas", "press plano pecho", "press plano smith",
+      "press spoto", "press suelo", "push up", "push up plus", "push ups", "pushups", "spoto press"
+    ]
+  },
+  {
+    "primary": ["upperChest"], "secondary": ["sternalChest","frontDelt","triceps"],
+    "names": [
+      "banco inclinado pecho", "incline bench press", "incline dumbbell bench press",
+      "incline press", "pecho inclinado", "press banca inclinada", "press banca inclinado",
+      "press banco inclinado", "press hammer inclinado", "press inclinado", "press inclinado banco",
+      "press inclinado barra", "press inclinado convergente", "press inclinado hammer",
+      "press inclinado mancuernas", "press inclinado pecho", "press inclinado smith",
+      "press pecho inclinado", "press pecho inclinado mancuernas", "press smith inclinado",
+      "press superior"
+    ]
+  },
+  {
+    "primary": ["sternalChest"], "secondary": ["upperChest","triceps","frontDelt"],
+    "names": [
+      "decline bench press", "decline press", "pecho declinado", "press banca declinado",
+      "press banco declinado", "press declinado", "press declinado pecho", "press inferior",
+      "press pecho declinado"
+    ]
+  },
+  {
+    "primary": ["chest","triceps"], "secondary": ["frontDelt"],
+    "names": [
+      "dips", "fondos", "fondos anillas", "fondos paralela", "fondos paralelas"
+    ]
+  },
+  {
+    "primary": ["chest"], "secondary": ["frontDelt"],
+    "names": [
+      "apertura", "apertura maquina", "apertura pecho", "apertura pectoral", "apertura plana",
+      "apertura poleas", "aperturas", "aperturas banco", "aperturas banco declinado",
+      "aperturas banco plano", "aperturas cables", "aperturas mancuerna", "aperturas mancuernas",
+      "aperturas maquina", "aperturas maquina pecho", "aperturas pecho", "aperturas pecho polea",
+      "aperturas pectorales", "aperturas planas", "aperturas plano", "aperturas polea",
+      "aperturas poleas altas", "butterfly", "butterfly pecho", "cable fly", "cable flyes",
+      "chest fly", "contractor", "contractor pecho", "contractora", "contractora pecho", "cristo",
+      "crossover", "crossover polea alta", "cruce", "cruce abajo hacia arriba",
+      "cruce arriba hacia abajo", "cruce cables", "cruce pecho", "cruce polea alta",
+      "cruce polea baja", "cruce poleas", "cruce poleas altas", "cruce poleas arriba hacia abajo",
+      "cruce poleas bajas", "cruces", "cruces abajo hacia arriba", "cruces pecho", "cruces pectoral",
+      "cruces polea alta", "cruces polea baja", "cruces poleas", "cruces poleas altas",
+      "cruces poleas bajas", "crucifijo", "dumbbell fly", "dumbbell flys", "fly machine",
+      "fly pecho", "fly plano", "flyes", "maquina pectoral", "mariposa", "mariposa pecho",
+      "mariposa pectoral", "pec deck", "pec deck pecho", "pec fly", "pecdeck", "peck deck",
+      "peck deck mariposa", "peck deck pecho", "peck fly", "peck fly pecho", "peckdeck",
+      "pectoral contractor", "pectoral maquina", "poleas cruzadas", "vuelos pecho", "vuelos planos"
+    ]
+  },
+  {
+    "primary": ["upperChest"], "secondary": ["sternalChest","frontDelt"],
+    "names": [
+      "apertura inclinada", "aperturas banco inclinado", "aperturas inclinadas",
+      "aperturas inclinadas pecho", "aperturas pecho inclinado", "fly inclinado"
+    ]
+  },
+  {
+    "primary": ["frontDelt"], "secondary": ["sideDelt","triceps","traps"],
+    "names": [
+      "arnold", "arnold press", "barbell overhead press", "dumbbell overhead press",
+      "flexiones pica", "flexiones pino", "handstand push up", "handstand push ups", "hspu",
+      "landmine press", "militar", "military dumbbell press", "military press", "ohp",
+      "overhead press", "pike push up", "press arnold", "press cubano", "press frontal",
+      "press hombro", "press hombro arnold", "press hombro sentado", "press hombros",
+      "press hombros agarre neutro", "press hombros arnold", "press hombros convergente",
+      "press hombros hammer", "press hombros mancuernas", "press hombros maquina",
+      "press hombros sentado", "press hombros smith", "press landmine", "press militar",
+      "press militar al frente", "press militar barra", "press militar hombros",
+      "press militar mancuernas", "press militar maquina", "press militar maquina smith",
+      "press militar multipower", "press militar parado", "press militar pie",
+      "press militar sentado", "press militar smith", "press militar tras nuca",
+      "press militar trasnuca", "press sentado", "press sobre cabeza", "press tras nuca",
+      "press trasnuca", "press vertical", "press vertical hombros", "push press", "shoulder press",
+      "z press"
+    ]
+  },
+  {
+    "primary": ["sideDelt"], "secondary": ["traps"],
+    "names": [
+      "cable lateral raise", "deltoides lateral", "dumbbell lateral raise",
+      "dumbbell lateral raises", "elevacion hombros lateral", "elevacion lateral",
+      "elevacion lateral banco inclinado", "elevacion lateral hombro", "elevacion y",
+      "elevaciones hombros laterales", "elevaciones laterales",
+      "elevaciones laterales banco inclinado", "elevaciones laterales hombros",
+      "elevaciones laterales inclinado", "elevaciones laterales mancuernas",
+      "elevaciones laterales maquina", "elevaciones laterales polea baja", "elevaciones y",
+      "lateral raise", "lateral raises", "laterales", "laterales banco inclinado",
+      "laterales hombros", "laterales inclinado", "laterales sentado", "levantamientos laterales",
+      "shoulder fly", "side raises", "vuelo lateral", "vuelo lateral polea",
+      "vuelos hombro laterales", "vuelos laterales", "vuelos laterales alternados",
+      "vuelos laterales banco inclinado", "vuelos laterales hombro", "vuelos laterales inclinado",
+      "vuelos laterales maquina", "vuelos laterales polea baja", "vuelos laterales sentado",
+      "vuelos y", "y raise"
+    ]
+  },
+  {
+    "primary": ["frontDelt"], "secondary": ["upperChest"],
+    "names": [
+      "elevacion frontal", "elevacion frontal hombros", "elevaciones frontales",
+      "elevaciones frontales alternadas", "front dumbbell raises", "front raise", "front raises",
+      "frontales", "vuelo frontal", "vuelo frontal disco", "vuelos frontales"
+    ]
+  },
+  {
+    "primary": ["shoulders"], "secondary": [],
+    "names": [
+      "manguito rotador", "rotacion externa", "rotacion externa hombro", "rotacion interna",
+      "rotacion interna hombro", "rotaciones externas", "rotaciones internas"
+    ]
+  },
+  {
+    "primary": ["rearDelt"], "secondary": ["midBack"],
+    "names": [
+      "apertura inversa", "apertura invertida", "apertura posterior", "aperturas inversas",
+      "aperturas inversas maquina", "aperturas invertidas", "aperturas peck deck inverso",
+      "aperturas posteriores", "deltoides posterior", "deltoides posteriores",
+      "elevaciones posteriores", "face pull", "face pull soga", "face pulls", "facepull",
+      "facepulls", "hombro posterior", "hombros posteriores", "hombros posteriores maquina",
+      "jalon cara", "mariposa inversa", "mariposa invertida", "pajaritos", "pajaro", "pajaros",
+      "pajaros maquina", "pec deck inverso", "pec deck invertido", "peck deck inverso",
+      "peck deck invertido", "peck deck posterior", "posterior hombro", "posterior hombros",
+      "posteriores hombro", "rear delt fly", "rear delt flyes", "rear delts", "remo al rostro",
+      "remo posterior", "reverse fly", "reverse flyes", "reverse pec deck", "reverse pec deck fly",
+      "reverse pec fly", "vuelo posterior", "vuelos inversos", "vuelos invertidos",
+      "vuelos laterales inclinado hacia adelante", "vuelos laterales posteriores",
+      "vuelos posteriores", "vuelos posteriores banco inclinado", "vuelos posteriores inclinado",
+      "vuelos posteriores polea"
+    ]
+  },
+  {
+    "primary": ["sideDelt","traps"], "secondary": ["biceps"],
+    "names": [
+      "remo al cuello", "remo al cuello barra", "remo al menton", "remo al pecho", "remo vertical",
+      "tiron al menton", "upright row"
+    ]
+  },
+  {
+    "primary": ["traps"], "secondary": [],
+    "names": [
+      "elevacion hombros", "elevaciones hombros", "encogimiento hombros", "encogimiento trapecio",
+      "encogimientos", "encogimientos hombros", "encogimientos trapecio", "encogimientos trapecios",
+      "shrug", "shrug trapecios", "shrugs", "trapecio", "trapecios"
+    ]
+  },
+  {
+    "primary": ["lats","midBack"], "secondary": ["rearDelt","biceps","brachialis","lowerBack"],
+    "names": [
+      "barbell row", "bent over dumbbell row", "bent over row", "bent over rows", "pendlay row",
+      "remo 45", "remo 90", "remo barra", "remo barra inclinado", "remo barra pronado",
+      "remo inclinado", "remo inclinado barra", "remo inclinado una mano", "remo pendlay",
+      "remo pendlay barra", "remo punta", "remo punta agarre cerrado", "remo punta barra",
+      "remo yates"
+    ]
+  },
+  {
+    "primary": ["lats","midBack"], "secondary": ["rearDelt","biceps","brachialis"],
+    "names": [
+      "cable row", "chest supported row", "dominadas australianas", "machine row",
+      "maquina remo sentado", "meadows row", "remo", "remo acostado banco inclinado",
+      "remo agarre cerrado", "remo agarre v", "remo al abdomen", "remo al banco", "remo al ombligo",
+      "remo al pecho polea baja", "remo anillas", "remo apoyo", "remo apoyo banco",
+      "remo apoyo pecho", "remo australiano", "remo bajo", "remo bajo hammer", "remo bajo maquina",
+      "remo bajo polea", "remo bajo sentado", "remo bajo triangulo", "remo banco",
+      "remo banco inclinado", "remo banco plano", "remo barra t",
+      "remo caballo", "remo cerrado", "remo convergente",
+      "remo dorian", "remo dorsal", "remo dorsalera", "remo dorsales", "remo gironda",
+      "remo gironda bajo", "remo hammer", "remo hammer strength", "remo horizontal",
+      "remo horizontal polea baja", "remo horizontal sentado", "remo invertido",
+      "remo invertido trx", "remo iso lateral", "remo landmine", "remo maquina",
+      "remo maquina convergente", "remo meadows", "remo neutro", "remo pecho apoyado",
+      "remo pecho apoyado banco", "remo pecho apoyado banco inclinado", "remo pecho banco",
+      "remo polea", "remo polea baja", "remo polea baja agarre estrecho", "remo polea unilateral",
+      "remo renegado", "remo seal", "remo sentado", "remo sentado maquina", "remo sentado polea",
+      "remo sentado polea baja", "remo soporte pecho", "remo t", "remo t bar",
+      "remo t barra", "remo triangulo", "remo un brazo banco", "remo unilateral",
+      "remo unilateral maquina", "remos anillas", "renegade row", "ring rows", "row", "seal row",
+      "seated cable row", "seated row", "t bar", "t bar row", "tbar row"
+    ]
+  },
+  {
+    "primary": ["lats"], "secondary": ["midBack","rearDelt","biceps","brachialis"],
+    "names": [
+      "dumbbell row", "one arm row", "remo 1 brazo", "remo mancuerna", "remo mancuerna banco",
+      "remo mancuernas", "remo mancuernas unilateral", "remo serrucho", "remo una mano", "serrucho",
+      "serrucho banco"
+    ]
+  },
+  {
+    "primary": ["midBack","rearDelt"], "secondary": ["lats","biceps","brachialis"],
+    "names": [
+      "remo acostado t", "remo agarre ancho", "remo alto", "remo alto hammer", "remo alto maquina",
+      "remo alto unilateral", "remo barra t apoyo", "remo barra t pecho apoyado",
+      "remo t acostado", "remo t apoyo", "remo t pecho apoyado", "remo t soporte"
+    ]
+  },
+  {
+    "primary": ["lats","biceps"], "secondary": ["brachialis","midBack"],
+    "names": [
+      "chin up", "chin ups", "chinup", "chinups", "dominada supina", "dominadas agarre supino",
+      "dominadas supinadas", "dominadas supinas", "lat pulldown machine"
+    ]
+  },
+  {
+    "primary": ["lats"], "secondary": ["biceps","brachialis","midBack"],
+    "names": [
+      "close grip lat pulldown", "dominada", "dominada lastrada", "dominadas", "dominadas abiertas",
+      "dominadas agarre neutro", "dominadas al pecho", "dominadas anillas", "dominadas asistidas",
+      "dominadas asistidas maquina", "dominadas ayuda", "dominadas banda", "dominadas cerradas",
+      "dominadas lastradas", "dominadas maquina", "dominadas negativas",
+      "dominadas negativas asistidas", "dominadas neutras", "dominadas peso", "dominadas pronas",
+      "dorsal al pecho", "dorsal ancho", "dorsal polea", "dorsalera", "dorsalera al pecho",
+      "dorsalera tras nuca", "dorsales", "dorsales al pecho", "dorsales polea alta",
+      "espalda al pecho", "espalda dorsalera", "espalda polea", "jalon", "jalon agarre cerrado",
+      "jalon al frente", "jalon al pecho", "jalon al pecho agarre amplio",
+      "jalon al pecho agarre ancho", "jalon al pecho agarre cerrado",
+      "jalon al pecho agarre estrecho", "jalon al pecho agarre paralelo",
+      "jalon al pecho agarre triangulo", "jalon al pecho agarre v", "jalon al pecho frontal",
+      "jalon al pecho maquina", "jalon al pecho polea", "jalon al pecho polea alta",
+      "jalon al pecho pronacion", "jalon al pecho supinacion", "jalon al pecho triangulo",
+      "jalon convergente", "jalon dorsal", "jalon dorsalera", "jalon dorsales", "jalon espalda",
+      "jalon frontal", "jalon maquina", "jalon pecho", "jalon pecho polea alta", "jalon polea alta",
+      "jalon tras nuca", "jalon trasnuca", "jalon unilateral dorsal", "jalon v", "jalon vertical",
+      "jalones", "jalones al frente", "jalones al pecho", "jalones dorsales", "jalones pecho",
+      "lat pull", "lat pull down", "lat pulldown", "lat pulldowns", "latpulldown",
+      "neutral grip pull up", "polea al frente", "polea al pecho", "polea al pecho triangulo",
+      "polea alta pecho", "polea tras nuca", "pull down", "pull downs", "pull up", "pull ups",
+      "pulldown", "pulldown maquina guiada", "pullup", "pullups", "tiron al frente",
+      "tiron al pecho", "tiron dorsal", "tiron dorsalera", "tiron espalda", "tiron polea",
+      "tirones al pecho", "tirones polea alta", "traccion vertical", "tracciones",
+      "wide grip pull up"
+    ]
+  },
+  {
+    "primary": ["lats"], "secondary": [],
+    "names": [
+      "dorsalera pendular"
+    ]
+  },
+  {
+    "primary": ["biceps"], "secondary": ["brachialis","brachioradialis"],
+    "names": [
+      "banco scott", "bayesian curl", "bayesiano", "bb curl", "bicep curl", "bicep curls", "biceps",
+      "biceps 21", "biceps alternado", "biceps banco scott", "biceps barra", "biceps concentrado",
+      "biceps curl", "biceps curls", "biceps giro", "biceps inclinado", "biceps mancuernas",
+      "biceps polea", "biceps predicador", "biceps scott", "cable bicep curl", "cable curl",
+      "curl 21", "curl 21s", "curl alternado", "curl alternado sentado", "curl alterno",
+      "curl arana", "curl arana banco inclinado", "curl banco", "curl banco 45",
+      "curl banco inclinado", "curl banco larry scott", "curl banco predicador", "curl banco scott",
+      "curl barra", "curl barra curva", "curl barra e z", "curl barra ez", "curl barra olimpica",
+      "curl barra recta", "curl barra romana", "curl barra w", "curl barra z", "curl bayes",
+      "curl bayesian", "curl bayesian polea", "curl bayesiano", "curl bicep", "curl biceps",
+      "curl biceps 21", "curl biceps 21s", "curl biceps alternado", "curl biceps alternados",
+      "curl biceps alternos", "curl biceps arana", "curl biceps banco inclinado",
+      "curl biceps banco predicador", "curl biceps banco scott", "curl biceps barra",
+      "curl biceps barra curva", "curl biceps bayesian", "curl biceps bayesiano",
+      "curl biceps concentrado", "curl biceps crucifijo", "curl biceps cruz", "curl biceps giro",
+      "curl biceps inclinado", "curl biceps mancuernas", "curl biceps mancuernas banco inclinado",
+      "curl biceps maquina", "curl biceps polea", "curl biceps polea alta", "curl biceps polea baja",
+      "curl biceps predicador", "curl biceps scott", "curl biceps simultaneo", "curl biceps spider",
+      "curl biceps supino", "curl concentrado", "curl concentrado banco", "curl concentrado biceps",
+      "curl crucifijo", "curl cruz", "curl cruz poleas", "curl doble polea", "curl doble polea alta",
+      "curl ez", "curl giro", "curl inclinado", "curl inclinado banco", "curl larry scott",
+      "curl mancuerna", "curl mancuernas", "curl maquina", "curl maquina scott", "curl pie barra",
+      "curl polea", "curl polea alta", "curl polea baja", "curl polea dos manos", "curl predicador",
+      "curl predicador biceps", "curl predicador maquina", "curl predicador scott", "curl scott",
+      "curl scott biceps", "curl simultaneo", "curl spider", "curl supinacion", "curl supino",
+      "curl tipo scott", "curl w", "curl z", "db curl", "drag curl", "dumbbell biceps curl",
+      "dumbbell curl", "ez bar biceps curl", "incline curl", "incline db curl", "preacher curl",
+      "predicador", "scott", "spider curl"
+    ]
+  },
+  {
+    "primary": ["brachialis","biceps"], "secondary": ["brachioradialis"],
+    "names": [
+      "biceps agarre neutro", "biceps martillo", "cross body hammer curl", "curl agarre neutro",
+      "curl biceps agarre neutro", "curl biceps martillo", "curl biceps pronado", "curl martillo",
+      "curl martillo alternado", "curl martillo banco inclinado", "curl martillo cruzado",
+      "curl martillo cruzado al pecho", "curl martillo cuerda", "curl martillo inclinado",
+      "curl martillo polea cuerda", "curl martillo predicador", "curl martillo scott",
+      "curl martillos", "curl neutro", "curl pronado", "curl tipo martillo", "curl zottman",
+      "hammer curl", "hammer curls", "martillo", "martillo alternado", "martillo cruzado",
+      "martillo polea", "martillo soga", "martillos"
+    ]
+  },
+  {
+    "primary": ["brachioradialis","brachialis"], "secondary": ["biceps"],
+    "names": [
+      "biceps agarre prono", "biceps inverso", "curl agarre inverso", "curl agarre invertido",
+      "curl agarre prono", "curl biceps agarre prono", "curl biceps inverso",
+      "curl biceps invertido", "curl biceps prono", "curl inverso", "curl inverso barra z",
+      "curl invertido", "curl invertido barra", "curl prono", "curl prono barra w", "reverse curl"
+    ]
+  },
+  {
+    "primary": ["triceps"], "secondary": [],
+    "names": [
+      "cable pushdown", "copa", "copa triceps", "empuje triceps", "extension brazos polea",
+      "extension codo", "extension codos", "extension codos polea alta", "extension katana",
+      "extension por detras cabeza", "extension por encima cabeza", "extension sobre cabeza",
+      "extension tras nuca", "extension tricep", "extension triceps", "extension triceps acostado",
+      "extension triceps banco", "extension triceps barra v", "extension triceps encima cabeza",
+      "extension triceps inclinado", "extension triceps katana", "extension triceps nuca",
+      "extension triceps polea", "extension triceps polea alta",
+      "extension triceps por detras cabeza", "extension triceps por encima cabeza",
+      "extension triceps sobre cabeza", "extension triceps tras nuca", "extension vertical triceps",
+      "extensiones codo", "extensiones francesas", "extensiones tras nuca", "extensiones triceps",
+      "extensiones triceps polea alta", "extensiones triceps por encima cabeza",
+      "extensiones triceps sobre cabeza", "frances", "jalon triceps", "jalon triceps polea",
+      "jalones triceps", "jm press", "kickback triceps", "kickbacks triceps", "overhead extension",
+      "overhead triceps extension", "patada burro triceps", "patada caballo triceps",
+      "patada triceps", "patada triceps banco", "patadas triceps", "polea triceps",
+      "press californiano", "press frances", "press frances banco inclinado",
+      "press frances banco plano", "press frances inclinado", "press frances mancuernas",
+      "press frances tras nuca", "press frances triceps", "press frances unilateral", "press frente",
+      "push down", "push down triceps", "pushdown", "rompe craneo", "rompe craneos", "rompecraneo",
+      "rompecraneos", "rompecraneos triceps", "rope pushdown", "skull crusher", "skull crushers",
+      "skullcrusher", "skullcrushers", "tiron triceps", "tricep", "tricep extension",
+      "tricep kickback", "tricep pushdown", "triceps", "triceps acostado", "triceps al pecho",
+      "triceps arriba cabeza", "triceps banco", "triceps copa", "triceps cuerda",
+      "triceps extension", "triceps frances", "triceps katana", "triceps nuca", "triceps overhead",
+      "triceps patada", "triceps polea", "triceps polea alta", "triceps polea invertido",
+      "triceps por detras cabeza", "triceps por encima cabeza", "triceps press frances",
+      "triceps push down", "triceps pushdown", "triceps pushdown polea", "triceps rope pushdown",
+      "triceps sobre cabeza", "triceps soga", "triceps tras cabeza", "triceps tras nuca",
+      "triceps trasnuca"
+    ]
+  },
+  {
+    "primary": ["quads","glutes"], "secondary": ["adductors"],
+    "names": [
+      "air squat", "belt squat", "box squat", "bulgara", "bulgaras", "bulgaras banco",
+      "bulgaras multipower", "bulgaras smith", "bulgarian split squat", "bulgarian squat",
+      "desplante", "desplantes", "desplantes caminando", "desplantes inversos", "estocada",
+      "estocada atras", "estocada bulgara", "estocada hacia atras", "estocadas",
+      "estocadas al frente", "estocadas alternadas", "estocadas alternas", "estocadas atras",
+      "estocadas bulgaras", "estocadas caminadas", "estocadas caminando", "estocadas fijas",
+      "estocadas hacia adelante", "estocadas hacia atras", "estocadas inversas",
+      "estocadas laterales", "estocadas lugar", "estocadas reversas", "estocadas salto",
+      "front squat", "goblet squat", "hack invertida", "lunge", "lunges", "pistol", "pistol squat",
+      "prensa 45 pies arriba", "prensa hack invertida", "prensa inclinada pies altos",
+      "prensa pies altos", "reverse lunges", "sentadilla al banco", "sentadilla al cajon",
+      "sentadilla balon", "sentadilla belt", "sentadilla bulgara", "sentadilla bulgara banco",
+      "sentadilla bulgara multipower", "sentadilla bulgara pie elevado", "sentadilla bulgara smith",
+      "sentadilla cajon", "sentadilla cinturon", "sentadilla contra pared", "sentadilla copa",
+      "sentadilla copa sumo", "sentadilla cosaca", "sentadilla dividida", "sentadilla espanola",
+      "sentadilla frontal", "sentadilla frontal barra", "sentadilla goblet", "sentadilla guiada",
+      "sentadilla hack invertida", "sentadilla isometrica", "sentadilla isometrica pared",
+      "sentadilla jaula", "sentadilla kettlebell", "sentadilla landmine", "sentadilla lateral",
+      "sentadilla multipower", "sentadilla pared", "sentadilla pausa abajo", "sentadilla peso",
+      "sentadilla pistol", "sentadilla pistol asistida", "sentadilla salto", "sentadilla smith",
+      "sentadilla smith pies adelante", "sentadilla split", "sentadilla sumo",
+      "sentadilla sumo deficit", "sentadilla sumo mancuerna", "sentadilla talones elevados",
+      "sentadilla tipo copa", "sentadilla tras nuca", "sentadilla una pierna",
+      "sentadilla una pierna banco", "sentadilla v", "sentadilla zercher", "sentadillas bulgaras",
+      "sentadillas frontales", "sentadillas goblet", "sentadillas smith", "sentadillas sumo",
+      "split squat", "split squat bulgaro", "squat libre", "squats", "step up", "step up banco",
+      "step up cajon", "step ups", "step ups banco", "subida al banco", "subida al box",
+      "subida al cajon", "subida al step", "subida banco", "subida cajon", "subidas al banco",
+      "subidas al cajon", "sumo squat", "tijeras", "v squat", "walking lunges", "wall sit",
+      "zancada", "zancada atras", "zancada bulgara", "zancada inversa", "zancadas",
+      "zancadas al frente", "zancadas alternas", "zancadas atras", "zancadas bulgaras",
+      "zancadas caminando", "zancadas estaticas", "zancadas hacia adelante", "zancadas hacia atras",
+      "zancadas inversas", "zancadas laterales"
+    ]
+  },
+  {
+    "primary": ["quads","glutes"], "secondary": ["adductors","lowerBack"],
+    "names": [
+      "back squat", "sentadilla", "sentadilla barra", "sentadilla barra al frente",
+      "sentadilla barra alta", "sentadilla barra atras", "sentadilla barra baja",
+      "sentadilla barra guiada", "sentadilla barra libre", "sentadilla libre",
+      "sentadilla libre barra", "sentadilla profunda", "sentadilla trasera", "sentadillas",
+      "sentadillas libres", "sentadillas profundas", "sentadillas traseras", "squat"
+    ]
+  },
+  {
+    "primary": ["quads"], "secondary": ["glutes","adductors"],
+    "names": [
+      "hack", "hack machine", "hack squat", "hacka", "leg press", "leg press 45",
+      "leg press machine", "pendulum squat", "prensa", "prensa 45", "prensa 45 grados",
+      "prensa 45 inclinada", "prensa 45 pies abajo", "prensa 90", "prensa abierta", "prensa cerrada",
+      "prensa hack", "prensa horizontal", "prensa horizontal unilateral", "prensa inclinada",
+      "prensa inclinada 45", "prensa inclinada 45 grados", "prensa inclinada pies abiertos",
+      "prensa inclinada pies bajos", "prensa inclinada pies juntos",
+      "prensa inclinada pies separados", "prensa lineal", "prensa oblicua", "prensa piernas",
+      "prensa piernas 45", "prensa piernas 45 grados", "prensa piernas horizontal",
+      "prensa piernas inclinada", "prensa piernas sentado", "prensa piernas unilateral",
+      "prensa piernas vertical", "prensa pies abiertos", "prensa pies bajos", "prensa pies cerrados",
+      "prensa pies juntos", "prensa pies separados", "prensa una pierna", "prensa unilateral",
+      "prensa vertical", "sentadilla hack", "sentadilla hack 45", "sentadilla hack squat",
+      "sentadilla hacka", "sentadilla maquina hack", "sentadilla pendular", "sentadilla pendulo",
+      "sentadilla pendulum", "sentadillas hack"
+    ]
+  },
+  {
+    "primary": ["glutes","lowerBack"], "secondary": ["hamstrings","quads","traps"],
+    "names": [
+      "dead lift", "deadlift", "peso muerto", "peso muerto barra recta", "peso muerto clasico",
+      "peso muerto convencional", "peso muerto deficit", "peso muerto desde bloques", "pm",
+      "rack pull"
+    ]
+  },
+  {
+    "primary": ["hamstrings","glutes"], "secondary": ["lowerBack"],
+    "names": [
+      "balanceo", "balanceos pesa rusa", "buen dia", "buenos dias", "buenos dias barra",
+      "good morning", "good mornings", "kettlebell swing", "peso muerto 1 pierna",
+      "peso muerto b stance", "peso muerto piernas estiradas", "peso muerto piernas extendidas",
+      "peso muerto piernas juntas", "peso muerto piernas rectas", "peso muerto piernas rigidas",
+      "peso muerto piernas rigidas barra", "peso muerto piernas semi flexionadas",
+      "peso muerto piernas semiflexionadas", "peso muerto piernas semirrectas",
+      "peso muerto piernas semirrigidas", "peso muerto rdl", "peso muerto rigido",
+      "peso muerto rodillas extendidas", "peso muerto rumano", "peso muerto rumano b stance",
+      "peso muerto rumano deficit", "peso muerto rumano mancuernas", "peso muerto rumano multipower",
+      "peso muerto rumano smith", "peso muerto rumano una pierna", "peso muerto rumano unilateral",
+      "peso muerto semi rigido", "peso muerto stiff", "peso muerto stiff leg",
+      "peso muerto una pierna", "peso muerto unilateral", "pm rumano", "pmr", "pull through",
+      "pull through polea", "pullthrough", "rdl", "romanian deadlift", "rumano", "rumanos",
+      "single leg deadlift", "stiff", "stiff leg deadlift", "stiff legged deadlift", "swing",
+      "swing pesa rusa", "swing ruso"
+    ]
+  },
+  {
+    "primary": ["glutes"], "secondary": [],
+    "names": [
+      "abduccion cuadrupedia", "barbell glute bridge", "bulgaras enfoque gluteo", "cable kickback",
+      "donkey kicks", "elevacion cadera", "elevacion cadera banco", "elevacion caderas",
+      "elevacion pelvica", "elevacion pelvis", "elevacion pelvis banco", "elevaciones cadera",
+      "elevaciones caderas", "extension cadera", "extension cadera cuadrupedia",
+      "extensiones cadera", "frog pumps", "glute bridge", "glute kick back", "glute kickback",
+      "glute kickbacks", "gluteo cuadrupedia", "gluteo polea", "gluteos maquina", "gluteos polea",
+      "hip bridge", "hip trhust", "hiperextensiones enfoque gluteo", "hiperextensiones gluteos",
+      "levantamiento cadera", "levantamiento caderas", "levantamiento pelvis", "maquina gluteos",
+      "patada atras", "patada burro", "patada burro cuadrupedia", "patada glutea", "patada gluteo",
+      "patada gluteo atras", "patada gluteo cruzada", "patada gluteo cuadrupedia",
+      "patada gluteo hacia atras", "patada gluteo maquina", "patada gluteos", "patada gluteos atras",
+      "patada gluteos diagonal", "patada gluteos maquina", "patada gluteos polea",
+      "patada hacia atras", "patada maquina", "patada mula", "patada polea", "patada posterior",
+      "patadas atras", "patadas burro", "patadas gluteo", "patadas gluteos", "puente",
+      "puente cadera", "puente gluteo", "puente gluteo piso", "puente gluteos",
+      "puente gluteos banco", "puente gluteos banda", "puente gluteos suelo",
+      "puente gluteos una pierna"
+    ]
+  },
+  {
+    "primary": ["glutes"], "secondary": ["quads","adductors"],
+    "names": [
+      "empuje cadera", "empuje cadera banco", "empuje caderas", "glute drive", "hip thrust",
+      "hip thrust b stance", "hip thrust banco", "hip thrust banco barra", "hip thrust barra",
+      "hip thrust glute drive", "hip thrust maquina", "hip thrust multipower", "hip thrust piso",
+      "hip thrust smith", "hip thrust suelo", "hip thrust una pierna", "hip thrust unilateral",
+      "hip thruts", "hip thurst", "hip thust", "hip trust", "hipthrust", "hipthrust maquina"
+    ]
+  },
+  {
+    "primary": ["quads"], "secondary": [],
+    "names": [
+      "camilla cuadriceps", "cuadricep", "cuadriceps", "cuadriceps sentado", "cuadriceps silla",
+      "cuadriceps sillon", "extension cuadricep", "extension cuadriceps",
+      "extension cuadriceps maquina", "extension cuadriceps sentado", "extension cuadriceps sillon",
+      "extension pierna", "extension piernas", "extension piernas sentado", "extension rodilla",
+      "extension rodillas", "extensiones cuadricep", "extensiones cuadriceps",
+      "extensiones cuadriceps maquina", "extensiones pierna", "extensiones piernas",
+      "extensiones piernas maquina", "extensiones rodilla", "extensiones rodillas",
+      "extensor cuadriceps", "extensora", "leg extension", "leg extension machine", "leg extensions",
+      "maquina cuadriceps", "maquina cuadriceps discos", "maquina extension piernas",
+      "maquina extensiones", "maquina extensora", "maquina extensora cuadriceps",
+      "patada cuadriceps", "patada piernas", "reverse nordic", "sentadilla sissy",
+      "silla cuadriceps", "silla extension", "silla extensiones", "silla extensora",
+      "silla extensora cuadriceps", "sillon cuadricep", "sillon cuadriceps",
+      "sillon cuadriceps maquina", "sillon cuadriceps una pierna", "sillon cuadriceps unilateral",
+      "sillon extension", "sillon extension cuadriceps", "sillon extensiones",
+      "sillon extensiones piernas", "sillon extensor", "sillon piernas", "sissy squat"
+    ]
+  },
+  {
+    "primary": ["hamstrings"], "secondary": ["gastrocnemius"],
+    "names": [
+      "camilla femoral", "camilla femorales", "camilla flexora", "camilla isquio", "camilla isquios",
+      "camilla isquios acostado", "camilla isquios pie", "camilla isquios sentado",
+      "camilla isquiotibiales", "curl femoral", "curl femoral acostado", "curl femoral camilla",
+      "curl femoral pie", "curl femoral sentado", "curl femoral tumbado", "curl femorales",
+      "curl femorales acostado", "curl isquios", "curl isquios acostado", "curl isquios sentado",
+      "curl isquiotibiales", "curl pierna", "curl piernas", "curl piernas acostado",
+      "curl piernas sentado", "femoral", "femoral acostado", "femoral camilla", "femoral maquina",
+      "femoral parado", "femoral pie", "femoral sentado", "femoral sillon", "femoral tumbado",
+      "femorales", "flexion femoral", "flexion isquios", "flexion piernas", "flexion rodilla",
+      "flexion rodilla sentado", "flexion rodillas", "flexiones piernas", "flexiones rodilla",
+      "flexora", "hamstring curl", "isquio", "isquios", "isquios acostado", "isquios banco",
+      "isquios camilla", "isquios camilla acostado", "isquios maquina sentado", "isquios parado",
+      "isquios pie", "isquios sentado", "isquios sillon", "isquios tumbado", "isquiotibiales",
+      "isquiotibiales acostado", "isquiotibiales sentado", "leg curl", "leg curls", "lying leg curl",
+      "maquina flexora", "maquina isquios", "silla femoral", "silla flexora",
+      "silla flexora femoral", "silla isquios", "silla isquiotibiales", "sillon femoral",
+      "sillon femorales", "sillon flexor", "sillon isquio", "sillon isquios", "sillon isquiotibiales"
+    ]
+  },
+  {
+    "primary": ["hamstrings"], "secondary": [],
+    "names": [
+      "curl nordico", "ghr", "glute ham raise", "nordic curl", "nordic curls",
+      "nordic hamstring curl", "nordico", "nordicos"
+    ]
+  },
+  {
+    "primary": ["calves"], "secondary": [],
+    "names": [
+      "calf press", "calf raise", "calf raises", "calf raises standing", "calves", "donkey raises",
+      "elevacion gemelos", "elevacion gemelos prensa", "elevacion pantorrillas", "elevacion talon",
+      "elevacion talones", "elevacion talones escalon", "elevacion talones prensa",
+      "elevaciones gemelos", "elevaciones pantorrillas", "elevaciones talones",
+      "elevaciones talones prensa", "extension gemelos", "extension pantorrillas",
+      "extension tobillo", "gemelo", "gemelos", "gemelos banco", "gemelos burro", "gemelos escalon",
+      "gemelos hack", "gemelos maquina", "gemelos multipower", "gemelos parado",
+      "gemelos parado maquina", "gemelos pie escalon", "gemelos pie maquina", "gemelos prensa",
+      "gemelos prensa 45", "gemelos prensa horizontal", "gemelos prensa inclinada", "gemelos smith",
+      "gemelos step", "maquina gemelos", "mellizos", "pantorrilla", "pantorrilla prensa",
+      "pantorrillas", "pantorrillas maquina", "pantorrillas pie", "pantorrillas prensa",
+      "standing calf raises", "talones prensa"
+    ]
+  },
+  {
+    "primary": ["soleus"], "secondary": ["gastrocnemius"],
+    "names": [
+      "gemelos sentado", "gemelos sentado banco", "gemelos sentado maquina", "pantorrillas sentado",
+      "seated calf raises", "soleo", "soleo sentado"
+    ]
+  },
+  {
+    "primary": ["abs"], "secondary": [],
+    "names": [
+      "ab rollout", "ab wheel", "abdominal", "abdominales", "abdominales banco",
+      "abdominales banco declinado", "abdominales banco inclinado", "abdominales banco plano",
+      "abdominales barra", "abdominales bicicleta", "abdominales bolita", "abdominales completos",
+      "abdominales cortos", "abdominales crunch", "abdominales cruzados", "abdominales declinados",
+      "abdominales fitball", "abdominales inferiores", "abdominales maquina", "abdominales pelota",
+      "abdominales peso", "abdominales piernas elevadas", "abdominales piso", "abdominales polea",
+      "abdominales polea alta", "abdominales rueda", "abdominales suelo", "abdominales superiores",
+      "abdominales v", "abs", "bandera dragon", "barquito", "bicho muerto", "bicicleta abdominal",
+      "bicycle crunch", "crunch", "crunch abdominal", "crunch abdominal polea alta",
+      "crunch abdominales", "crunch arrodillado", "crunch banco declinado", "crunch banco inclinado",
+      "crunch bicicleta", "crunch fitball", "crunch inverso", "crunch invertido", "crunch lateral",
+      "crunch maquina", "crunch oblicuo", "crunch pelota", "crunch peso", "crunch piso",
+      "crunch polea", "crunch polea alta", "crunch suelo", "crunches", "dead bug", "dragon flag",
+      "elevacion tronco", "escalador", "escaladores", "flexion lateral tronco", "giro ruso",
+      "hollow body", "hollow hold", "hollow rock", "inclinaciones laterales", "l sit", "lenador",
+      "levantamiento piernas", "limpiaparabrisas", "mountain climbers", "pallof", "pallof polea",
+      "pallof press", "plancha", "plancha abdominal", "plancha alta", "plancha antebrazos",
+      "plancha apoyo antebrazos", "plancha baja", "plancha codos", "plancha dinamica",
+      "plancha frontal", "plancha isometrica", "plancha manos", "plancha movimiento", "plancha peso",
+      "plancha toque hombros", "planchas", "planchas laterales", "plank", "press pallof",
+      "press palof", "rollout", "rueda", "rueda abdomen", "rueda abdominal", "rueda abdominales",
+      "rueda abs", "ruedita", "sit up", "sit ups", "situps", "tijeras abdominales", "toes to bar",
+      "toes to rings", "toques talon", "toques talones", "torsion tronco", "tuck ups", "v up",
+      "v ups", "wood chop", "woodchopper"
+    ]
+  },
+  {
+    "primary": ["abs","hipFlexors"], "secondary": ["obliques"],
+    "names": [
+      "abdominales colgado", "abdominales silla romana", "crunch rodillas", "crunch rodillas polea",
+      "elevacion piernas", "elevacion piernas acostado", "elevacion piernas banco",
+      "elevacion piernas barra", "elevacion piernas colgado", "elevacion piernas paralelas",
+      "elevacion piernas silla romana", "elevacion piernas suelo", "elevacion rodillas",
+      "elevacion rodillas al pecho", "elevacion rodillas colgado", "elevaciones piernas",
+      "elevaciones piernas banco", "elevaciones piernas barra", "elevaciones piernas colgado",
+      "elevaciones piernas paralelas", "elevaciones rodillas", "elevaciones rodillas paralelas",
+      "hanging leg raises", "knee raises", "leg raises", "levantamiento rodillas",
+      "plancha elevacion piernas", "rodillas al pecho"
+    ]
+  },
+  {
+    "primary": ["obliques"], "secondary": ["abs"],
+    "names": [
+      "abdominales oblicuos", "giros cintura", "giros rusos", "giros torso", "oblicuos",
+      "plancha lateral", "plancha lateral isometrica", "rotacion torso", "rotacion tronco",
+      "rotaciones tronco", "russian twist", "russian twists", "side plank"
+    ]
+  },
+  {
+    "primary": ["adductors"], "secondary": [],
+    "names": [
+      "adduccion", "adduccion cadera", "aduccion", "aduccion cadera", "aduccion cadera maquina",
+      "aduccion caderas", "aduccion maquina", "aduccion pierna", "aduccion piernas", "aducciones",
+      "aducciones cadera", "aductor", "aductor cadera", "aductor maquina", "aductor piernas",
+      "aductor sentado", "aductora", "aductores", "aductores cadera", "aductores maquina",
+      "aductores maquina sentado", "aductores pie", "aductores sentado", "aductores silla",
+      "aductores sillon", "cerrar piernas", "cierre piernas", "copenhagen plank", "hip adduction",
+      "maquina aduccion", "maquina aductora", "maquina aductores", "plancha copenhague"
+    ]
+  },
+  {
+    "primary": ["abductors"], "secondary": [],
+    "names": [
+      "abductores", "abductores maquina"
+    ]
+  },
+  {
+    "primary": ["triceps"], "secondary": ["chest","frontDelt"],
+    "names": [
+      "bench dips", "close grip bench press", "diamond push up", "diamond push ups",
+      "flexiones agarre cerrado", "flexiones brazos diamante", "flexiones cerradas",
+      "flexiones diamante", "fondo triceps banco", "fondos banco", "fondos banco triceps",
+      "fondos entre bancos", "fondos entre bancos triceps", "fondos silla", "fondos triceps",
+      "fondos triceps paralelas", "press banca agarre angosto", "press banca agarre cerrado",
+      "press banca agarre estrecho", "press banca agarre junto", "press banca cerrado",
+      "press banca cerrado barra", "press banco agarre cerrado", "press cerrado",
+      "press pecho agarre cerrado", "press plano agarre cerrado", "press plano cerrado",
+      "press triceps"
+    ]
+  },
+  {
+    "primary": ["forearms"], "secondary": [],
+    "names": [
+      "agarre disco", "agarre discos", "agarre pinza", "antebrazo", "antebrazos", "colgado barra",
+      "cuelgue barra", "cuelgue pasivo", "curl antebrazo", "curl antebrazos", "curl inverso muneca",
+      "curl muneca", "curl muneca inverso", "curl muneca invertido", "curl muneca prono",
+      "curl muneca supino", "curl munecas", "curl munecas inverso", "dead hang", "extension muneca",
+      "extension munecas", "flexion antebrazo", "flexion muneca", "flexion muneca barra",
+      "flexion munecas", "pronacion", "rodillo muneca", "supinacion", "wrist curl", "wrist curls"
+    ]
+  },
+  {
+    "primary": ["lats"], "secondary": ["longTriceps"],
+    "names": [
+      "jalon al pecho brazos rectos", "jalon brazos estirados", "jalon brazos extendidos",
+      "jalon brazos extendidos polea alta", "jalon brazos rectos", "jalon brazos rectos polea alta",
+      "jalon recto", "jalon tipo pullover", "jalones brazos rectos", "maquina pullover",
+      "maquina pullover discos", "pull down brazos rectos", "pull over dorsal", "pull over polea",
+      "pull over polea alta", "pulldown brazos rectos", "pullover dorsal", "pullover dorsales",
+      "pullover maquina", "pullover maquina dorsal", "pullover polea", "pullover polea alta",
+      "pullover polea cuerda", "straight arm pulldown"
+    ]
+  },
+  {
+    "primary": ["lats","chest"], "secondary": ["longTriceps"],
+    "names": [
+      "pull over", "pullover", "pullover barra", "pullover mancuerna"
+    ]
+  },
+  {
+    "primary": ["glutes","quads"], "secondary": ["hamstrings","lowerBack"],
+    "names": [
+      "peso muerto barra hex", "peso muerto barra hexagonal", "peso muerto estilo sumo",
+      "peso muerto hexagonal", "peso muerto sumo", "peso muerto tradicional", "peso muerto trap bar",
+      "pm sumo", "sumo deadlift", "trap bar deadlift"
+    ]
+  },
+  {
+    "primary": ["abductors"], "secondary": ["glutes"],
+    "names": [
+      "abduccion", "abduccion banda", "abduccion cadera", "abduccion cadera acostado",
+      "abduccion cadera maquina", "abduccion caderas", "abduccion lateral", "abduccion maquina",
+      "abduccion pierna", "abduccion piernas", "abducciones", "abducciones cadera", "abductor",
+      "abductor piernas", "abductor sentado", "abductora", "abductores cadera", "abductores pie",
+      "abductores sentado", "abductores silla", "abductores sillon", "abrir piernas",
+      "apertura piernas", "caminata banda", "caminata lateral", "caminata monstruo", "clamshell",
+      "concha", "elevacion lateral pierna", "fire hydrant", "gluteo medio", "hip abduction",
+      "maquina abduccion", "maquina abductora", "maquina abductores", "monster walk",
+      "monster walks", "paso lateral", "pasos laterales", "patada gluteo lateral", "patada lateral",
+      "patada lateral gluteos"
+    ]
+  },
+  {
+    "primary": ["lowerBack"], "secondary": ["glutes","hamstrings"],
+    "names": [
+      "back extension", "back extensions", "banco lumbar", "banco romano", "bird dog", "espinales",
+      "espinales banco", "espinales banco romano", "espinales maquina", "espinales suelo",
+      "extension espalda", "extension espalda baja", "extension lumbar", "extension tronco",
+      "extensiones banco romano", "extensiones espalda", "extensiones espalda baja",
+      "extensiones lumbares", "extensiones tronco", "hiperextension", "hiperextensiones",
+      "hiperextensiones 45", "hiperextensiones banco", "hiperextensiones banco romano",
+      "hiperextensiones espalda", "hiperextensiones lumbares", "hyperextension", "lumbares",
+      "lumbares banco romano", "perro pajaro", "superman", "superman alternado"
+    ]
+  },
+  {
+    "primary": ["forearms","traps"], "secondary": ["abs"],
+    "names": [
+      "caminata granjero", "caminata granjero mancuernas", "caminata maleta", "farmer carry",
+      "farmer walk", "farmer walks", "farmers carry", "farmers walk", "paseo granjero",
+      "paseo granjero mancuernas", "suitcase carry"
+    ]
+  },
+  {
+    "primary": ["quads","glutes"], "secondary": ["calves"],
+    "names": [
+      "air bike", "assault bike", "bici", "bici estatica", "bici fija", "bicicleta",
+      "bicicleta aire", "bicicleta estatica", "bicicleta fija", "bicicleta horizontal",
+      "bicicleta reclinada", "bicicleta spinning", "eliptica", "eliptico", "escalador escaleras",
+      "escaladora", "escaladora escalones", "escalera", "escaleras", "spinning", "stairmaster",
+      "stepper", "subir escaleras"
+    ]
+  },
+  {
+    "primary": ["quads","calves"], "secondary": ["hamstrings","glutes"],
+    "names": [
+      "box jump", "box jumps", "caminadora", "caminadora inclinada", "caminar cinta", "caminata",
+      "caminata pendiente", "caminata rapida", "carrera", "carrera cinta", "cinta",
+      "cinta caminadora", "cinta caminar", "cinta inclinada", "correr", "correr caminadora",
+      "jump squats", "jumping jacks", "running", "saltar al cajon", "salto largo", "salto vertical",
+      "saltos al banco", "saltos al box", "saltos al cajon", "saltos caja", "saltos estrella",
+      "saltos lugar", "saltos sentadilla", "sprints", "trotadora", "trote", "trote caminadora",
+      "trote suave"
+    ]
+  },
+  {
+    "primary": ["calves","quads"], "secondary": ["glutes"],
+    "names": [
+      "caminar", "caminata cinta", "caminata inclinada", "cinta correr", "correr cinta",
+      "salto al cajon", "saltos tijera", "sprint", "treadmill", "trotar", "trote cinta"
+    ]
+  },
+  {
+    "primary": ["calves"], "secondary": ["quads"],
+    "names": [
+      "comba", "double unders", "jump rope", "saltar comba", "saltar cuerda", "saltar soga",
+      "salto cuerda", "salto soga", "saltos cuerda", "saltos dobles", "saltos soga"
+    ]
+  },
+  {
+    "primary": ["neck"], "secondary": [],
+    "names": [
+      "cuello", "cuello lateral", "extension cuello", "extensiones cuello", "flexion cuello",
+      "flexion lateral cuello", "flexiones cuello"
+    ]
+  },
+  {
+    "primary": ["back","quads"], "secondary": ["biceps","glutes"],
+    "names": [
+      "ergometro", "ergometro remo", "maquina remo cardio", "remadora", "remo aire", "remo cardio",
+      "remo concept 2", "remo ergometro", "remo indoor", "remo remadora", "rowing machine"
+    ]
+  },
+  {
+    "primary": ["back","biceps"], "secondary": ["forearms"],
+    "names": [
+      "muscle up", "muscle up anillas", "muscle up barra", "muscle ups", "rope climbs",
+      "subida cuerda", "subidas cuerda", "subir cuerda", "trepar cuerda"
+    ]
+  },
+  {
+    "primary": ["quads","glutes"], "secondary": ["shoulders","traps"],
+    "names": [
+      "arrancada", "arranque", "arranque potencia", "cargada", "cargada al pecho",
+      "cargada colgante", "cargada fuerza", "cargada potencia", "cargada potencia colgante",
+      "cargada y envion", "cargada y press", "clean", "clean and jerk", "clean and press",
+      "dos tiempos", "envion", "hang clean", "hang power clean", "lanzamiento balon pared",
+      "power clean", "power snatch", "snatch", "thruster", "thrusters", "wall ball", "wall balls"
+    ]
+  },
+  {
+    "primary": ["quads","chest","glutes"], "secondary": ["shoulders","triceps","abs"],
+    "names": [
+      "burpee", "burpee box jump", "burpees", "burpees con flexion", "burpees con salto",
+      "burpees sobre barra"
+    ]
+  },
+  {
+    "primary": ["shoulders"], "secondary": ["forearms","abs"],
+    "names": [
+      "battle rope", "battle ropes", "cuerda naval", "cuerdas batalla", "olas cuerda", "olas soga",
+      "soga naval", "sogas batalla"
+    ]
+  },
+  {
+    "primary": ["quads","glutes"], "secondary": ["calves","abs"],
+    "names": [
+      "arrastre trineo", "empujar trineo", "empuje trineo", "sled drag", "sled pull", "sled push",
+      "trineo", "trineo hacia atras"
+    ]
+  }
+]

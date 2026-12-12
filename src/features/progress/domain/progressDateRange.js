@@ -62,7 +62,7 @@ export function getAvailableProgressPeriods(data, now = new Date()) {
     const timestamp = new Date(entry.date).getTime();
     if (timestamp <= end && timestamp > latest) latest = timestamp;
   }
-  // All presets end tonight, so only the latest eligible date is needed.
+
   return Object.fromEntries(PROGRESS_PERIODS.map(option => [
     option.value,
     option.months

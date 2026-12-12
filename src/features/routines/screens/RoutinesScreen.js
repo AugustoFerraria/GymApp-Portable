@@ -14,7 +14,7 @@ import { Alert } from '../../../shared/feedback/appAlert';
 export default function RoutinesScreen() {
   const navigation = useNavigation();
   const { colors } = useAppTheme();
-  const { routines, loadError, confirmDeleteRoutine } = useRoutineList();
+  const { routines, lastOpenedId, loadError, confirmDeleteRoutine } = useRoutineList();
   const [featured, ...remaining] = routines;
 
   const handleView = useCallback(routine => {
@@ -40,7 +40,8 @@ export default function RoutinesScreen() {
         contentContainerStyle={styles.content}
         ListHeaderComponent={featured ? (
           <>
-            <RoutineCard key={featured.id} item={featured} featured onView={handleView} onEdit={handleEdit} onDelete={confirmDeleteRoutine} />
+            <RoutineCard key={featured.id} item={featured} featured recent={featured.id === lastOpenedId}
+              onView={handleView} onEdit={handleEdit} onDelete={confirmDeleteRoutine} />
             {remaining.length > 0 && <Text accessibilityRole="header" style={[typography.section, styles.section, { color: colors.text }]}>Más rutinas</Text>}
           </>
         ) : null}

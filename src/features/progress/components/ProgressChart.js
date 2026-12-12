@@ -1,4 +1,5 @@
-import React, { memo, useLayoutEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Animated, {
@@ -9,10 +10,11 @@ import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polygon, Stop, Text a
 import { typography } from '../../../shared/theme/design';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { buildProgressPlot } from '../domain/progressPlot';
-import { getCalendarDaysSince } from '../domain/bestProgress';
+import { getBestProgress, getCalendarDaysSince } from '../domain/bestProgress';
 import { formatProgressDate, formatWeight } from './progressLabels';
 
 const HEIGHT = 210;
+const TRIPLE_TAP_MS = 600;
 const TOP = 8;
 const LEFT = 40;
 const RIGHT = 24;
@@ -67,7 +69,6 @@ const Plot = memo(function Plot({ points, ticks, width, activeIndex, bestIndex, 
     return path;
   }, [points]);
 
-  // Solo se anima el tramo recién guardado. El historial dibujado conserva su posición.
   const { x: lastX, y: lastY } = lastPoint;
   const { x: startX, y: startY } = previousPoint ?? lastPoint;
   const movingY = useDerivedValue(() => PLOT_HEIGHT + (lastY - PLOT_HEIGHT) * rise.value);
@@ -149,20 +150,32 @@ function recordAge(days) {
   return days === 1 ? 'Hace 1 día' : `Hace ${days} días`;
 }
 
-export default function ProgressChart({ data, bestRecord, periodSelector, emptyMessage, animationKey, pendingEntry }) {
+export default function ProgressChart({ data, periodSelector, emptyMessage, animationKey, pendingEntry }) {
   const { colors } = useAppTheme();
   const reduceMotion = useReducedMotion();
   const [width, setWidth] = useState(0);
   const [selection, setSelection] = useState(null);
   const rise = useSharedValue(1);
-  const entries = useMemo(() => data.filter(entry => Number.isFinite(entry.weight)), [data]);
+  const [showReps, setShowReps] = useState(false);
+  const taps = useRef([]);
+  // La clave del gráfico cambia con el ejercicio. Al salir de Progreso también se reinicia.
+  useFocusEffect(useCallback(() => () => {
+    taps.current = [];
+    setShowReps(false);
+    setSelection(null);
+  }, []));
+
+  const hasReps = useMemo(() => data.some(entry => Number.isFinite(entry.reps)), [data]);
+  const metric = showReps && hasReps ? 'reps' : 'weight';
+  const entries = useMemo(() => data.filter(entry => Number.isFinite(entry[metric])), [data, metric]);
+  const bestRecord = useMemo(() => getBestProgress(entries, metric), [entries, metric]);
   const bestIndex = useMemo(() => bestRecord ? entries.findIndex(entry => entry.entryId === bestRecord.entryId) : -1, [entries, bestRecord]);
   const first = entries[0];
   const latest = entries.at(-1);
 
   const plot = useMemo(() => {
     const plotWidth = width - LEFT - RIGHT;
-    const geometry = buildProgressPlot(entries, 'weight', plotWidth, PLOT_HEIGHT);
+    const geometry = buildProgressPlot(entries, metric, plotWidth, PLOT_HEIGHT);
     if (!geometry) return null;
     return {
       ticks: geometry.ticks,
@@ -171,9 +184,10 @@ export default function ProgressChart({ data, bestRecord, periodSelector, emptyM
         x: geometry.count === 1 ? plotWidth / 2 : point.index / (geometry.count - 1) * plotWidth,
       })),
     };
-  }, [entries, width]);
+  }, [entries, width, metric]);
 
   useLayoutEffect(() => {
+    taps.current = [];
     const savedId = pendingEntry.current;
     pendingEntry.current = null;
     if (savedId && savedId === latest?.entryId) {
@@ -184,7 +198,7 @@ export default function ProgressChart({ data, bestRecord, periodSelector, emptyM
       rise.value = 1;
     }
     return () => cancelAnimation(rise);
-  }, [animationKey, latest, pendingEntry, reduceMotion, rise]);
+  }, [animationKey, latest, metric, pendingEntry, reduceMotion, rise]);
 
   const isInspecting = selection?.scope === animationKey;
   const selectedId = isInspecting ? selection.id : latest?.entryId;
@@ -199,7 +213,22 @@ export default function ProgressChart({ data, bestRecord, periodSelector, emptyM
       : { scope: animationKey, id });
   }
 
+  function toggleMetric() {
+    taps.current = [];
+    setSelection(null);
+    setShowReps(current => !current);
+  }
+
   function inspectPoint({ nativeEvent }) {
+    if (hasReps) {
+      const now = Date.now();
+      taps.current = taps.current.filter(time => now - time <= TRIPLE_TAP_MS);
+      taps.current.push(now);
+      if (taps.current.length === 3) {
+        toggleMetric();
+        return;
+      }
+    }
     const x = nativeEvent.locationX ?? nativeEvent.offsetX;
     if (!Number.isFinite(x)) return;
     const location = x - LEFT;
@@ -236,8 +265,8 @@ export default function ProgressChart({ data, bestRecord, periodSelector, emptyM
               <Text style={[readoutType.caption, styles.value, { color: colors.muted }]}>Mejor registro</Text>
             </View>
             <View style={styles.weight}>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[readoutType.value, styles.value, { color: colors.text }]}>{formatWeight(bestRecord.weight)}</Text>
-              <Text style={[readoutType.unit, { color: colors.muted }]}>kg</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[readoutType.value, styles.value, { color: colors.text }]}>{formatWeight(bestRecord[metric])}</Text>
+              <Text style={[readoutType.unit, { color: colors.muted }]}>{metric === 'reps' ? 'reps' : 'kg'}</Text>
             </View>
           </View>
           <View style={[styles.age, { borderLeftColor: colors.border }]}>
@@ -258,10 +287,15 @@ export default function ProgressChart({ data, bestRecord, periodSelector, emptyM
                   onPress={inspectPoint}
                   onKeyDown={Platform.OS === 'web' ? inspectWithKeyboard : undefined}
                   accessibilityRole="adjustable"
-                  accessibilityLabel="Gráfico de peso"
+                  accessibilityLabel={metric === 'reps' ? 'Gráfico de repeticiones' : 'Gráfico de peso'}
+                  accessibilityHint={hasReps ? 'Tocá tres veces rápido para alternar entre peso y repeticiones.' : undefined}
                   accessibilityValue={{ text: `${formatWeight(active.weight)} kg, ${recordDescription}` }}
-                  accessibilityActions={[{ name: 'increment', label: 'Siguiente registro' }, { name: 'decrement', label: 'Registro anterior' }]}
-                  onAccessibilityAction={({ nativeEvent }) => moveSelection(nativeEvent.actionName === 'increment' ? 1 : -1)}
+                  accessibilityActions={[
+                    { name: 'increment', label: 'Siguiente registro' }, { name: 'decrement', label: 'Registro anterior' },
+                    ...(hasReps ? [{ name: 'toggleMetric', label: metric === 'reps' ? 'Ver peso' : 'Ver repeticiones' }] : []),
+                  ]}
+                  onAccessibilityAction={({ nativeEvent }) => nativeEvent.actionName === 'toggleMetric'
+                    ? toggleMetric() : moveSelection(nativeEvent.actionName === 'increment' ? 1 : -1)}
                 />
                 {isInspecting && pointPosition >= 0 && <PointTooltip entry={active} point={activePoint} width={width} colors={colors} />}
               </>

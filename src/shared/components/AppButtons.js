@@ -1,8 +1,31 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, Text } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { typography } from '../theme/design';
 import { useAppTheme } from '../theme/ThemeContext';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function ButtonSurface({ style, disabled, onPressIn, onPressOut, ...props }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const reduced = useReducedMotion();
+  function animate(target) {
+    if (reduced) {
+      scale.setValue(target === 1 ? 1 : 0.72);
+      return;
+    }
+    Animated.timing(scale, {
+      toValue: target, duration: target === 1 ? 155 : 70, useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }
+  return (
+    <AnimatedPressable {...props} disabled={disabled}
+      onPressIn={event => { animate(0.955); onPressIn?.(event); }}
+      onPressOut={event => { animate(1); onPressOut?.(event); }}
+      style={[style, disabled ? styles.disabled : reduced ? { opacity: scale } : { transform: [{ scale }] }]} />
+  );
+}
 
 export function AppButton({ label, accessibilityLabel = label, icon, trailingIcon, onPress, variant = 'primary', disabled, style, ...props }) {
   const { colors } = useAppTheme();
@@ -14,24 +37,23 @@ export function AppButton({ label, accessibilityLabel = label, icon, trailingIco
   const { backgroundColor, borderColor, color } = appearances[variant];
 
   return (
-    <Pressable
+    <ButtonSurface
       {...props}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      style={({ pressed }) => [
+      accessibilityState={{ ...props.accessibilityState, disabled: Boolean(disabled) }}
+      style={[
         styles.button,
         { backgroundColor, borderColor },
         style,
-        disabled ? styles.disabled : pressed && styles.pressed,
       ]}
     >
       {icon && <Icon name={icon} color={color} size={18} accessible={false} />}
-      <Text style={[typography.button, { color }]}>{label}</Text>
+      <Text style={[typography.button, styles.buttonLabel, { color }]}>{label}</Text>
       {trailingIcon && <Icon name={trailingIcon} color={color} size={18} accessible={false} />}
-    </Pressable>
+    </ButtonSurface>
   );
 }
 
@@ -39,26 +61,26 @@ export function AppIconButton({ icon, label, onPress, disabled, active = false, 
   const { colors } = useAppTheme();
 
   return (
-    <Pressable
+    <ButtonSurface
       {...props}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      style={({ pressed }) => [
+      accessibilityState={{ ...props.accessibilityState, disabled: Boolean(disabled) }}
+      style={[
         styles.iconButton,
-        (active || pressed) && { backgroundColor: colors.surfaceRaised },
+        active && { backgroundColor: colors.surfaceRaised },
         style,
-        disabled && styles.disabled,
       ]}
     >
       <Icon name={icon} size={22} color={iconColor ?? (active ? colors.accent : colors.muted)} accessible={false} />
-    </Pressable>
+    </ButtonSurface>
   );
 }
 
 const styles = StyleSheet.create({
+  buttonLabel: { flexShrink: 1, textAlign: 'center' },
   button: {
     minHeight: 44,
     paddingHorizontal: 13,
@@ -71,6 +93,5 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   iconButton: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.8 },
   disabled: { opacity: 0.48 },
 });

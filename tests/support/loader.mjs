@@ -7,7 +7,6 @@ export async function resolve(specifier, context, nextResolve) {
   if (specifier === '@react-native-async-storage/async-storage') {
     return { url: storageMock, shortCircuit: true };
   }
-  // Metro accepts extensionless relative imports; Node needs the .js extension.
   if (context.parentURL?.startsWith(sourceRoot) && specifier.startsWith('.')) {
     const candidate = new URL(`${specifier}.js`, context.parentURL);
     try {
@@ -31,4 +30,3 @@ export async function load(url, context, nextLoad) {
   }
   return nextLoad(url, context);
 }
-

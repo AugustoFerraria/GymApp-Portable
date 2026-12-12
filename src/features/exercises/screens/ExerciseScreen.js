@@ -1,4 +1,7 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { getExercises } from '../data/exerciseRepository';
+import { getRoutineMuscles, MUSCLES } from '../domain/muscles';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
@@ -7,7 +10,19 @@ import { typography } from '../../../shared/theme/design';
 
 export default function ExerciseScreen({ navigation, route }) {
   const { routine } = route.params;
-  const exercises = Array.isArray(routine?.exercises) ? routine.exercises : [];
+  const [catalog, setCatalog] = useState([]);
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    getExercises().then(items => { if (active) setCatalog(items); })
+      .catch(() => { if (active) setCatalog([]); });
+    return () => { active = false; };
+  }, []));
+  const entries = routine.exercises ?? [];
+  const muscles = getRoutineMuscles(entries, catalog);
+  const names = new Map(catalog.map(item => [item.id, item.name]));
+  const exercises = entries.map(entry => ({
+    ...entry, name: names.get(entry.exerciseId ?? entry.id) ?? entry.name,
+  }));
   const { colors } = useAppTheme();
 
   return (
@@ -20,6 +35,15 @@ export default function ExerciseScreen({ navigation, route }) {
         <View style={styles.heading}>
           <Text accessibilityRole="header" style={[typography.display, { color: colors.text }]}>{routine?.name || 'Rutina sin nombre'}</Text>
           {!!routine?.description && <Text style={[typography.body, styles.description, { color: colors.muted }]}>{routine.description}</Text>}
+          {muscles.length > 0 && (
+            <View style={styles.groups}>
+              {muscles.map(id => (
+                <Text key={id} style={[typography.button, styles.group, { color: colors.accent, backgroundColor: colors.selectedPeriod }]}>
+                  {MUSCLES[id]}
+                </Text>
+              ))}
+            </View>
+          )}
           <Text style={[typography.section, styles.exercisesHeading, { color: colors.text }]}>Ejercicios</Text>
         </View>
       )}
@@ -45,6 +69,8 @@ const styles = StyleSheet.create({
   list: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 24 },
   heading: { paddingTop: 13, paddingBottom: 12 },
   description: { marginTop: 8 },
+  groups: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 14 },
+  group: { paddingVertical: 6, paddingHorizontal: 11, borderRadius: 10 },
   exercisesHeading: { marginTop: 24 },
   exercise: { minHeight: 78, borderWidth: 1, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' },
   tile: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },

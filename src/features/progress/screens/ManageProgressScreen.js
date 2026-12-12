@@ -45,7 +45,6 @@ export default function ManageProgressScreen() {
   const [editReps, setEditReps] = useState("");
   const [editFailure, setEditFailure] = useState(false);
 
-  // Colores dinámicos
   const bgScreen = colors.background;
   const filterBg = colors.surface;
   const cardBg = colors.surface;

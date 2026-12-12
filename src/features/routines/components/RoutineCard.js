@@ -23,7 +23,7 @@ function routineSummary(exercises = []) {
   return `${exerciseLabel} · ${series} ${series === 1 ? 'serie' : 'series'}`;
 }
 
-export function RoutineCover({ title, subtitle, action, toolbar }) {
+export function RoutineCover({ title, subtitle, action, toolbar, recent }) {
   return (
     <ImageBackground source={require('../../../../assets/routine-hero.jpg')} style={styles.hero} imageStyle={styles.image}>
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false}>
@@ -38,6 +38,10 @@ export function RoutineCover({ title, subtitle, action, toolbar }) {
       </Svg>
       {!!toolbar && <View style={styles.heroToolbar}>{toolbar}</View>}
       <View style={styles.heroBody}>
+        {recent && <View style={styles.recent}>
+          <Icon name="history" size={17} color="#FFD700" accessible={false} />
+          <Text style={[typography.meta, { color: '#FFD700' }]}>Última abierta</Text>
+        </View>}
         <Text accessibilityRole="header" numberOfLines={3} style={[typography.display, styles.heroTitle]}>{title}</Text>
         <Text style={[typography.medium, styles.heroSubtitle]}>{subtitle}</Text>
         {action}
@@ -46,7 +50,7 @@ export function RoutineCover({ title, subtitle, action, toolbar }) {
   );
 }
 
-export default function RoutineCard({ item, featured = false, onView, onEdit, onDelete }) {
+export default function RoutineCard({ item, featured = false, recent, onView, onEdit, onDelete }) {
   const { colors } = useAppTheme();
   const [menuVisible, setMenuVisible] = useState(false);
   const name = item.name || 'Rutina sin nombre';
@@ -65,8 +69,11 @@ export default function RoutineCard({ item, featured = false, onView, onEdit, on
   return (
     <>
       {featured ? (
-        <RoutineCover title={name} subtitle={summary} toolbar={actions}
-          action={<AppButton label="Ver rutina" trailingIcon="arrow-top-right" style={styles.coverAction} onPress={() => onView(item)} />} />
+        <RoutineCover title={name} subtitle={summary} toolbar={actions} recent={recent}
+          action={<View style={styles.coverAction}>
+            <AppButton label="Ver rutina" trailingIcon="arrow-right" onPress={() => onView(item)} />
+            <AppButton label="Editar" icon="pencil-outline" variant="secondary" onPress={() => onEdit(item.id)} />
+          </View>} />
       ) : (
         <View style={[styles.row, { borderBottomColor: colors.border }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Ver ${name}. ${summary}`}
@@ -97,14 +104,15 @@ export default function RoutineCard({ item, featured = false, onView, onEdit, on
 }
 
 const styles = StyleSheet.create({
-  hero: { minHeight: 265, borderWidth: 1, borderColor: '#343C35', borderRadius: 20, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: '#070A0C' },
+  hero: { minHeight: 182, borderWidth: 1, borderColor: '#343C35', borderRadius: 20, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: '#070A0C' },
   image: { width: '100%', height: '100%', borderRadius: 20 },
   heroToolbar: { position: 'absolute', top: 8, right: 8, zIndex: 1 },
   heroOptions: { backgroundColor: 'rgba(7,10,12,0.58)' },
-  heroBody: { padding: 19, paddingTop: 44 },
-  heroTitle: { color: '#F3F6F9', fontSize: 57, lineHeight: 54, maxWidth: '75%' },
-  heroSubtitle: { color: '#D3DBD5', fontSize: 13, marginTop: 9 },
-  coverAction: { alignSelf: 'flex-start', marginTop: 13 },
+  heroBody: { padding: 16, paddingTop: 50 },
+  recent: { position: 'absolute', top: 18, left: 16, right: 60, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  heroTitle: { color: '#F3F6F9', fontSize: 40, lineHeight: 43 },
+  heroSubtitle: { color: '#D3DBD5', fontSize: 13, marginTop: 4 },
+  coverAction: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 13 },
   row: { minHeight: 61, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', alignItems: 'center' },
   openRow: { flex: 1, minHeight: 60, paddingVertical: 7, flexDirection: 'row', alignItems: 'center', gap: 10 },
   tile: { width: 37, height: 37, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

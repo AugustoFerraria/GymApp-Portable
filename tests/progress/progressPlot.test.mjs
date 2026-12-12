@@ -14,12 +14,14 @@ test('el primer registro y el peso corporal de cero producen coordenadas finitas
   }
 });
 
-test('la escala incluye cero y el peso máximo del período', () => {
-  const entries = [{ weight: 60 }, { weight: 100 }, { weight: 110 }];
+test('la escala se ajusta a los pesos visibles y deja margen arriba y abajo', () => {
+  const entries = [{ weight: 65 }, { weight: 70 }, { weight: 75 }];
   const plot = buildProgressPlot(entries, 'weight', 280, 225);
-  assert.deepEqual(plot.ticks.map(tick => tick.value), [110, 82.5, 55, 27.5, 0]);
+  assert.deepEqual(plot.ticks.map(tick => tick.value), [77.5, 73.75, 70, 66.25, 62.5]);
   const visibleSubset = buildProgressPlot(entries.slice(0, 2), 'weight', 280, 225);
-  assert.deepEqual(visibleSubset.ticks.map(tick => tick.value), [100, 75, 50, 25, 0]);
+  assert.equal(visibleSubset.ticks[0].value, 71.25);
+  assert.equal(visibleSubset.ticks.at(-1).value, 63.75);
+  assert.ok(visibleSubset.points.every(point => point.y > 0 && point.y < 225));
 });
 
 test('un historial de 96 series conserva cada marcador, su peso y el fallo incluso si se repiten', () => {
@@ -30,6 +32,13 @@ test('un historial de 96 series conserva cada marcador, su peso y el fallo inclu
   const { points } = buildProgressPlot(entries, 'weight', 280, 225);
   assert.deepEqual(points.map(({ index, value, failure }) => [index, value, failure]),
     entries.map(({ weight, failure }, i) => [i, weight, failure]));
+});
+
+test('la escala de repeticiones usa ticks enteros distintos y conserva los fallos', () => {
+  const plot = buildProgressPlot([{ reps: 8 }, { reps: 9, failure: true }], 'reps', 280, 225);
+  assert.deepEqual(plot.points.map(({ value, failure }) => [value, failure]), [[8, false], [9, true]]);
+  assert.ok(plot.ticks.every(tick => Number.isInteger(tick.value) && tick.value >= 0));
+  assert.equal(new Set(plot.ticks.map(tick => tick.value)).size, plot.ticks.length);
 });
 
 test('un historial extenso se dibuja con puntos acotados y conserva extremos y orden', () => {
@@ -43,7 +52,7 @@ test('un historial extenso se dibuja con puntos acotados y conserva extremos y o
   assert.equal(points.at(-1).index, 9999);
   assert.ok(points.length <= 72);
   assert.ok(points.some(point => point.index === 900 && point.failure));
-  assert.deepEqual(points.filter(point => point.index === 501 || point.index === 520).map(point => point.y), [0, 225]);
+  assert.deepEqual(points.filter(point => point.index === 501 || point.index === 520).map(point => point.y), [37.5, 187.5]);
   assert.ok(points.every((point, index) => index === 0 || points[index - 1].x < point.x));
   assert.equal(data.length, 10000);
 });

@@ -12,7 +12,6 @@ test('Android puede ampliar un historial anterior y releer el JSON completo', as
   await storage.setItem(key, legacy);
   const before = await readProgressStorage();
   assert.equal(before.json, legacy);
-  // Se fuerza un corte entre las dos unidades UTF-16 de un emoji.
   const enlarged = '[' + ' '.repeat(256 * 1024 - 3) + '"💪",' + legacy + ']';
   await writeProgressStorage(enlarged, before);
   const after = await readProgressStorage();
@@ -22,7 +21,7 @@ test('Android puede ampliar un historial anterior y releer el JSON completo', as
 
   const appended = enlarged.slice(0, -1) + ',42]';
   await writeProgressStorage(appended, after);
-  assert.equal(calls.at(-1).key.length, 2); // la última parte y el índice
+  assert.equal(calls.at(-1).key.length, 2);
   const updated = await readProgressStorage();
   assert.equal(updated.json, appended);
   await writeProgressStorage(legacy, updated);

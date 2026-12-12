@@ -1,9 +1,8 @@
 import React from 'react';
 import {
   SafeAreaView,
-  View,
+  ScrollView,
   TextInput,
-  Text,
   StyleSheet,
 } from 'react-native';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
@@ -20,6 +19,7 @@ export default function ExerciseForm({
   namePlaceholder,
   inputHeight,
   disabled = false,
+  children,
 }) {
   const { colors } = useAppTheme();
 
@@ -34,7 +34,7 @@ export default function ExerciseForm({
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: bgScreen }]}>
-      <View style={styles.container}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
         <TextInput
           placeholder={namePlaceholder}
           placeholderTextColor={placeholderColor}
@@ -52,26 +52,29 @@ export default function ExerciseForm({
           placeholderTextColor={placeholderColor}
           value={description}
           onChangeText={onChangeDescription}
+          multiline
           style={[
             styles.input,
-            inputSizeStyle,
+            styles.autoHeightInput,
+            { minHeight: inputHeight ?? 44 },
             typography.body,
             { backgroundColor: inputBg, borderColor, color: textColor },
           ]}
         />
+        {children}
         <AppButton
           label={submitLabel}
           onPress={onSubmit}
           disabled={disabled}
         />
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  container: { flex: 1, padding: 16, justifyContent: 'center' },
+  container: { flexGrow: 1, padding: 16, justifyContent: 'center', width: '100%', maxWidth: 600, alignSelf: 'center' },
   input: {
     borderWidth: 1,
     marginBottom: 12,

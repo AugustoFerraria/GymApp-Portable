@@ -11,7 +11,6 @@ import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatli
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { MaterialIcons as Icon } from '@expo/vector-icons';
 
-// Paper (ya lo tenés en App.js)
 import { Portal, Modal, RadioButton, Button } from 'react-native-paper';
 
 import {
@@ -34,7 +33,6 @@ export default function ManageExercisesScreen() {
   const [exercises, setExercises] = useState([]);
   const [sortMode, setSortMode] = useState(SORT_MODE.CUSTOM);
 
-  // Modal
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
   const [pendingMode, setPendingMode] = useState(SORT_MODE.CUSTOM);
 
@@ -117,7 +115,7 @@ export default function ManageExercisesScreen() {
 
   const handleDragEnd = useCallback(
     async ({ data }) => {
-      // Solo CUSTOM permite reordenar
+
       if (sortMode !== SORT_MODE.CUSTOM) return;
 
       setExercises(data);
@@ -172,15 +170,23 @@ export default function ManageExercisesScreen() {
               <Icon name="drag-handle" color={colors.muted} size={24} />
             </TouchableOpacity>
 
-            <View style={styles.cardContent}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Ver detalle de ${item.name}`}
+              disabled={isActive}
+              onPress={() => navigation.navigate(ROUTINE_ROUTES.EXERCISE_DETAIL, { exercise: item })}
+              style={styles.cardContent}
+            >
               <Text style={[typography.section, styles.name, { color: textColor }]}>{item.name}</Text>
               {item.description ? (
                 <Text style={[typography.body, styles.desc, { color: descColor }]}>{item.description}</Text>
               ) : null}
-            </View>
+            </TouchableOpacity>
 
             <View style={styles.actions}>
               <TouchableOpacity
+                accessibilityLabel={`Editar ${item.name}`}
+                accessibilityRole="button"
                 onPress={() =>
                   navigation.navigate(ROUTINE_ROUTES.EDIT_EXERCISE, { exercise: item })
                 }

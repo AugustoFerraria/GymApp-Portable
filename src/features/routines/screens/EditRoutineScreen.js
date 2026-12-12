@@ -11,7 +11,7 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
 } from 'react-native';
 import { Alert } from '../../../shared/feedback/appAlert';
@@ -23,8 +23,7 @@ import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { typography } from '../../../shared/theme/design';
 import { AppButton } from '../../../shared/components/AppButtons';
-import ExercisePickerModal from '../components/ExercisePickerModal';
-import RoutineExerciseEditModal from '../components/RoutineExerciseEditModal';
+import AppSheet from '../../../shared/components/AppSheet';
 import RoutineExerciseRow from '../components/RoutineExerciseRow';
 import { getRoutines, updateRoutine } from '../data/routineRepository';
 
@@ -37,23 +36,18 @@ export default function EditRoutineScreen({ route, navigation }) {
   const allExercises = useRoutineExerciseOptions();
   const [loaded, setLoaded] = useState(false);
   const [seleccion, setSeleccion]               = useState(null);
-  const [seriesInput, setSeriesInput]           = useState('');
-  const [repsInput, setRepsInput]               = useState('');
   const [routineExercises, setRoutineExercises] = useState([]);
   const nextRowKey = useRef(0);
 
-  // Modales
-  const [selectVisible, setSelectVisible] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [editVisible, setEditVisible]     = useState(false);
 
-  // Edición de ítem
   const [editingItem, setEditingItem] = useState(null);
   const [editSeries, setEditSeries]   = useState('');
   const [editReps, setEditReps]       = useState('');
   const [submitting, setSubmitting] = useState(false);
   const isSubmitting = useRef(false);
 
-  // Colores
   const bgScreen = colors.background;
   const cardBg = colors.surface;
   const labelColor = colors.text;
@@ -62,7 +56,6 @@ export default function EditRoutineScreen({ route, navigation }) {
   const inputColor = colors.text;
   const placeholder = colors.muted;
 
-  // Header
   useLayoutEffect(() => {
     navigation.setOptions({
       headerStyle:     { backgroundColor: isDark ? colors.navigation : colors.primary },
@@ -79,7 +72,6 @@ export default function EditRoutineScreen({ route, navigation }) {
     });
   }, [navigation, isDark, colors]);
 
-  // Cargar la rutina que se está editando.
   useEffect(() => {
     let isActive = true;
     setLoaded(false);
@@ -114,32 +106,21 @@ export default function EditRoutineScreen({ route, navigation }) {
   }, [navigation, routineId]);
 
   const selectedExercise = allExercises.find(e => e.value === seleccion);
-  const displayLabel = selectedExercise?.label ?? 'Selecciona ejercicio';
-
-  const handleAddExercise = () => {
-    const s = parseRoutineCount(seriesInput);
-    const r = parseRoutineCount(repsInput);
-    if (!selectedExercise || s === null || r === null) {
-      return Alert.alert('Atención', 'Selecciona ejercicio, series y repeticiones válidas.');
-    }
-    if (routineExercises.some(({ exercise }) => (exercise.exerciseId ?? exercise.id) === seleccion)) {
-      return Alert.alert('Atención', 'Ese ejercicio ya está en la rutina.');
-    }
-    const row = {
-      key: String(nextRowKey.current++),
-      exercise: { id: seleccion, name: selectedExercise.label, series: s, reps: r },
-    };
-    setRoutineExercises(prev => [...prev, row]);
-    setSeleccion(null);
-    setSeriesInput('');
-    setRepsInput('');
+  const openAdd = () => {
     Keyboard.dismiss();
+    setEditingItem(null);
+    setSeleccion(null);
+    setEditSeries('');
+    setEditReps('');
+    setPicking(true);
+    setEditVisible(true);
   };
 
   const handleRemove = (item) =>
     setRoutineExercises(prev => prev.filter(row => row.exercise !== item));
 
   const openEdit = (item) => {
+    setPicking(false);
     setEditingItem(item);
     setEditSeries(String(item.series ?? item.sets ?? ''));
     setEditReps(String(item.reps ?? ''));
@@ -151,6 +132,19 @@ export default function EditRoutineScreen({ route, navigation }) {
     const r = parseRoutineCount(editReps);
     if (s === null || r === null) {
       return Alert.alert('Atención', 'Series y repeticiones deben ser válidas.');
+    }
+    if (!editingItem) {
+      if (!selectedExercise) return Alert.alert('Atención', 'Seleccioná un ejercicio.');
+      if (routineExercises.some(({ exercise }) => (exercise.exerciseId ?? exercise.id) === seleccion)) {
+        return Alert.alert('Atención', 'Ese ejercicio ya está en la rutina.');
+      }
+      const row = {
+        key: String(nextRowKey.current++),
+        exercise: { id: seleccion, name: selectedExercise.label, series: s, reps: r },
+      };
+      setRoutineExercises(prev => [...prev, row]);
+      setEditVisible(false);
+      return;
     }
     const exercise = { ...editingItem, reps: r };
     if ('series' in exercise || !('sets' in exercise)) exercise.series = s;
@@ -173,7 +167,7 @@ export default function EditRoutineScreen({ route, navigation }) {
       borderColor={borderColor}
       textColor={labelColor}
       mutedColor={placeholder}
-      repetitionsLabel="reps"
+      repetitionsLabel="repeticiones"
       onEdit={openEdit}
       onRemove={handleRemove}
     />
@@ -233,99 +227,69 @@ export default function EditRoutineScreen({ route, navigation }) {
               onChangeText={setDescripcion}
             />
 
-            <Text style={[typography.medium, styles.label, { color: labelColor }]}>Agregar ejercicio:</Text>
-
-            {/* Selector mediante Modal */}
-            <TouchableOpacity
-              style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
-              onPress={() => setSelectVisible(true)}
-            >
-              <Text style={[typography.body, { color: seleccion ? inputColor : placeholder }]}>
-                {displayLabel}
-              </Text>
-              <Icon name="keyboard-arrow-down" color={placeholder} size={24} />
-            </TouchableOpacity>
-
-            <View style={styles.row}>
-              <TextInput
-                style={[styles.smallInput, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
-                placeholder="Series"
-                placeholderTextColor={placeholder}
-                keyboardType="numeric"
-                value={seriesInput}
-                onChangeText={setSeriesInput}
-              />
-              <TextInput
-                style={[styles.smallInput, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
-                placeholder="Reps"
-                placeholderTextColor={placeholder}
-                keyboardType="numeric"
-                value={repsInput}
-                onChangeText={setRepsInput}
-              />
-            </View>
-
-            <View style={styles.btnWrapper}>
-              <AppButton label="Agregar ejercicio" icon="plus" onPress={handleAddExercise} />
-            </View>
+            <Text style={[typography.section, { color: labelColor }]}>Ejercicios</Text>
           </View>
         }
         ListFooterComponent={
-          <View style={[styles.container, { backgroundColor: bgScreen }]}>
-            <View style={styles.saveBtn}>
-              <AppButton
-                label="Guardar cambios"
-                onPress={handleSave}
-                disabled={!loaded || submitting}
-              />
-            </View>
+          <View style={styles.footer}>
+            <AppButton label="Agregar ejercicio" icon="plus" variant="secondary" onPress={openAdd}
+              disabled={!loaded || submitting} />
+            <AppButton label="Guardar cambios" icon="check" onPress={handleSave} disabled={!loaded || submitting} />
           </View>
         }
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={styles.content}
       />
 
-      <ExercisePickerModal
-        visible={selectVisible}
-        exercises={allExercises}
-        onSelect={exerciseId => {
-          setSeleccion(exerciseId);
-          setSelectVisible(false);
-        }}
-        onClose={() => setSelectVisible(false)}
-        cardBackground={cardBg}
-        modalBackground={inputBg}
-        borderColor={borderColor}
-        textColor={labelColor}
-        mutedColor={placeholder}
-      />
-
-      <RoutineExerciseEditModal
-        visible={editVisible}
-        exercise={editingItem}
-        series={editSeries}
-        repetitions={editReps}
-        onSeriesChange={setEditSeries}
-        onRepetitionsChange={setEditReps}
-        onSave={saveEdit}
-        onClose={() => setEditVisible(false)}
-        backgroundColor={inputBg}
-        borderColor={borderColor}
-        textColor={labelColor}
-        mutedColor={placeholder}
-        inputColor={inputColor}
-      />
+      <AppSheet visible={editVisible} onDismiss={() => setEditVisible(false)}
+        title={editingItem ? 'Editar ejercicio' : picking ? 'Elegir ejercicio' : 'Agregar ejercicio'}>
+        {editVisible && (picking ? (
+          <>
+            {allExercises.map(option => (
+              <Pressable key={`${typeof option.value}:${option.value}`} accessibilityRole="button"
+                style={[styles.option, { borderBottomColor: borderColor }]}
+                onPress={() => { setSeleccion(option.value); setPicking(false); }}>
+                <Text style={[typography.medium, { color: labelColor }]}>{option.label}</Text>
+              </Pressable>
+            ))}
+            <AppButton label="Crear ejercicio" icon="plus" variant="secondary" style={styles.create}
+              onPress={() => { setEditVisible(false); navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE); }} />
+          </>
+        ) : (
+          <>
+            {editingItem ? (
+              <Text style={[typography.section, { color: labelColor }]}>{editingItem.name}</Text>
+            ) : (
+              <AppButton label={selectedExercise?.label ?? 'Elegir ejercicio'} variant="secondary"
+                trailingIcon="chevron-down" onPress={() => setPicking(true)} />
+            )}
+            <View style={styles.fields}>
+              {['Series', 'Repeticiones'].map((label, i) => (
+                <View key={label} style={styles.field}>
+                  <Text style={[typography.meta, { color: labelColor }]}>{label}</Text>
+                  <TextInput accessibilityLabel={label} placeholder={label} keyboardType="number-pad"
+                    placeholderTextColor={placeholder} value={i ? editReps : editSeries}
+                    onChangeText={i ? setEditReps : setEditSeries}
+                    style={[styles.input, typography.body, { backgroundColor: bgScreen, borderColor, color: inputColor }]} />
+                </View>
+              ))}
+            </View>
+            <AppButton label={editingItem ? 'Guardar' : 'Agregar a la rutina'} icon="check" onPress={saveEdit} />
+          </>
+        ))}
+      </AppSheet>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe:            { flex: 1 },
-  container:       { padding: 20 },
-  label:           { fontSize: 16, marginBottom: 8 },
-  input:           { borderWidth: 1, borderRadius: 10, padding: 8, marginBottom: 16 },
-  dropdownBtn:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 12, marginBottom: 12 },
-  row:             { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
-  smallInput:      { flex: 1, borderWidth: 1, borderRadius: 10, padding: 8, marginRight: 8 },
-  btnWrapper:      { marginTop: 8, marginBottom: 16 },
-  saveBtn:         { marginTop: 10 },
+  safe: { flex: 1 },
+  content: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 24 },
+  container: { paddingTop: 16, paddingBottom: 5 },
+  label: { marginBottom: 5 },
+  input: { minWidth: 0, minHeight: 44, borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 14 },
+  footer: { paddingTop: 16, gap: 20 },
+  option: { paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
+  create: { marginTop: 14 },
+  fields: { flexDirection: 'row', gap: 10, marginTop: 15 },
+  field: { flex: 1, minWidth: 0, gap: 5 },
 });

@@ -1,5 +1,3 @@
-// React Native Web no implementa Alert.alert. Estos son los diálogos de la app:
-// avisos con un botón y confirmaciones con una acción además de Cancelar.
 export const Alert = {
   alert(title, message, buttons = []) {
     const text = [title, message].filter(Boolean).join('\n\n');

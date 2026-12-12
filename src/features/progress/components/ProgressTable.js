@@ -4,11 +4,12 @@ import { typography } from '../../../shared/theme/design';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { formatProgressDate } from './progressLabels';
 
-export default function ProgressTable({ data, header, contentContainerStyle }) {
+export default function ProgressTable({ data, header, footer, contentContainerStyle }) {
   const { colors } = useAppTheme();
   return (
     <FlatList
       data={data}
+      ListFooterComponent={footer}
       contentContainerStyle={contentContainerStyle}
       keyboardShouldPersistTaps="handled"
       keyExtractor={entry => entry.entryId}

@@ -1,16 +1,18 @@
 import { useCallback, useState } from 'react';
 import { Alert } from '../../../shared/feedback/appAlert';
 import { useFocusEffect } from '@react-navigation/native';
-import { deleteRoutine, getRoutines } from '../data/routineRepository';
+import { deleteRoutine, getRoutines, getLastOpenedRoutineId } from '../data/routineRepository';
 
 export default function useRoutineList() {
   const [routines, setRoutines] = useState([]);
+  const [lastOpenedId, setLastOpenedId] = useState(null);
   const [loadError, setLoadError] = useState(false);
 
   useFocusEffect(useCallback(() => {
     let active = true;
-    getRoutines().then(result => {
+    Promise.all([getRoutines(), getLastOpenedRoutineId().catch(() => null)]).then(([result, id]) => {
       if (active) {
+        setLastOpenedId(id);
         setRoutines(result);
         setLoadError(false);
       }
@@ -39,5 +41,5 @@ export default function useRoutineList() {
     ]);
   }
 
-  return { routines, confirmDeleteRoutine, loadError };
+  return { routines, lastOpenedId, confirmDeleteRoutine, loadError };
 }

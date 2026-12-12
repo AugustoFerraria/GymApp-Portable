@@ -26,22 +26,23 @@ export default function RoutineExerciseRow({
         },
       ]}
     >
-      <TouchableOpacity onLongPress={drag} style={styles.dragHandle}>
-        <Icon name="drag-handle" color={mutedColor} size={24} />
+      <TouchableOpacity onLongPress={drag} accessibilityLabel={`Mover ${item.name}`} style={styles.dragHandle}>
+        <Icon name="drag-indicator" color={mutedColor} size={20} />
       </TouchableOpacity>
 
       <View style={styles.content}>
-        <Text style={[typography.body, styles.cardText, { color: textColor }]}>
-          {item.name} — {item.series ?? item.sets} series – {item.reps} {repetitionsLabel}
+        <Text style={[typography.medium, { color: textColor }]}>{item.name}</Text>
+        <Text style={[typography.meta, { color: mutedColor }]}>
+          {item.series ?? item.sets} series × {item.reps} {repetitionsLabel}
         </Text>
       </View>
 
-      <TouchableOpacity onPress={() => onEdit(item)} style={styles.editButton}>
-        <Icon name="edit" color={mutedColor} size={24} />
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Editar ${item.name}`} onPress={() => onEdit(item)} style={styles.action}>
+        <Icon name="edit" color={mutedColor} size={20} />
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => onRemove(item)} style={styles.removeButton}>
-        <Text style={[typography.medium, styles.remove, { color: textColor }]}>×</Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Quitar ${item.name}`} onPress={() => onRemove(item)} style={styles.action}>
+        <Icon name="close" color={mutedColor} size={20} />
       </TouchableOpacity>
     </View>
   );
@@ -52,15 +53,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    marginVertical: 6,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 8,
   },
-  dragHandle: { paddingRight: 8 },
-  content: { flex: 1, paddingRight: 8 },
-  cardText: { fontSize: 16 },
-  editButton: { paddingHorizontal: 6 },
-  removeButton: { paddingLeft: 6 },
-  remove: { fontSize: 18 },
+  dragHandle: { paddingRight: 10, paddingVertical: 12 },
+  content: { flex: 1, gap: 3 },
+  action: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

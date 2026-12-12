@@ -3,7 +3,6 @@ import { STORAGE_KEYS } from './storageKeys';
 
 const key = STORAGE_KEYS.progresses;
 const prefix = '@gymapp/chunks/1/';
-// Incluso con caracteres multibyte, cada fila entra en una ventana del cursor de Android.
 const chunkSize = 256 * 1024;
 const partKey = index => `${key}/part/${index}`;
 
@@ -28,7 +27,6 @@ export async function readProgressStorage() {
   return { json: parts.join(''), parts };
 }
 
-// El repositorio mantiene bloqueada la cola de progresos desde la lectura de snapshot.
 export async function writeProgressStorage(json, snapshot) {
   if (json.length <= chunkSize && !snapshot.parts.length) {
     return AsyncStorage.setItem(key, json);
@@ -46,9 +44,7 @@ export async function writeProgressStorage(json, snapshot) {
       start = end;
     }
   }
-  // Vaciar las filas sobrantes en la misma transacción libera el contenido y permite reusarlas.
   for (let i = count; i < snapshot.parts.length; i++) changes.push([partKey(i), '']);
   changes.push([key, count ? prefix + count : json]);
-  // multiSet usa una sola transacción SQLite en la implementación Android de AsyncStorage.
   await AsyncStorage.multiSet(changes);
 }

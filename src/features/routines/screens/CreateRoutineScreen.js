@@ -28,23 +28,20 @@ export default function CreateRoutineScreen({ navigation }) {
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
   const allExercises = useRoutineExerciseOptions();
-  const [seleccion, setSeleccion]               = useState(null); // id ejercicio
+  const [seleccion, setSeleccion]               = useState(null);
   const [seriesInput, setSeriesInput]           = useState('');
   const [repsInput, setRepsInput]               = useState('');
   const [routineExercises, setRoutineExercises] = useState([]);
 
-  // Modales
   const [selectVisible, setSelectVisible] = useState(false);
   const [editVisible, setEditVisible]     = useState(false);
 
-  // Edición de ítem
   const [editingItem, setEditingItem] = useState(null);
   const [editSeries, setEditSeries]   = useState('');
   const [editReps, setEditReps]       = useState('');
   const [submitting, setSubmitting] = useState(false);
   const isSubmitting = useRef(false);
 
-  // Colores
   const bgScreen = colors.background;
   const cardBg = colors.surface;
   const labelColor = colors.text;
@@ -53,7 +50,6 @@ export default function CreateRoutineScreen({ navigation }) {
   const inputColor = colors.text;
   const placeholder = colors.muted;
 
-  // Header
   useLayoutEffect(() => {
     navigation.setOptions({
       headerStyle:     { backgroundColor: isDark ? colors.navigation : colors.primary },
@@ -185,7 +181,6 @@ export default function CreateRoutineScreen({ navigation }) {
 
             <Text style={[typography.medium, styles.label, { color: labelColor }]}>Agregar ejercicio:</Text>
 
-            {/* Selector mediante Modal */}
             <TouchableOpacity
               style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
               onPress={() => setSelectVisible(true)}
