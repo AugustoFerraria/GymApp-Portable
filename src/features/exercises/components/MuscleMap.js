@@ -2,8 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { typography } from '../../../shared/theme/design';
-import { atlasEntry, atlasLabels } from '../domain/atlas';
-import { MUSCLES, REGION, muscleNote } from '../domain/muscles';
+import { muscleLegend, REGION, muscleNote } from '../domain/muscles';
 
 const silhouette = 'M60 3 Q47 3 49 18 L51 26 54 30 53 36 38 42 Q22 42 21 63 L16 89 Q9 100 8 118 L3 129 6 140 11 138 14 125 25 105 34 83 38 74 43 101 38 125 Q31 141 38 175 L40 192 Q34 207 40 228 L43 245 36 255 37 259 51 258 52 246 51 232 55 210 53 191 58 161 60 149Z';
 const shared = {
@@ -74,9 +73,8 @@ export default function MuscleMap({ groups, onPick, exercise }) {
   const { colors, isDark } = useAppTheme();
   const palette = { primary: colors.primary, secondary: '#F39942' };
   const note = muscleNote(exercise);
-  const linked = !exercise?.muscleOverride && atlasEntry(exercise);
   const activeId = id => {
-    if (linked && ['gluteusMedius', 'supraspinatus', 'infraspinatus', 'teresMinor', 'transversus', 'tensorFasciae'].includes(id)) return id;
+    if (['gluteusMedius', 'supraspinatus', 'infraspinatus', 'teresMinor', 'transversus', 'tensorFasciae'].includes(id)) return id;
     if (groups.primary.includes(id) || groups.secondary.includes(id)) return id;
     return groups.primary.includes(REGION[id]) || groups.secondary.includes(REGION[id]) ? REGION[id] : id;
   };
@@ -89,15 +87,19 @@ export default function MuscleMap({ groups, onPick, exercise }) {
         <Figure areas={front} {...figure} />
         <Figure areas={back} {...figure} />
       </View>
-      {['primary', 'secondary'].map(role => groups[role].length > 0 && (
-        <View key={role} style={styles.legend}>
-          <View style={[styles.dot, { backgroundColor: palette[role] }]} />
-          <Text style={[typography.meta, styles.copy, { color: colors.text }]}>
-            <Text style={typography.button}>{role === 'primary' ? 'Principales' : 'Secundarios'} · </Text>
-            {(linked ? atlasLabels(linked, role) : groups[role].map(id => MUSCLES[id])).join(', ')}
-          </Text>
-        </View>
-      ))}
+      {['primary', 'secondary'].map(role => {
+        const labels = muscleLegend(exercise, groups, role);
+        if (!labels.length) return null;
+        return (
+          <View key={role} style={styles.legend}>
+            <View style={[styles.dot, { backgroundColor: palette[role] }]} />
+            <Text style={[typography.meta, styles.copy, { color: colors.text }]}>
+              <Text style={typography.button}>{role === 'primary' ? 'Principales' : 'Secundarios'} · </Text>
+              {labels.join(', ')}
+            </Text>
+          </View>
+        );
+      })}
       {note && <Text style={[typography.meta, { color: colors.muted }]}>{note}</Text>}
     </View>
   );

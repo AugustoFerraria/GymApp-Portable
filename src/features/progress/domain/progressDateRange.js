@@ -42,9 +42,22 @@ export function filterProgressByDateRange(data, range) {
   });
 }
 
+function hasMetric(entry) {
+  return Number.isFinite(entry?.weight) || Number.isFinite(entry?.reps);
+}
+
+export function chartMetric(data, preferReps = false) {
+  const weight = data.some(entry => Number.isFinite(entry?.weight));
+  const reps = data.some(entry => Number.isFinite(entry?.reps));
+  return {
+    metric: reps && (preferReps || !weight) ? 'reps' : 'weight',
+    canToggle: weight && reps,
+  };
+}
+
 export function hasProgressChartData(data, range) {
   return data.some(entry => {
-    if (!Number.isFinite(entry?.weight)) return false;
+    if (!hasMetric(entry)) return false;
     if (!range) return true;
     const date = new Date(entry.date);
     return entry.date != null && date >= range.start && date <= range.end;
@@ -54,10 +67,10 @@ export function hasProgressChartData(data, range) {
 export function getAvailableProgressPeriods(data, now = new Date()) {
   const end = new Date(now).setHours(23, 59, 59, 999);
   let latest = -Infinity;
-  let hasWeight = false;
+  let hasData = false;
   for (const entry of data) {
-    if (!Number.isFinite(entry?.weight)) continue;
-    hasWeight = true;
+    if (!hasMetric(entry)) continue;
+    hasData = true;
     if (entry.date == null) continue;
     const timestamp = new Date(entry.date).getTime();
     if (timestamp <= end && timestamp > latest) latest = timestamp;
@@ -67,7 +80,7 @@ export function getAvailableProgressPeriods(data, now = new Date()) {
     option.value,
     option.months
       ? latest >= getProgressDateRange(option.value, null, null, now).start.getTime()
-      : option.value === 'custom' || hasWeight,
+      : option.value === 'custom' || hasData,
   ]));
 }
 

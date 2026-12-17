@@ -23,7 +23,8 @@ GymApp es una aplicación para llevar un registro personal de tus entrenamientos
 
 - Contá con un catálogo inicial de ejercicios.
 - Creá ejercicios propios y editá sus nombres y descripciones.
-- Eliminá los ejercicios que no necesites.
+- Al eliminar un ejercicio con rutinas o progresos, su ficha queda archivada. Podés consultar sus rutinas y su historial, pero ya no aparece al armar rutinas ni admite nuevos registros. Los ejercicios sin referencias se eliminan.
+- Si hay ejercicios con el mismo nombre, se distinguen con un número en los selectores. Cada uno conserva su historial.
 - Ordená el catálogo de forma personalizada, de A a Z o de Z a A.
 
 ## Registrá y visualizá tu progreso
@@ -39,7 +40,7 @@ El selector integrado al gráfico permite elegir:
 - **1M:** el último mes.
 - **Calendario:** un rango personalizado entre dos fechas, incluyendo ambos días completos.
 
-El gráfico y la lista siempre muestran los registros del mismo período. Cambiar el filtro no elimina datos: solo cambia qué parte del historial estás viendo.
+El gráfico y la lista siempre muestran los registros del mismo período. Si en ese período solo hay registros antiguos de repeticiones, el gráfico muestra repeticiones automáticamente. Cuando hay ambas métricas, tocá el gráfico tres veces seguidas para alternarlas. Podés editar un registro antiguo sin completar una métrica que nunca guardaste. Cambiar el filtro no elimina datos: solo cambia qué parte del historial estás viendo.
 
 La barra de selección es compacta y redondeada, con colores translúcidos y un indicador amarillo que se desliza entre las opciones.
 

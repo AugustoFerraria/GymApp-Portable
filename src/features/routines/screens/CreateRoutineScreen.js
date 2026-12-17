@@ -27,7 +27,9 @@ export default function CreateRoutineScreen({ navigation }) {
 
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
-  const allExercises = useRoutineExerciseOptions();
+  const catalog = useRoutineExerciseOptions();
+  const allExercises = catalog.filter(option => !option.archived);
+  const rowLabel = item => catalog.find(option => option.value === (item.exerciseId ?? item.id))?.label ?? item.name;
   const [seleccion, setSeleccion]               = useState(null);
   const [seriesInput, setSeriesInput]           = useState('');
   const [repsInput, setRepsInput]               = useState('');
@@ -60,11 +62,13 @@ export default function CreateRoutineScreen({ navigation }) {
           color={isDark ? colors.accent : colors.text}
           size={28}
           style={{ marginRight: 16 }}
-          onPress={() => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
+          accessibilityRole="button" accessibilityLabel="Crear ejercicio"
+          accessibilityState={{ disabled: submitting }}
+          onPress={submitting ? undefined : () => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
         />
       ),
     });
-  }, [navigation, isDark, colors]);
+  }, [navigation, isDark, colors, submitting]);
 
   const selectedExercise = allExercises.find(e => e.value === seleccion);
   const displayLabel = selectedExercise?.label ?? 'Selecciona ejercicio';
@@ -78,7 +82,7 @@ export default function CreateRoutineScreen({ navigation }) {
     if (routineExercises.some(e => e.id === seleccion)) {
       return Alert.alert('Atención', 'Ese ejercicio ya está en la rutina.');
     }
-    setRoutineExercises(prev => [...prev, { id: seleccion, name: selectedExercise.label, series: s, reps: r }]);
+    setRoutineExercises(prev => [...prev, { id: seleccion, name: selectedExercise.name, series: s, reps: r }]);
     setSeleccion(null);
     setSeriesInput('');
     setRepsInput('');
@@ -113,6 +117,8 @@ export default function CreateRoutineScreen({ navigation }) {
   const renderRow = ({ item, drag, isActive }) => (
     <RoutineExerciseRow
       item={item}
+      disabled={submitting}
+      label={rowLabel(item)}
       drag={drag}
       isActive={isActive}
       backgroundColor={cardBg}
@@ -141,9 +147,9 @@ export default function CreateRoutineScreen({ navigation }) {
     };
     try {
       await saveRoutine(nueva);
-      navigation.goBack();
+      if (navigation.isFocused()) navigation.goBack();
     } catch {
-      Alert.alert('Error', 'No se pudo guardar la rutina. Intenta nuevamente.');
+      if (navigation.isFocused()) Alert.alert('Error', 'No se pudo guardar la rutina. Intenta nuevamente.');
     } finally {
       isSubmitting.current = false;
       setSubmitting(false);
@@ -154,7 +160,7 @@ export default function CreateRoutineScreen({ navigation }) {
     <SafeAreaView edges={['left', 'right']} style={[styles.safe, { backgroundColor: bgScreen }]}>
       <DraggableFlatList
         data={routineExercises}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={item => typeof item.id + item.id}
         renderItem={renderRow}
         onDragEnd={onDragEnd}
         activationDistance={6}
@@ -163,6 +169,7 @@ export default function CreateRoutineScreen({ navigation }) {
           <View style={[styles.container, { backgroundColor: bgScreen }]}>
             <Text style={[typography.medium, styles.label, { color: labelColor }]}>Nombre de la rutina:</Text>
               <TextInput
+              editable={!submitting}
               style={[styles.input, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
               placeholder="Ej. Día de pecho"
               placeholderTextColor={placeholder}
@@ -172,6 +179,7 @@ export default function CreateRoutineScreen({ navigation }) {
 
             <Text style={[typography.medium, styles.label, { color: labelColor }]}>Descripción (opcional):</Text>
             <TextInput
+              editable={!submitting}
               style={[styles.input, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
               placeholder="Detalles..."
               placeholderTextColor={placeholder}
@@ -183,9 +191,10 @@ export default function CreateRoutineScreen({ navigation }) {
 
             <TouchableOpacity
               style={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
+              disabled={submitting}
               onPress={() => setSelectVisible(true)}
             >
-              <Text style={[typography.body, { color: seleccion ? inputColor : placeholder }]}>
+              <Text style={[typography.body, { color: selectedExercise ? inputColor : placeholder }]}>
                 {displayLabel}
               </Text>
               <Icon name="keyboard-arrow-down" color={placeholder} size={24} />
@@ -193,6 +202,7 @@ export default function CreateRoutineScreen({ navigation }) {
 
             <View style={styles.row}>
               <TextInput
+                editable={!submitting}
                 style={[styles.smallInput, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
                 placeholder="Series"
                 placeholderTextColor={placeholder}
@@ -201,6 +211,7 @@ export default function CreateRoutineScreen({ navigation }) {
                 onChangeText={setSeriesInput}
               />
               <TextInput
+                editable={!submitting}
                 style={[styles.smallInput, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
                 placeholder="Reps"
                 placeholderTextColor={placeholder}
@@ -211,7 +222,7 @@ export default function CreateRoutineScreen({ navigation }) {
             </View>
 
             <View style={styles.btnWrapper}>
-              <AppButton label="Agregar a la rutina" icon="plus" onPress={handleAddExercise} />
+              <AppButton label="Agregar a la rutina" icon="plus" onPress={handleAddExercise} disabled={submitting} />
             </View>
           </View>
         }
@@ -246,7 +257,7 @@ export default function CreateRoutineScreen({ navigation }) {
 
       <RoutineExerciseEditModal
         visible={editVisible}
-        exercise={editingItem}
+        exercise={editingItem && { ...editingItem, name: rowLabel(editingItem) }}
         series={editSeries}
         repetitions={editReps}
         onSeriesChange={setEditSeries}

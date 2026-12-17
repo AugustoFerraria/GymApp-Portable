@@ -24,9 +24,18 @@ export function atlasEntry(exercise) {
   if (exercise.atlasId !== undefined) return byId.get(exercise.atlasId) ?? null;
   const key = atlasKey(exercise.name);
   const detail = atlasKey(exercise.description);
+  // Evitar una guía contradictoria cuando se descarta explícitamente el equipo o agarre.
+  const excluded = /\b(?:sin|no usar|evitar|excepto) (?:usar )?(?:barra|mancuernas?|polea|maquina|smith|multipower|agarre|neutro|supino|guiada|palancas|recta|sumo)\b/;
+  if (excluded.test(detail)) return null;
+  if (key === 'jalon al pecho' || key === 'jalon pecho') {
+    const neutral = /\b(neutro|paralelas)\b/.test(detail);
+    const guided = /\b(guiada|palancas)\b/.test(detail);
+    if (neutral && guided) return null;
+    if (neutral) return byId.get('latNeutral');
+    if (guided) return byId.get('pulldown');
+    return byId.get('latCable');
+  }
   if (['curl biceps', 'curl biceps barra'].includes(key) && /\brecta\b/.test(detail)) return byId.get('curlStraight');
-  if (key === 'jalon pecho' && /\b(neutro|paralelas)\b/.test(detail)) return byId.get('latNeutral');
-  if (key === 'jalon pecho' && /\b(guiada|palancas)\b/.test(detail)) return byId.get('pulldown');
   if (key === 'triceps polea' && /\bbarra\b/.test(detail)) return byId.get('pushBar');
   if (key === 'maquina isquios' && /\bsentad\w*\b/.test(detail)) return byId.get('seatedHam');
   if (key === 'curl biceps' && /\bbarra\b/.test(detail) && !/\b(recta|mancuernas?|polea)\b/.test(detail)) return byId.get('curlEZ');

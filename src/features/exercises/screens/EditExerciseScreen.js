@@ -53,6 +53,7 @@ export default function EditExerciseScreen({ route, navigation }) {
 
   return (
     <ExerciseForm
+      exerciseId={exercise.id}
       name={name}
       description={description}
       onChangeName={setName}
@@ -62,8 +63,8 @@ export default function EditExerciseScreen({ route, navigation }) {
       namePlaceholder="Nombre"
       disabled={submitting}
     >
-      <AtlasPicker name={name} description={description} atlasId={atlasId} onChange={id => setAtlasId(id)} />
-      <MusclePicker atlasId={atlasId} name={name} description={description} override={override} onChange={setOverride} />
+      <AtlasPicker disabled={submitting} name={name} description={description} atlasId={atlasId} onChange={id => setAtlasId(id)} />
+      <MusclePicker disabled={submitting} atlasId={atlasId} name={name} description={description} override={override} onChange={setOverride} />
     </ExerciseForm>
   );
 }

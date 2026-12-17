@@ -9,6 +9,7 @@ import Animated, {
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Polygon, Stop, Text as SvgText } from 'react-native-svg';
 import { typography } from '../../../shared/theme/design';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
+import { chartMetric } from '../domain/progressDateRange';
 import { buildProgressPlot } from '../domain/progressPlot';
 import { getBestProgress, getCalendarDaysSince } from '../domain/bestProgress';
 import { formatProgressDate, formatWeight } from './progressLabels';
@@ -137,7 +138,7 @@ function PointTooltip({ entry, point, width, colors }) {
       <Text style={[typography.button, { color: colors.text }]}>{formatWeight(entry.weight)} kg</Text>
       <Text style={[typography.meta, { color: colors.muted }]}>{formatProgressDate(entry.date, 'full')}</Text>
       <Text style={[typography.meta, { color: entry.failure ? colors.failure : colors.muted }]}>
-        {entry.reps} reps{entry.failure ? ' · Al fallo' : ''}
+        {entry.reps ?? '—'} reps{entry.failure ? ' · Al fallo' : ''}
       </Text>
     </View>
   );
@@ -164,8 +165,7 @@ export default function ProgressChart({ data, periodSelector, emptyMessage, anim
     setSelection(null);
   }, []));
 
-  const hasReps = useMemo(() => data.some(entry => Number.isFinite(entry.reps)), [data]);
-  const metric = showReps && hasReps ? 'reps' : 'weight';
+  const { metric, canToggle } = useMemo(() => chartMetric(data, showReps), [data, showReps]);
   const entries = useMemo(() => data.filter(entry => Number.isFinite(entry[metric])), [data, metric]);
   const bestRecord = useMemo(() => getBestProgress(entries, metric), [entries, metric]);
   const bestIndex = useMemo(() => bestRecord ? entries.findIndex(entry => entry.entryId === bestRecord.entryId) : -1, [entries, bestRecord]);
@@ -215,11 +215,11 @@ export default function ProgressChart({ data, periodSelector, emptyMessage, anim
   function toggleMetric() {
     taps.current = [];
     setSelection(null);
-    setShowReps(current => !current);
+    if (canToggle) setShowReps(metric !== 'reps');
   }
 
   function inspectPoint({ nativeEvent }) {
-    if (hasReps) {
+    if (canToggle) {
       const now = Date.now();
       taps.current = taps.current.filter(time => now - time <= TRIPLE_TAP_MS);
       taps.current.push(now);
@@ -251,7 +251,7 @@ export default function ProgressChart({ data, periodSelector, emptyMessage, anim
 
   const firstDate = first && formatProgressDate(first.date);
   const lastDate = latest && formatProgressDate(latest.date);
-  const recordDescription = active && `${formatProgressDate(active.date, 'full')} · ${active.reps} reps${active.failure ? ' · Al fallo' : ''}`;
+  const recordDescription = active && `${formatProgressDate(active.date, 'full')} · ${active.reps ?? '—'} reps${active.failure ? ' · Al fallo' : ''}`;
   const bestDays = getCalendarDaysSince(bestRecord?.date);
 
   return (
@@ -287,11 +287,11 @@ export default function ProgressChart({ data, periodSelector, emptyMessage, anim
                   onKeyDown={Platform.OS === 'web' ? inspectWithKeyboard : undefined}
                   accessibilityRole="adjustable"
                   accessibilityLabel={metric === 'reps' ? 'Gráfico de repeticiones' : 'Gráfico de peso'}
-                  accessibilityHint={hasReps ? 'Tocá tres veces rápido para alternar entre peso y repeticiones.' : undefined}
+                  accessibilityHint={canToggle ? 'Tocá tres veces rápido para alternar entre peso y repeticiones.' : undefined}
                   accessibilityValue={{ text: `${formatWeight(active.weight)} kg, ${recordDescription}` }}
                   accessibilityActions={[
                     { name: 'increment', label: 'Siguiente registro' }, { name: 'decrement', label: 'Registro anterior' },
-                    ...(hasReps ? [{ name: 'toggleMetric', label: metric === 'reps' ? 'Ver peso' : 'Ver repeticiones' }] : []),
+                    ...(canToggle ? [{ name: 'toggleMetric', label: metric === 'reps' ? 'Ver peso' : 'Ver repeticiones' }] : []),
                   ]}
                   onAccessibilityAction={({ nativeEvent }) => nativeEvent.actionName === 'toggleMetric'
                     ? toggleMetric() : moveSelection(nativeEvent.actionName === 'increment' ? 1 : -1)}

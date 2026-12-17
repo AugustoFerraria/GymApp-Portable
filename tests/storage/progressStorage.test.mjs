@@ -40,3 +40,22 @@ test('una escritura fallida preserva el historial y una parte faltante se inform
   await storage.setItem(key + '/part/1', '');
   await assert.rejects(readProgressStorage(), /Falta una parte/);
 });
+
+test('Android conserva las métricas de un historial grande al migrar, editar y volver a leer', async () => {
+  const entries = Array.from({ length: 12000 }, (_, index) => ({
+    exerciseId: String(index % 5), date: '2026-12-12T12:00:00Z',
+    ...(index % 2 ? { reps: 10 } : { weight: 50 }),
+  }));
+  await storage.setItem(key, JSON.stringify(entries));
+  const legacy = await readProgressStorage();
+  assert.equal(legacy.parts.length, 0);
+  entries.push({ exerciseId: '1', date: '2026-12-13T12:00:00Z', weight: 30, reps: 8 });
+  await writeProgressStorage(JSON.stringify(entries), legacy);
+  const fragmented = await readProgressStorage();
+  assert.ok(fragmented.parts.length >= 3);
+  assert.deepEqual(JSON.parse(fragmented.json), entries);
+  entries[6001].reps = 11;
+  await writeProgressStorage(JSON.stringify(entries), fragmented);
+  assert.equal(calls.at(-1).key.length, 2);
+  assert.deepEqual(JSON.parse((await readProgressStorage()).json), entries);
+});

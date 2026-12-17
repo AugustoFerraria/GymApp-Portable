@@ -1,4 +1,4 @@
-import { atlasEntry, atlasGroups } from './atlas';
+import { atlasEntry, atlasGroups, atlasLabels } from './atlas';
 import aliases from '../data/exerciseAliases.json';
 import exerciseMuscles from '../data/exerciseMuscles.json';
 
@@ -171,11 +171,19 @@ export function getMuscles(exercise) {
   return { primary, secondary };
 }
 
+export function muscleLegend(exercise, groups, role) {
+  const linked = !exercise?.muscleOverride && atlasEntry(exercise);
+  return linked ? atlasLabels(linked, role) : groups[role].map(id => MUSCLES[id]);
+}
+
 export function toggleMuscle(groups, role, id) {
+  if (groups[role].includes(id)) {
+    return { ...groups, [role]: groups[role].filter(key => key !== id) };
+  }
   const other = role === 'primary' ? 'secondary' : 'primary';
   const compatible = key => key !== id && REGION[key] !== id && REGION[id] !== key;
   return {
-    [role]: groups[role].includes(id) ? groups[role].filter(key => key !== id) : [...groups[role].filter(compatible), id],
+    [role]: [...groups[role].filter(compatible), id],
     [other]: groups[other].filter(compatible),
   };
 }
@@ -183,7 +191,8 @@ export function toggleMuscle(groups, role, id) {
 export function getRoutineMuscles(entries, catalogItems) {
   const byId = new Map(catalogItems.map(item => [item.id, item]));
   const ids = entries.flatMap(entry => {
-    const exercise = byId.get(entry.exerciseId ?? entry.id) ?? entry;
+    const id = entry.exerciseId ?? entry.id;
+    const exercise = id == null ? entry : byId.get(id);
     return getMuscles(exercise).primary.map(id => REGION[id] ?? id);
   });
   return [...new Set(ids)];

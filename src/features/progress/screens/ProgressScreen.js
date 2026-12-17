@@ -4,6 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { getExercises, getExercisesSortMode } from '../../exercises/data/exerciseRepository';
+import { exerciseLabels, historyExercises } from '../../exercises/domain/exerciseLabels';
 import { SORT_MODE } from '../../exercises/constants/sortModes';
 import { sortExercises } from '../../exercises/domain/sortExercises';
 import AtlasButton from '../../exercises/components/AtlasButton';
@@ -75,7 +76,7 @@ export default function ProgressScreen() {
   const refresh = useCallback(async () => {
     const requestId = ++refreshRequestId.current;
     try {
-      const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises()]);
+      const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises({ includeArchived: true })]);
       const progresses = await getProgresses();
       if (requestId !== refreshRequestId.current) return;
 
@@ -100,6 +101,9 @@ export default function ProgressScreen() {
     setDropdownOpen(false);
     setNotice('');
     if (id === selectedExercise) return;
+    setWeight('');
+    setReps('');
+    setToFailure(false);
     clearCelebration();
     setSelectedExercise(id);
     if (!reduced) {
@@ -110,8 +114,9 @@ export default function ProgressScreen() {
     }
   }
 
+  const labels = useMemo(() => exerciseLabels(allExercises), [allExercises]);
   const dropdownExercises = useMemo(
-    () => getExercisesWithProgressInRange(allExercises, allProgresses, headerDateRange),
+    () => getExercisesWithProgressInRange(historyExercises(allExercises, allProgresses), allProgresses, headerDateRange),
     [allExercises, allProgresses, headerDateRange]
   );
   const selectedItem = dropdownExercises.find(exercise => exercise.id === selectedExercise);
@@ -154,7 +159,7 @@ export default function ProgressScreen() {
   }
 
   async function handleAdd() {
-    if (isSubmitting.current) return;
+    if (isSubmitting.current || selectedItem?.archived) return;
     if (!selectedItem) {
       setRecordError('Debes seleccionar un ejercicio.');
       return;
@@ -267,7 +272,7 @@ export default function ProgressScreen() {
     Vibration.vibrate([0, 25]);
   }
 
-  const displayLabel = selectedItem?.name ?? (isFilterActive && !dropdownExercises.length ? 'Sin ejercicios en rango' : 'Selecciona ejercicio');
+  const displayLabel = labels.get(selectedItem?.id) ?? (isFilterActive && !dropdownExercises.length ? 'Sin ejercicios en rango' : 'Selecciona ejercicio');
   const rangeLabel = dateRange ? `${formatDate(dateRange.start)} – ${formatDate(dateRange.end)}` : null;
   const inputStyle = [typography.body, styles.input, { backgroundColor: colors.background, color: colors.text, borderColor: colors.border }];
 
@@ -276,7 +281,7 @@ export default function ProgressScreen() {
       <AppScreenHeader
         title="Progreso"
         titleStyle={styles.title}
-        action={<AppButton label="Registro" icon="plus" accessibilityLabel="Agregar registro" disabled={!dropdownExercises.length} onPress={openRecord} />}
+        action={<AppButton label="Registro" icon="plus" accessibilityLabel="Agregar registro" disabled={!dropdownExercises.length || !!selectedItem?.archived} onPress={openRecord} />}
         toolbar={(
           <>
             <AppIconButton label="Gestionar progreso" icon="pencil-outline" onPress={() => navigation.navigate(PROGRESS_ROUTES.MANAGE)} />
@@ -323,7 +328,7 @@ export default function ProgressScreen() {
             )}
 
             <ProgressChart
-              key={selectedExercise}
+              key={typeof selectedExercise + selectedExercise}
               pendingEntry={pendingChartEntry}
               animationKey={`${isFilterActive ? 'header' : period}-${rangeLabel ?? 'all'}`}
               data={dataAsc}
@@ -355,7 +360,7 @@ export default function ProgressScreen() {
               onPress={() => chooseExercise(exercise.id)}
               style={({ pressed }) => [styles.exerciseOption, { borderBottomColor: colors.border, backgroundColor: pressed ? colors.surfaceRaised : 'transparent' }]}
             >
-              <Text style={[typography.medium, styles.wrap, { color: selected ? colors.accent : colors.text }]}>{exercise.name}</Text>
+              <Text style={[typography.medium, styles.wrap, { color: selected ? colors.accent : colors.text }]}>{labels.get(exercise.id)}</Text>
               {selected && <Icon name="check" size={20} color={colors.accent} accessible={false} />}
             </Pressable>
           );
@@ -363,7 +368,7 @@ export default function ProgressScreen() {
       </AppSheet>
 
       <AppSheet visible={recordOpen} title="Agregar registro" onDismiss={() => setRecordOpen(false)} dismissible={!submitting}>
-        <Text style={[typography.medium, styles.recordExercise, { color: colors.muted }]}>{selectedItem?.name}</Text>
+        <Text style={[typography.medium, styles.recordExercise, { color: colors.muted }]}>{displayLabel}</Text>
         <View style={styles.formRow}>
           <View style={styles.field}>
             <Text style={[typography.meta, { color: colors.text }]}>Peso (kg)</Text>

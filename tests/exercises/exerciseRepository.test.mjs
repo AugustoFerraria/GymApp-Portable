@@ -17,10 +17,18 @@ test('no vuelve a sembrar una lista vacía guardada por el usuario', async () =>
   resetStorage({ [keys.exercises]: '[]' });
   assert.deepEqual(await repository.getExercises(), []);
 });
-test('recupera un catálogo corrupto o que no sea un array', async () => {
-  for (const invalid of ['broken json', '{}', 'null']) {
-    resetStorage({ [keys.exercises]: invalid });
-    assert.deepEqual(await repository.getExercises(), defaults);
+test('un catálogo ilegible bloquea lecturas y escrituras sin reemplazar datos ni orden', async () => {
+  for (const invalid of ['broken json', '{}', 'null', '', '{"version":2,"items":[{"id":"x"}]}']) {
+    resetStorage({ [keys.exercises]: invalid, [keys.exerciseCustomOrder]: '["x"]' });
+    await assert.rejects(repository.getExercises());
+    await assert.rejects(repository.saveExercise(samples[0]));
+    await assert.rejects(repository.deleteExercise('x'));
+    await assert.rejects(repository.updateExercise(samples[0]));
+    await assert.rejects(repository.reorderExercises([]));
+    await assert.rejects(repository.saveExercisesOrder([]));
+    assert.equal(await storage.getItem(keys.exercises), invalid);
+    assert.equal(await storage.getItem(keys.exerciseCustomOrder), '["x"]');
+    assert.ok(calls.every(call => call.operation === 'getItem'));
   }
 });
 test('reconcilia el orden, descarta ids eliminados e incorpora ejercicios nuevos', async () => {
@@ -102,4 +110,3 @@ test('una escritura de catálogo fallida mantiene el orden y permite reintentar 
   await repository.saveExercise(extra);
   assert.deepEqual(await repository.getExercises(), [samples[1], samples[0], extra]);
 });
-

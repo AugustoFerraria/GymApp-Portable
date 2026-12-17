@@ -1,6 +1,10 @@
+import { useEffect, useState } from 'react';
+import { getExercises } from '../data/exerciseRepository';
+import { hasDuplicateName } from '../domain/exerciseLabels';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ScrollView,
+  Text,
   TextInput,
   StyleSheet,
 } from 'react-native';
@@ -9,6 +13,7 @@ import { typography } from '../../../shared/theme/design';
 import { AppButton } from '../../../shared/components/AppButtons';
 
 export default function ExerciseForm({
+  exerciseId,
   name,
   description,
   onChangeName,
@@ -21,6 +26,16 @@ export default function ExerciseForm({
   children,
 }) {
   const { colors } = useAppTheme();
+
+  const [catalog, setCatalog] = useState([]);
+  useEffect(() => {
+    let active = true;
+    getExercises().then(items => {
+      if (active) setCatalog(items);
+    }).catch(() => { if (active) setCatalog(null); });
+    return () => { active = false; };
+  }, []);
+  const duplicate = catalog && hasDuplicateName(catalog, name, exerciseId);
 
   const bgScreen = colors.background;
   const inputBg = colors.surfaceRaised;
@@ -35,6 +50,8 @@ export default function ExerciseForm({
     <SafeAreaView edges={['left', 'right']} style={[styles.safe, { backgroundColor: bgScreen }]}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
         <TextInput
+          editable={!disabled}
+          accessibilityLabel="Nombre del ejercicio"
           placeholder={namePlaceholder}
           placeholderTextColor={placeholderColor}
           value={name}
@@ -46,7 +63,16 @@ export default function ExerciseForm({
             { backgroundColor: inputBg, borderColor, color: textColor },
           ]}
         />
+        {(!catalog || duplicate) && (
+          <Text accessibilityLiveRegion="polite" style={[typography.meta, { color: colors.muted, marginBottom: 12 }]}>
+            {duplicate
+              ? 'Ya existe un ejercicio con ese nombre. Se distinguirán con un número y tendrán historiales separados.'
+              : 'No se pudo leer el catálogo. Los datos guardados se conservan.'}
+          </Text>
+        )}
         <TextInput
+          editable={!disabled}
+          accessibilityLabel="Descripción del ejercicio"
           placeholder="Descripción (opcional)"
           placeholderTextColor={placeholderColor}
           value={description}

@@ -1,5 +1,5 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState, useCallback, useLayoutEffect } from 'react';
+import { useState, useCallback, useLayoutEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import {
   saveExercisesSortMode,
 } from '../data/exerciseRepository';
 import { SORT_MODE } from '../constants/sortModes';
+import { exerciseLabels } from '../domain/exerciseLabels';
 import { sortExercises } from '../domain/sortExercises';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
@@ -31,6 +32,7 @@ export default function ManageExercisesScreen() {
   const navigation = useNavigation();
   const { isDark, colors } = useAppTheme();
   const [exercises, setExercises] = useState([]);
+  const labels = useMemo(() => exerciseLabels(exercises), [exercises]);
   const [sortMode, setSortMode] = useState(SORT_MODE.CUSTOM);
 
   const [isSortModalOpen, setIsSortModalOpen] = useState(false);
@@ -133,7 +135,7 @@ export default function ManageExercisesScreen() {
 
   const handleDelete = useCallback(
     (item) => {
-      Alert.alert('Eliminar ejercicio', '¿Estás seguro?', [
+      Alert.alert('Eliminar ejercicio', 'Se quitará del catálogo. Si tiene rutinas o progresos, su ficha quedará archivada para conservarlos.', [
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Borrar',
@@ -172,12 +174,12 @@ export default function ManageExercisesScreen() {
 
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={`Ver detalle de ${item.name}`}
+              accessibilityLabel={`Ver detalle de ${labels.get(item.id)}`}
               disabled={isActive}
               onPress={() => navigation.navigate(ROUTINE_ROUTES.EXERCISE_DETAIL, { exercise: item })}
               style={styles.cardContent}
             >
-              <Text style={[typography.section, styles.name, { color: textColor }]}>{item.name}</Text>
+              <Text style={[typography.section, styles.name, { color: textColor }]}>{labels.get(item.id)}</Text>
               {item.description ? (
                 <Text style={[typography.body, styles.desc, { color: descColor }]}>{item.description}</Text>
               ) : null}
@@ -185,7 +187,7 @@ export default function ManageExercisesScreen() {
 
             <View style={styles.actions}>
               <TouchableOpacity
-                accessibilityLabel={`Editar ${item.name}`}
+                accessibilityLabel={`Editar ${labels.get(item.id)}`}
                 accessibilityRole="button"
                 onPress={() =>
                   navigation.navigate(ROUTINE_ROUTES.EDIT_EXERCISE, { exercise: item })
@@ -195,7 +197,7 @@ export default function ManageExercisesScreen() {
                 <Icon name="edit" size={28} color={colors.accent} />
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={() => handleDelete(item)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Eliminar ${labels.get(item.id)}`} onPress={() => handleDelete(item)}>
                 <Icon name="delete" size={28} color={colors.danger} />
               </TouchableOpacity>
             </View>
@@ -203,7 +205,7 @@ export default function ManageExercisesScreen() {
         </ScaleDecorator>
       );
     },
-    [navigation, colors, isDragEnabled, handleDelete]
+    [navigation, colors, isDragEnabled, handleDelete, labels]
   );
 
   const modalBg = colors.surface;
@@ -222,7 +224,7 @@ export default function ManageExercisesScreen() {
       <DraggableFlatList
         data={exercises}
         onDragEnd={handleDragEnd}
-        keyExtractor={item => String(item.id)}
+        keyExtractor={item => typeof item.id + item.id}
         renderItem={renderItem}
         scrollEnabled={!isSortModalOpen}
       />

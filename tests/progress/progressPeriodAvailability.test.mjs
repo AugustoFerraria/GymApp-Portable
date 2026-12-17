@@ -49,9 +49,9 @@ test('un rango personalizado vacío no es aplicable; los límites completos sí 
   assert.equal(hasProgressChartData([entry(new Date(2026, 9, 7, 23, 59, 59, 999))], range), true);
 });
 
-test('solo cuentan valores de peso renderizables; cero y decimales son válidos', () => {
+test('sin repeticiones solo cuentan pesos renderizables, incluido cero', () => {
   const range = getProgressDateRange('month', null, null, now);
-  const base = entry(now);
+  const base = { date: now.toISOString(), weight: 12.5 };
   assert.equal(hasProgressChartData([{ ...base, weight: '12.5' }, { ...base, weight: NaN }, { date: base.date }], range), false);
   assert.equal(hasProgressChartData([{ ...base, weight: 0 }], range), true);
   assert.equal(hasProgressChartData([base], range), true);

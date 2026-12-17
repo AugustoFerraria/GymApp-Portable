@@ -4,20 +4,16 @@ import AppSheet from '../../../shared/components/AppSheet';
 import { AppButton } from '../../../shared/components/AppButtons';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { typography } from '../../../shared/theme/design';
-import { getMuscles, MUSCLES, toggleMuscle } from '../domain/muscles';
-import { atlasEntry, atlasLabels } from '../domain/atlas';
+import { getMuscles, MUSCLES, muscleLegend, toggleMuscle } from '../domain/muscles';
 import MuscleMap from './MuscleMap';
 
-export default function MusclePicker({ name, description, atlasId, override, onChange }) {
+export default function MusclePicker({ name, description, atlasId, override, onChange, disabled = false }) {
   const { colors } = useAppTheme();
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState('primary');
   const exercise = { name, description, atlasId, muscleOverride: override };
   const groups = getMuscles(exercise);
-  const linked = !override && atlasEntry(exercise);
-  const summary = linked
-    ? [...atlasLabels(linked, 'primary'), ...atlasLabels(linked, 'secondary')].join(', ')
-    : [...groups.primary, ...groups.secondary].map(id => MUSCLES[id]).join(', ');
+  const summary = ['primary', 'secondary'].flatMap(role => muscleLegend(exercise, groups, role)).join(', ');
   const select = id => onChange(toggleMuscle(groups, role, id));
 
   return (
@@ -26,7 +22,7 @@ export default function MusclePicker({ name, description, atlasId, override, onC
         {override ? 'Músculos elegidos' : summary ? 'Músculos sugeridos' : 'Músculos (opcional)'}
       </Text>
       {!!summary && <Text style={[typography.medium, { color: colors.text }]}>{summary}</Text>}
-      <AppButton variant="secondary" label={summary ? 'Editar músculos' : 'Elegir músculos'}
+      <AppButton disabled={disabled} variant="secondary" label={summary ? 'Editar músculos' : 'Elegir músculos'}
         icon="human" onPress={() => { setRole('primary'); setOpen(true); }} />
       <AppSheet visible={open} title="Músculos" onDismiss={() => setOpen(false)}>
         {open && (

@@ -2,6 +2,7 @@ import defaultExercises from './defaultExercises.json';
 import storageClient from '../../../infrastructure/storage/storageClient';
 import { STORAGE_KEYS } from '../../../infrastructure/storage/storageKeys';
 import { enqueueStorageOperation } from '../../../infrastructure/storage/storageMutationQueue';
+import { getProgress } from '../../progress/data/progressRepository';
 import { SORT_MODE } from '../constants/sortModes';
 
 function normalizeArray(value) {
@@ -18,7 +19,7 @@ function reorderByIds(items, ids) {
   const itemsById = new Map();
   for (const item of items) {
 
-    if (isExercise(item) && !itemsById.has(item.id)) {
+    if (isExercise(item) && !item.archived && !itemsById.has(item.id)) {
       itemsById.set(item.id, item);
     }
   }
@@ -57,12 +58,9 @@ function setCustomOrderIds(ids) {
 async function ensureSeededExercises() {
   const json = await storageClient.getItem(STORAGE_KEYS.exercises);
   if (json !== null) {
-    try {
-      const exercises = JSON.parse(json);
-      if (Array.isArray(exercises)) return exercises;
-    } catch {
-
-    }
+    const exercises = JSON.parse(json);
+    if (!Array.isArray(exercises)) throw new TypeError('El catálogo guardado tiene un formato desconocido.');
+    return exercises;
   }
 
   await storageClient.setItem(
@@ -81,11 +79,13 @@ async function reconcileOrder(exercises) {
   return ordered;
 }
 
-export function getExercises() {
-  return enqueueStorageOperation(
-    STORAGE_KEYS.exercises,
-    async () => reconcileOrder(await ensureSeededExercises())
-  );
+export function getExercises({ includeArchived = false } = {}) {
+  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
+    const items = await ensureSeededExercises();
+    const active = await reconcileOrder(items);
+    if (!includeArchived) return active;
+    return active.concat(items.filter(item => isExercise(item) && item.archived));
+  });
 }
 
 async function writeCatalog(exercises, ids) {
@@ -101,7 +101,7 @@ function changeCatalog(transform) {
   return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
     const exercises = await ensureSeededExercises();
     const ids = await getCustomOrderIds();
-    return writeCatalog(transform(exercises), ids);
+    return writeCatalog(await transform(exercises), ids);
   });
 }
 
@@ -115,9 +115,24 @@ export async function saveExercise(exercise) {
   });
 }
 
+async function isReferenced(exerciseId) {
+  // Leer la instantánea directamente evita reentrar en la cola del catálogo
+  // al resolver nombres de rutinas. Las mutaciones de rutinas también la usan.
+  const raw = await storageClient.getItem(STORAGE_KEYS.routines);
+  const routines = raw === null ? [] : JSON.parse(raw);
+  if (!Array.isArray(routines)) throw new TypeError('La lista de rutinas guardada es inválida.');
+  if (routines.some(routine => Array.isArray(routine?.exercises) && routine.exercises.some(entry =>
+    (entry?.exerciseId ?? entry?.id) === exerciseId))) return true;
+  return (await getProgress(exerciseId)).length > 0;
+}
+
 export function deleteExercise(exerciseId) {
-  return changeCatalog(exercises => {
+  return changeCatalog(async exercises => {
     const index = exercises.findIndex(item => isExercise(item) && item.id === exerciseId);
+    if (index < 0) return exercises;
+    if (await isReferenced(exerciseId)) {
+      return exercises.map((item, i) => i === index ? { ...item, archived: true } : item);
+    }
     return exercises.filter((_, i) => i !== index);
   });
 }
@@ -139,7 +154,13 @@ export function reorderExercises(ids) {
 }
 
 export function saveExercisesOrder(exercises) {
-  return enqueueStorageOperation(STORAGE_KEYS.exercises, () => writeCatalog(normalizeArray(exercises), []));
+  return enqueueStorageOperation(STORAGE_KEYS.exercises, async () => {
+    const current = await ensureSeededExercises();
+    const items = normalizeArray(exercises);
+    const ids = new Set(items.map(item => item?.id));
+    const archived = current.filter(item => item?.archived && !ids.has(item.id));
+    return writeCatalog([...items, ...archived], []);
+  });
 }
 
 export async function getExercisesSortMode() {

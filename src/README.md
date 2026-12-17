@@ -42,5 +42,9 @@ src/
 - `progressRepository`: registros globales y por ejercicio.
 - `themePreferenceRepository`: preferencia de tema.
 
-`getExercises()` conserva intencionalmente su comportamiento previo: además de
-leer, puede sembrar ejercicios predeterminados y reconciliar el orden custom.
+`getExercises()` siembra ejercicios predeterminados únicamente cuando la clave no existe.
+Ante JSON inválido o un formato desconocido, la operación falla sin reemplazar los datos.
+El orden personalizado solo contiene ejercicios activos. Las fichas con referencias se
+conservan con `archived: true` y se consultan con `getExercises({ includeArchived: true })`.
+Las etiquetas para distinguir homónimos se calculan para la interfaz y nunca se guardan
+en el nombre de la rutina ni se usan para detectar la guía de Atlas.

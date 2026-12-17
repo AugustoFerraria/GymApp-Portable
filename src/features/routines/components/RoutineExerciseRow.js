@@ -4,6 +4,8 @@ import { typography } from '../../../shared/theme/design';
 
 export default function RoutineExerciseRow({
   item,
+  label = item.name,
+  disabled = false,
   drag,
   isActive,
   backgroundColor,
@@ -25,22 +27,22 @@ export default function RoutineExerciseRow({
         },
       ]}
     >
-      <TouchableOpacity onLongPress={drag} accessibilityLabel={`Mover ${item.name}`} style={styles.dragHandle}>
+      <TouchableOpacity disabled={disabled} onLongPress={drag} accessibilityLabel={`Mover ${label}`} style={styles.dragHandle}>
         <Icon name="drag-indicator" color={mutedColor} size={20} />
       </TouchableOpacity>
 
       <View style={styles.content}>
-        <Text style={[typography.medium, { color: textColor }]}>{item.name}</Text>
+        <Text style={[typography.medium, { color: textColor }]}>{label}</Text>
         <Text style={[typography.meta, { color: mutedColor }]}>
           {item.series ?? item.sets} series × {item.reps} {repetitionsLabel}
         </Text>
       </View>
 
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Editar ${item.name}`} onPress={() => onEdit(item)} style={styles.action}>
+      <TouchableOpacity disabled={disabled} accessibilityRole="button" accessibilityLabel={`Editar ${label}`} onPress={() => onEdit(item)} style={styles.action}>
         <Icon name="edit" color={mutedColor} size={20} />
       </TouchableOpacity>
 
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Quitar ${item.name}`} onPress={() => onRemove(item)} style={styles.action}>
+      <TouchableOpacity disabled={disabled} accessibilityRole="button" accessibilityLabel={`Quitar ${label}`} onPress={() => onRemove(item)} style={styles.action}>
         <Icon name="close" color={mutedColor} size={20} />
       </TouchableOpacity>
     </View>

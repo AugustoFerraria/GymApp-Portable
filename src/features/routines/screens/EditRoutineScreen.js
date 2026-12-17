@@ -33,7 +33,9 @@ export default function EditRoutineScreen({ route, navigation }) {
 
   const [nombre, setNombre]                     = useState('');
   const [descripcion, setDescripcion]           = useState('');
-  const allExercises = useRoutineExerciseOptions();
+  const catalog = useRoutineExerciseOptions();
+  const allExercises = catalog.filter(option => !option.archived);
+  const rowLabel = item => catalog.find(option => option.value === (item.exerciseId ?? item.id))?.label ?? item.name;
   const [loaded, setLoaded] = useState(false);
   const [seleccion, setSeleccion]               = useState(null);
   const [routineExercises, setRoutineExercises] = useState([]);
@@ -66,11 +68,13 @@ export default function EditRoutineScreen({ route, navigation }) {
           color={isDark ? colors.accent : colors.text}
           size={28}
           style={{ marginRight: 16 }}
-          onPress={() => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
+          accessibilityRole="button" accessibilityLabel="Crear ejercicio"
+          accessibilityState={{ disabled: !loaded || submitting }}
+          onPress={!loaded || submitting ? undefined : () => navigation.navigate(ROUTINE_ROUTES.CREATE_EXERCISE)}
         />
       ),
     });
-  }, [navigation, isDark, colors]);
+  }, [navigation, isDark, colors, loaded, submitting]);
 
   useEffect(() => {
     let isActive = true;
@@ -82,6 +86,7 @@ export default function EditRoutineScreen({ route, navigation }) {
       if (!isActive) return;
 
       if (!rt) {
+        if (!navigation.isFocused()) return;
         Alert.alert('Error', 'Rutina no encontrada');
         navigation.goBack();
         return;
@@ -94,7 +99,7 @@ export default function EditRoutineScreen({ route, navigation }) {
       })));
       setLoaded(true);
     })().catch(() => {
-      if (isActive) {
+      if (isActive && navigation.isFocused()) {
         Alert.alert('Error', 'No se pudo cargar la rutina.');
         navigation.goBack();
       }
@@ -140,7 +145,7 @@ export default function EditRoutineScreen({ route, navigation }) {
       }
       const row = {
         key: String(nextRowKey.current++),
-        exercise: { id: seleccion, name: selectedExercise.label, series: s, reps: r },
+        exercise: { id: seleccion, name: selectedExercise.name, series: s, reps: r },
       };
       setRoutineExercises(prev => [...prev, row]);
       setEditVisible(false);
@@ -161,6 +166,8 @@ export default function EditRoutineScreen({ route, navigation }) {
   const renderRow = ({ item, drag, isActive }) => (
     <RoutineExerciseRow
       item={item.exercise}
+      disabled={submitting}
+      label={rowLabel(item.exercise)}
       drag={drag}
       isActive={isActive}
       backgroundColor={cardBg}
@@ -189,9 +196,9 @@ export default function EditRoutineScreen({ route, navigation }) {
     };
     try {
       await updateRoutine(updated);
-      navigation.goBack();
+      if (navigation.isFocused()) navigation.goBack();
     } catch {
-      Alert.alert('Error', 'No se pudo actualizar la rutina. Intenta nuevamente.');
+      if (navigation.isFocused()) Alert.alert('Error', 'No se pudo actualizar la rutina. Intenta nuevamente.');
     } finally {
       isSubmitting.current = false;
       setSubmitting(false);
@@ -211,6 +218,7 @@ export default function EditRoutineScreen({ route, navigation }) {
           <View style={[styles.container, { backgroundColor: bgScreen }]}>
             <Text style={[typography.medium, styles.label, { color: labelColor }]}>Nombre:</Text>
             <TextInput
+              editable={loaded && !submitting}
               style={[styles.input, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
               placeholder="Nombre"
               placeholderTextColor={placeholder}
@@ -220,6 +228,7 @@ export default function EditRoutineScreen({ route, navigation }) {
 
             <Text style={[typography.medium, styles.label, { color: labelColor }]}>Descripción:</Text>
             <TextInput
+              editable={loaded && !submitting}
               style={[styles.input, typography.body, { backgroundColor: inputBg, borderColor, color: inputColor }]}
               placeholder="Descripción (opcional)"
               placeholderTextColor={placeholder}
@@ -257,7 +266,7 @@ export default function EditRoutineScreen({ route, navigation }) {
         ) : (
           <>
             {editingItem ? (
-              <Text style={[typography.section, { color: labelColor }]}>{editingItem.name}</Text>
+              <Text style={[typography.section, { color: labelColor }]}>{rowLabel(editingItem)}</Text>
             ) : (
               <AppButton label={selectedExercise?.label ?? 'Elegir ejercicio'} variant="secondary"
                 trailingIcon="chevron-down" onPress={() => setPicking(true)} />

@@ -29,7 +29,7 @@ export default function ExercisePickerModal({
           <Text style={[typography.section, styles.title, { color: textColor }]}>Selecciona ejercicio</Text>
           <FlatList
             data={exercises}
-            keyExtractor={item => String(item.value)}
+            keyExtractor={item => typeof item.value + item.value}
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={[

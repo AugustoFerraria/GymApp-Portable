@@ -18,6 +18,7 @@ import {
   getExercises,
   getExercisesSortMode,
 } from "../../exercises/data/exerciseRepository";
+import { exerciseLabels, historyExercises } from '../../exercises/domain/exerciseLabels';
 import { SORT_MODE } from "../../exercises/constants/sortModes";
 import { sortExercises } from "../../exercises/domain/sortExercises";
 import { useAppTheme } from "../../../shared/theme/ThemeContext";
@@ -60,7 +61,7 @@ export default function ManageProgressScreen() {
       let active = true;
       async function load() {
         try {
-          const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises()]);
+          const [mode, customOrdered] = await Promise.all([getExercisesSortMode(), getExercises({ includeArchived: true })]);
           const progresses = await getProgresses();
           if (!active) return;
           setExercises(mode === SORT_MODE.CUSTOM ? customOrdered : sortExercises(customOrdered, mode));
@@ -75,10 +76,12 @@ export default function ManageProgressScreen() {
     }, [])
   );
 
+  const options = useMemo(() => historyExercises(exercises, allProgresses), [exercises, allProgresses]);
+  const selected = options.some(item => item.id === selectedExercise) ? selectedExercise : "";
   const displayed = useMemo(() => allProgresses
-    .filter(p => !selectedExercise || p.exerciseId === selectedExercise)
-    .sort((a, b) => new Date(b.date) - new Date(a.date)), [allProgresses, selectedExercise]);
-  const names = useMemo(() => new Map(exercises.map(exercise => [exercise.id, exercise.name])), [exercises]);
+    .filter(p => selected === "" || p.exerciseId === selected)
+    .sort((a, b) => new Date(b.date) - new Date(a.date)), [allProgresses, selected]);
+  const names = useMemo(() => exerciseLabels(exercises), [exercises]);
 
   async function applyChange(operation, message) {
     if (mutating.current) return;
@@ -116,7 +119,7 @@ export default function ManageProgressScreen() {
   };
 
   const handleEditSave = item => {
-    const parsed = parseProgressInput(editWeight, editReps);
+    const parsed = parseProgressInput(editWeight, editReps, item);
     if (parsed.error) {
       setError(parsed.error);
       return;
@@ -127,12 +130,12 @@ export default function ManageProgressScreen() {
     );
   };
 
-  const displayLabel = selectedExercise
-    ? names.get(selectedExercise)
+  const displayLabel = selected !== ""
+    ? names.get(selected)
     : "Todos los ejercicios";
 
   const renderItem = ({ item }) => {
-    const name = names.get(item.exerciseId) || "—";
+    const name = names.get(item.exerciseId) ?? ("Ejercicio eliminado · " + item.exerciseId);
     const date = new Date(item.date).toLocaleDateString();
     const isEd = editingKey === item.entryId;
 
@@ -145,6 +148,7 @@ export default function ManageProgressScreen() {
           <>
             <TextInput
               style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
+              editable={!busy}
               value={editWeight}
               onChangeText={setEditWeight}
               keyboardType="numeric"
@@ -153,6 +157,7 @@ export default function ManageProgressScreen() {
             />
             <TextInput
               style={[styles.input, { backgroundColor: inputBg, color: inputTextColor, borderColor }]}
+              editable={!busy}
               value={editReps}
               onChangeText={setEditReps}
               keyboardType="numeric"
@@ -162,6 +167,7 @@ export default function ManageProgressScreen() {
             <View style={styles.switchRow}>
               <Text style={[styles.switchLabel, { color: labelColor }]}>Llegó al fallo</Text>
               <Switch
+                disabled={busy}
                 value={editFailure}
                 onValueChange={setEditFailure}
                 trackColor={{ false: colors.border, true: colors.failure }}
@@ -171,7 +177,7 @@ export default function ManageProgressScreen() {
           </>
         ) : (
           <Text style={[styles.value, { color: labelColor }]}>
-            {item.weight} kg — <Text style={{ color: item.failure ? colors.failure : labelColor }}>{item.reps} reps — {item.failure ? "Fallo: Sí" : "Fallo: No"}</Text>
+            {item.weight ?? '—'} kg — <Text style={{ color: item.failure ? colors.failure : labelColor }}>{item.reps ?? '—'} reps — {item.failure ? "Fallo: Sí" : "Fallo: No"}</Text>
           </Text>
         )}
 
@@ -233,9 +239,9 @@ export default function ManageProgressScreen() {
               <Text style={[styles.dropdownItemText, { color: labelColor }]}>Todos los ejercicios</Text>
             </TouchableOpacity>
 
-            {exercises.map((opt) => (
+            {options.map((opt) => (
               <TouchableOpacity
-                key={opt.id}
+                key={typeof opt.id + opt.id}
                 style={[styles.dropdownItem, { backgroundColor: cardBg, borderBottomColor: borderColor }]}
                 onPress={() => {
                   setSelectedExercise(opt.id);
@@ -243,7 +249,7 @@ export default function ManageProgressScreen() {
                 }}
               >
                 <Text style={[styles.dropdownItemText, { color: labelColor }]}>
-                  {opt.name}
+                  {names.get(opt.id)}
                 </Text>
               </TouchableOpacity>
             ))}

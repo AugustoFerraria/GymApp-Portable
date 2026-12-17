@@ -36,7 +36,7 @@ async function resolveExerciseNames(storedRoutines) {
   const routines = storedRoutines.filter(isRoutine);
   if (!routines.some(routine => routine.exercises?.length)) return routines;
 
-  const exercisesById = new Map((await getExercises()).map(exercise => [exercise.id, exercise]));
+  const exercisesById = new Map((await getExercises({ includeArchived: true })).map(exercise => [exercise.id, exercise]));
   return routines.map(routine => {
     if (!Array.isArray(routine.exercises)) return routine;
     return {

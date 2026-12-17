@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import AtlasButton from '../components/AtlasButton';
+import { exerciseLabels } from '../domain/exerciseLabels';
 import { getExercises } from '../data/exerciseRepository';
 import { getRoutineMuscles, MUSCLES } from '../domain/muscles';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -11,18 +12,21 @@ import { typography } from '../../../shared/theme/design';
 
 export default function ExerciseScreen({ navigation, route }) {
   const { routine } = route.params;
-  const [catalog, setCatalog] = useState([]);
+  const [catalog, setCatalog] = useState(null);
   useFocusEffect(useCallback(() => {
     let active = true;
-    getExercises().then(items => { if (active) setCatalog(items); })
-      .catch(() => { if (active) setCatalog([]); });
+    setCatalog(null);
+    getExercises({ includeArchived: true }).then(items => { if (active) setCatalog(items); })
+      .catch(() => { if (active) setCatalog(false); });
     return () => { active = false; };
   }, []));
   const entries = routine.exercises ?? [];
-  const muscles = getRoutineMuscles(entries, catalog);
-  const byId = new Map(catalog.map(item => [item.id, item]));
+  const items = catalog || [];
+  const muscles = getRoutineMuscles(entries, items);
+  const byId = new Map(items.map(item => [item.id, item]));
+  const labels = exerciseLabels(items);
   const exercises = entries.map(entry => ({
-    ...entry, name: byId.get(entry.exerciseId ?? entry.id)?.name ?? entry.name,
+    ...entry, name: labels.get(entry.exerciseId ?? entry.id) ?? entry.name ?? 'Ejercicio eliminado',
   }));
   const { colors } = useAppTheme();
 
@@ -36,6 +40,7 @@ export default function ExerciseScreen({ navigation, route }) {
         <View style={styles.heading}>
           <Text accessibilityRole="header" style={[typography.display, { color: colors.text }]}>{routine?.name || 'Rutina sin nombre'}</Text>
           {!!routine?.description && <Text style={[typography.body, styles.description, { color: colors.muted }]}>{routine.description}</Text>}
+          {catalog === false && <Text accessibilityLiveRegion="polite" style={{ color: colors.danger }}>No se pudo cargar el catálogo.</Text>}
           {muscles.length > 0 && (
             <View style={styles.groups}>
               {muscles.map(id => (
@@ -60,7 +65,7 @@ export default function ExerciseScreen({ navigation, route }) {
             </View>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
           </Pressable>
-          <AtlasButton compact exercise={byId.get(item.exerciseId ?? item.id) ?? item} />
+          <AtlasButton compact exercise={byId.get(item.exerciseId ?? item.id)} />
         </View>
       )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
