@@ -16,13 +16,13 @@ test('cada nombre del catálogo y del conjunto inicial tiene al menos un grupo p
   for (const entry of defaults) assert.ok(getMuscles(entry).primary.length, entry.name);
 });
 
-test('cada variante local conserva sus músculos principales y secundarios sin colisiones', () => {
+test('sin guía, cada variante local conserva sus músculos principales y secundarios sin colisiones', () => {
   const seen = new Set();
   for (const { names, primary, secondary } of aliases) {
     for (const name of names) {
       assert.ok(!seen.has(name), name);
       seen.add(name);
-      assert.deepEqual(getMuscles({ name }), { primary, secondary }, name);
+      assert.deepEqual(getMuscles({ name, atlasId: null }), { primary, secondary }, name);
     }
   }
   assert.ok(seen.size >= 1900);
@@ -41,7 +41,8 @@ test('las anotaciones y el orden de las palabras conservan las variantes especí
     ['Remo en punta con barra 45 kg', 'Remo en punta con barra'],
   ]) {
     assert.ok(getMuscles({ name }).primary.length, name);
-    assert.deepEqual(getMuscles({ name }), getMuscles({ name: canonical }), name);
+    const sorted = groups => ({ primary: groups.primary.sort(), secondary: groups.secondary.sort() });
+    assert.deepEqual(sorted(getMuscles({ name })), sorted(getMuscles({ name: canonical })), name);
   }
 });
 
@@ -112,7 +113,7 @@ test('reconoce los nombres de máquinas y variantes locales solicitados', () => 
 test('la descripción aclara la variante, sin desplazar la corrección manual', () => {
   const name = 'Máquina de pectoral';
   const fly = { name, description: 'Máquina que juntas los brazos estirados adelante' };
-  assert.deepEqual(getMuscles(fly), { primary: ['chest'], secondary: ['frontDelt'] });
+  assert.deepEqual(getMuscles(fly), { primary: ['chest'], secondary: ['frontDelt', 'coracobrachialis'] });
   assert.ok(getMuscles({ name, description: 'Empujo las manijas hacia adelante' }).secondary.includes('triceps'));
   const muscleOverride = { primary: ['rearDelt'], secondary: [] };
   assert.deepEqual(getMuscles({ ...fly, muscleOverride }), muscleOverride);
@@ -124,13 +125,13 @@ test('la descripción aclara la variante, sin desplazar la corrección manual', 
 test('las variantes conservan las diferencias de agarre, apoyo y recorrido', () => {
   const groups = name => getMuscles({ name });
   assert.deepEqual(groups('Curl prono con barra W'), { primary: ['brachioradialis', 'brachialis'], secondary: ['biceps'] });
-  assert.deepEqual(groups('Curl de bíceps martillo').primary, ['brachialis', 'biceps']);
-  assert.deepEqual(groups('Máquina de pullover con discos'), { primary: ['lats'], secondary: ['longTriceps'] });
+  assert.deepEqual(groups('Curl de bíceps martillo').primary, ['brachialis', 'brachioradialis', 'biceps']);
+  assert.deepEqual(groups('Máquina de pullover con discos'), { primary: ['lats'], secondary: ['teresMajor', 'chest', 'longTriceps'] });
   assert.deepEqual(groups('Remo acostado en T'), groups('Remo T acostado'));
   assert.ok(groups('Remo con barra').secondary.includes('lowerBack'));
   assert.ok(!groups('Máquina de remo sentado').secondary.includes('lowerBack'));
   assert.deepEqual(groups('Abdominales colgado').primary, ['abs', 'hipFlexors']);
-  assert.deepEqual(groups('Sentadilla hack').primary, ['quads']);
+  assert.deepEqual(groups('Sentadilla hack').primary, ['quads', 'glutes']);
   assert.deepEqual(groups('Sentadillas').primary, ['quads', 'glutes']);
   assert.deepEqual(groups('Gemelos sentado').primary, ['soleus']);
   assert.deepEqual(groups('Dorsalera pendular'), { primary: ['lats'], secondary: [] });

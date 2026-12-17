@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard } from 'react-native';
 import { Alert } from '../../../shared/feedback/appAlert';
+import AtlasPicker from '../components/AtlasPicker';
 import ExerciseForm from '../components/ExerciseForm';
 import MusclePicker from '../components/MusclePicker';
 import { updateExercise } from '../data/exerciseRepository';
@@ -10,12 +11,14 @@ export default function EditExerciseScreen({ route, navigation }) {
 
   const [name, setName] = useState('');
   const [description, setDesc] = useState('');
+  const [atlasId, setAtlasId] = useState(exercise.atlasId);
   const [override, setOverride] = useState(exercise.muscleOverride);
   const [submitting, setSubmitting] = useState(false);
   const isSubmitting = useRef(false);
 
   useEffect(() => {
     setName(exercise.name);
+    setAtlasId(exercise.atlasId);
     setDesc(exercise.description || '');
     setOverride(exercise.muscleOverride);
   }, [exercise]);
@@ -35,6 +38,7 @@ export default function EditExerciseScreen({ route, navigation }) {
       name: name.trim(),
       description: description.trim(),
       muscleOverride: override,
+      atlasId,
     };
     try {
       await updateExercise(updated);
@@ -58,7 +62,8 @@ export default function EditExerciseScreen({ route, navigation }) {
       namePlaceholder="Nombre"
       disabled={submitting}
     >
-      <MusclePicker name={name} description={description} override={override} onChange={setOverride} />
+      <AtlasPicker name={name} description={description} atlasId={atlasId} onChange={id => setAtlasId(id)} />
+      <MusclePicker atlasId={atlasId} name={name} description={description} override={override} onChange={setOverride} />
     </ExerciseForm>
   );
 }

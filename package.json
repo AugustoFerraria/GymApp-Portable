@@ -7,6 +7,8 @@
   },
   "scripts": {
     "test": "node tests/run.mjs",
+    "atlas:check": "node --import ./tests/setup.mjs tools/atlas.mjs",
+    "atlas:sync": "node --import ./tests/setup.mjs tools/atlas.mjs --sync",
     "test:watch": "node tests/run.mjs --watch",
     "start": "expo start",
     "android": "expo start --android",
@@ -27,6 +29,7 @@
     "expo-font": "~55.0.8",
     "expo-status-bar": "~55.0.6",
     "expo-updates": "~55.0.25",
+    "expo-web-browser": "~55.0.17",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-native": "0.83.6",

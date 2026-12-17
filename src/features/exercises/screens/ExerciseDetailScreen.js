@@ -6,6 +6,7 @@ import { typography } from '../../../shared/theme/design';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { getExercises } from '../data/exerciseRepository';
 import { getMuscles } from '../domain/muscles';
+import AtlasButton from '../components/AtlasButton';
 import MuscleMap from '../components/MuscleMap';
 import { AppButton } from '../../../shared/components/AppButtons';
 import { ROUTINE_ROUTES } from '../../../shared/navigation/routeNames';
@@ -34,6 +35,7 @@ export default function ExerciseDetailScreen({ route, navigation }) {
         {item?.name ?? exercise.name}
       </Text>
       {hasMap && <MuscleMap groups={groups} exercise={item ?? exercise} />}
+      <AtlasButton exercise={item ?? exercise} />
       <Text style={[typography.body, { color: colors.muted }]}>
         {item?.description?.trim() || '— Sin descripción —'}
       </Text>

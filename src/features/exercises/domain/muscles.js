@@ -1,3 +1,4 @@
+import { atlasEntry, atlasGroups } from './atlas';
 import aliases from '../data/exerciseAliases.json';
 import exerciseMuscles from '../data/exerciseMuscles.json';
 
@@ -12,15 +13,20 @@ export const MUSCLES = Object.freeze({
   brachialis: 'Braquial', brachioradialis: 'Braquiorradial',
   longTriceps: 'Tríceps (cabeza larga)',
   hipFlexors: 'Flexores de cadera', obliques: 'Oblicuos',
-  gastrocnemius: 'Gastrocnemio', soleus: 'Sóleo',
+  gastrocnemius: 'Gastrocnemio (gemelos)', soleus: 'Sóleo',
+  transversus: 'Transverso del abdomen', tensorFasciae: 'Tensor de la fascia lata', teresMinor: 'Redondo menor',
+  supraspinatus: 'Supraespinoso', infraspinatus: 'Infraespinoso', teresMajor: 'Redondo mayor',
+  coracobrachialis: 'Coracobraquial', anconeus: 'Ancóneo', serratus: 'Serrato anterior',
+  gluteusMedius: 'Glúteo medio', peroneals: 'Peroneos', tibialisPosterior: 'Tibial posterior',
 });
 
-// Los identificadores generales siguen siendo válidos en las correcciones existentes.
 export const REGION = Object.freeze({
   upperChest: 'chest', sternalChest: 'chest', lats: 'back', midBack: 'back',
   frontDelt: 'shoulders', sideDelt: 'shoulders', rearDelt: 'shoulders',
   brachioradialis: 'forearms', gastrocnemius: 'calves', soleus: 'calves',
-  longTriceps: 'triceps',
+  transversus: 'abs', teresMinor: 'shoulders', tensorFasciae: 'abductors',
+  longTriceps: 'triceps', gluteusMedius: 'glutes',
+  infraspinatus: 'shoulders', supraspinatus: 'shoulders', teresMajor: 'back',
 });
 
 function normalize(name) {
@@ -31,20 +37,15 @@ function normalize(name) {
     .split(' ').filter(word => !['de', 'con', 'en', 'el', 'la', 'las', 'los', 'a', 'del', 'para'].includes(word)).join(' ');
 }
 
-// Solo nombres completos. No inferir por palabras sueltas como "press" o "curl".
 const catalog = new Map();
 function register(names, primary, secondary = []) {
   for (const name of names) catalog.set(normalize(name), { primary, secondary });
 }
 
-// Free Exercise DB (dominio público), solo nombre y grupos, sin fotos ni instrucciones.
-// https://github.com/yuhonas/free-exercise-db/blob/main/dist/exercises.json
 for (const [name, primary, secondary] of exerciseMuscles) register([name], primary, secondary);
 
 for (const { names, primary, secondary } of aliases) register(names, primary, secondary);
 
-// Aceptar el orden que usa cada gimnasio ("Scott curl" o "curl Scott")
-// solo cuando todas las palabras coinciden y hay una única interpretación.
 const byWords = new Map();
 const wordsKey = key => key.split(' ').sort().join(' ');
 for (const [key, groups] of catalog) {
@@ -65,7 +66,6 @@ const annotations = [
   /\b(?:15|30|45|60|75|90)(?: grados?)?\b/g,
 ];
 
-// Los nombres específicos tienen prioridad sobre la variante sin equipo o agarre.
 const modifiers = [
   /\bagarre (?:neutro|prono|supino|abierto|cerrado|estrecho|amplio|ancho|v|triangulo|paralelo|invertido|pronado|supinado)\b/g,
   /\b(?:una?|1|dos|2) (?:solo |sola )?(?:brazos?|manos?|piernas?|pies?)\b/g,
@@ -91,7 +91,6 @@ function lookup(key) {
   const movement = strip(key, annotations);
   const specific = matchName(movement) ?? matchName(strip(movement, equipment));
   if (specific) return specific;
-  // Quitar la carga y la posición antes que el agarre o el tipo de máquina.
   const variation = strip(movement, [/\b(?:lastrad[oa]s?|asistid[oa]s?|lastre|unilateral|discos?|pausa|alternad[oa]s?)\b/g]);
   const variant = matchName(variation) ?? matchName(strip(variation, equipment));
   if (variant) return variant;
@@ -99,8 +98,6 @@ function lookup(key) {
   return matchName(base) ?? matchName(strip(base, equipment));
 }
 
-// Correcciones frecuentes que no cambian el tipo de movimiento. Evitar aproximar
-// nombres anatómicos parecidos, por ejemplo aductores y abductores.
 const synonyms = new Map(Object.entries({
   sentadila: 'sentadilla', sentadillas: 'sentadilla', sentandilla: 'sentadilla',
   sentadillla: 'sentadilla', sentadilllas: 'sentadilla', sentadilas: 'sentadilla',
@@ -143,10 +140,10 @@ function detect(name, description) {
 const validGroups = values => [...new Set(Array.isArray(values) ? values : [])]
   .filter(id => typeof id === 'string' && Object.hasOwn(MUSCLES, id));
 
-// Las notas describen la variante sugerida. Una selección manual puede tener otro objetivo.
 export function muscleNote(exercise) {
   if (!exercise || exercise.muscleOverride) return null;
-  const name = normalize(exercise.name);
+  const linked = atlasEntry(exercise);
+  const name = normalize(linked?.name ?? exercise.name);
   if (name === 'dorsalera pendular') return 'Estimación por el nombre. El recorrido de la máquina determina qué otros músculos intervienen.';
   if (/^(gemelos|pantorrillas) maquina$/.test(name)) return 'Con la rodilla flexionada aumenta el énfasis relativo en el sóleo. Con la pierna extendida participa más el gastrocnemio.';
   if (/^(fondos?( paralelas)?|dips)$/.test(name)) return 'El torso más vertical favorece el trabajo de tríceps. Al inclinarte hacia adelante aumenta el énfasis en el pecho.';
@@ -167,7 +164,8 @@ export function muscleNote(exercise) {
 
 export function getMuscles(exercise) {
   const manual = exercise?.muscleOverride;
-  const source = manual ?? detect(exercise?.name, exercise?.description);
+  const linked = manual == null ? atlasEntry(exercise) : null;
+  const source = manual ?? (linked ? atlasGroups(linked) : detect(exercise?.name, exercise?.description));
   const primary = validGroups(source?.primary);
   const secondary = validGroups(source?.secondary).filter(id => !primary.includes(id));
   return { primary, secondary };

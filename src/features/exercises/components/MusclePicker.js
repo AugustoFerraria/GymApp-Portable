@@ -5,14 +5,19 @@ import { AppButton } from '../../../shared/components/AppButtons';
 import { useAppTheme } from '../../../shared/theme/ThemeContext';
 import { typography } from '../../../shared/theme/design';
 import { getMuscles, MUSCLES, toggleMuscle } from '../domain/muscles';
+import { atlasEntry, atlasLabels } from '../domain/atlas';
 import MuscleMap from './MuscleMap';
 
-export default function MusclePicker({ name, description, override, onChange }) {
+export default function MusclePicker({ name, description, atlasId, override, onChange }) {
   const { colors } = useAppTheme();
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState('primary');
-  const groups = getMuscles({ name, description, muscleOverride: override });
-  const summary = [...groups.primary, ...groups.secondary].map(id => MUSCLES[id]).join(', ');
+  const exercise = { name, description, atlasId, muscleOverride: override };
+  const groups = getMuscles(exercise);
+  const linked = !override && atlasEntry(exercise);
+  const summary = linked
+    ? [...atlasLabels(linked, 'primary'), ...atlasLabels(linked, 'secondary')].join(', ')
+    : [...groups.primary, ...groups.secondary].map(id => MUSCLES[id]).join(', ');
   const select = id => onChange(toggleMuscle(groups, role, id));
 
   return (
@@ -34,7 +39,7 @@ export default function MusclePicker({ name, description, override, onChange }) 
               ))}
             </View>
             <Text style={[typography.meta, { color: colors.muted }]}>Tocá la figura o un nombre para marcar o quitar músculos.</Text>
-            <MuscleMap groups={groups} onPick={select} />
+            <MuscleMap exercise={exercise} groups={groups} onPick={select} />
             <View style={styles.wrap}>
               {Object.entries(MUSCLES).map(([id, label]) => {
                 const selected = groups[role].includes(id);

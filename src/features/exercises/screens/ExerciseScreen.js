@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import AtlasButton from '../components/AtlasButton';
 import { getExercises } from '../data/exerciseRepository';
 import { getRoutineMuscles, MUSCLES } from '../domain/muscles';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -19,9 +20,9 @@ export default function ExerciseScreen({ navigation, route }) {
   }, []));
   const entries = routine.exercises ?? [];
   const muscles = getRoutineMuscles(entries, catalog);
-  const names = new Map(catalog.map(item => [item.id, item.name]));
+  const byId = new Map(catalog.map(item => [item.id, item]));
   const exercises = entries.map(entry => ({
-    ...entry, name: names.get(entry.exerciseId ?? entry.id) ?? entry.name,
+    ...entry, name: byId.get(entry.exerciseId ?? entry.id)?.name ?? entry.name,
   }));
   const { colors } = useAppTheme();
 
@@ -48,16 +49,19 @@ export default function ExerciseScreen({ navigation, route }) {
         </View>
       )}
       renderItem={({ item }) => (
-        <Pressable onPress={() => navigation.navigate(ROUTINE_ROUTES.EXERCISE_DETAIL, { exercise: item })} accessibilityRole="button" accessibilityLabel={`Ver detalle de ${item.name}`} style={[styles.exercise, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <View style={[styles.tile, { backgroundColor: colors.surfaceRaised }]}>
-            <MaterialCommunityIcons name="dumbbell" size={18} color={colors.muted} accessible={false} />
-          </View>
-          <View style={styles.exerciseCopy}>
-            <Text style={[typography.medium, styles.exerciseName, { color: colors.text }]}>{item.name}</Text>
-            <Text style={[typography.meta, { color: colors.muted }]}>{item.series ?? item.sets} series · {item.reps} repeticiones</Text>
-          </View>
-          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
-        </Pressable>
+        <View style={[styles.exercise, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Pressable onPress={() => navigation.navigate(ROUTINE_ROUTES.EXERCISE_DETAIL, { exercise: item })} accessibilityRole="button" accessibilityLabel={`Ver detalle de ${item.name}`} style={styles.detail}>
+            <View style={[styles.tile, { backgroundColor: colors.surfaceRaised }]}>
+              <MaterialCommunityIcons name="dumbbell" size={18} color={colors.muted} accessible={false} />
+            </View>
+            <View style={styles.exerciseCopy}>
+              <Text style={[typography.medium, styles.exerciseName, { color: colors.text }]}>{item.name}</Text>
+              <Text style={[typography.meta, { color: colors.muted }]}>{item.series ?? item.sets} series · {item.reps} repeticiones</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
+          </Pressable>
+          <AtlasButton compact exercise={byId.get(item.exerciseId ?? item.id) ?? item} />
+        </View>
       )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       ListEmptyComponent={<Text style={[typography.body, styles.emptyText, { color: colors.muted }]}>Esta rutina todavía no tiene ejercicios.</Text>}
@@ -73,6 +77,7 @@ const styles = StyleSheet.create({
   group: { paddingVertical: 6, paddingHorizontal: 11, borderRadius: 10 },
   exercisesHeading: { marginTop: 24 },
   exercise: { minHeight: 78, borderWidth: 1, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' },
+  detail: { flex: 1, minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 12 },
   tile: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   exerciseCopy: { flex: 1, minWidth: 0 },
   exerciseName: { flexShrink: 1 },

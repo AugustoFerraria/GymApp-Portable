@@ -1,0 +1,2441 @@
+{
+  "schema": 1,
+  "muscles": {
+    "354": "Aductor corto",
+    "360": "Flexor profundo de los dedos",
+    "365": "Glúteo menor",
+    "366": "Ilíaco",
+    "367": "Iliocostal",
+    "371": "Oblicuo interno",
+    "372": "Longísimo",
+    "389": "Psoas mayor",
+    "391": "Cuadrado lumbar",
+    "394": "Romboides mayor",
+    "395": "Romboides menor",
+    "411": "Supraespinoso",
+    "412": "Tibial posterior",
+    "413": "Transverso del abdomen",
+    "414": "Vasto intermedio",
+    "432": "Pectoral mayor",
+    "438": "Deltoides",
+    "440": "Trapecio",
+    "457": "Gastrocnemio (gemelos)",
+    "458": "Tríceps braquial",
+    "537": "Bíceps braquial",
+    "538": "Bíceps femoral",
+    "547": "Aductor largo",
+    "548": "Aductor mayor",
+    "549": "Ancóneo",
+    "550": "Braquial",
+    "551": "Braquiorradial",
+    "553": "Coracobraquial",
+    "567": "Oblicuo externo",
+    "568": "Peroneo corto",
+    "569": "Peroneo largo",
+    "573": "Flexor superficial de los dedos",
+    "577": "Glúteo mayor",
+    "578": "Glúteo medio",
+    "579": "Grácil",
+    "581": "Infraespinoso",
+    "582": "Dorsal ancho",
+    "592": "Pectíneo",
+    "595": "Recto abdominal",
+    "596": "Recto femoral",
+    "599": "Semimembranoso",
+    "600": "Semitendinoso",
+    "601": "Serrato anterior",
+    "602": "Sóleo",
+    "609": "Tensor de la fascia lata",
+    "610": "Redondo mayor",
+    "611": "Redondo menor",
+    "614": "Vasto lateral",
+    "615": "Vasto medial"
+  },
+  "entries": [
+    {
+      "id": "quad",
+      "name": "Máquina de cuádriceps",
+      "gear": "Máquina",
+      "aliases": [
+        "Extensión de cuádriceps",
+        "Extensiones de piernas en máquina",
+        "Extensión de piernas",
+        "Leg extension"
+      ],
+      "primary": [
+        596,
+        614,
+        615,
+        414
+      ],
+      "secondary": [],
+      "portions": {}
+    },
+    {
+      "id": "ham",
+      "name": "Máquina de isquios",
+      "gear": "Máquina",
+      "aliases": [
+        "Curl femoral tumbado",
+        "Curl de piernas acostado",
+        "Camilla de isquios",
+        "Curl femoral acostado"
+      ],
+      "primary": [
+        538,
+        599,
+        600
+      ],
+      "secondary": [
+        457
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pec",
+      "name": "Máquina de pectoral",
+      "gear": "Máquina",
+      "aliases": [
+        "Pec deck con antebrazos",
+        "Mariposa con codos flexionados"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        553
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "pullover",
+      "name": "Máquina de pullover con discos",
+      "gear": "Máquina",
+      "aliases": [
+        "Pullover en máquina",
+        "Pull over en máquina con discos",
+        "Pullover con discos en máquina"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        432,
+        458
+      ],
+      "portions": {}
+    },
+    {
+      "id": "rowMachine",
+      "name": "Máquina de remo sentado",
+      "gear": "Máquina",
+      "aliases": [
+        "Remo sentado en máquina",
+        "Remo en máquina sentado"
+      ],
+      "primary": [
+        582,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        438,
+        537,
+        550,
+        551
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "inclineDB",
+      "name": "Pecho inclinado",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Press inclinado con mancuernas",
+        "Pecho inclinado con mancuernas",
+        "Press inclinado con mancuerna"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        458
+      ],
+      "portions": {
+        "432": {
+          "keys": [
+            444
+          ],
+          "label": "Énfasis clavicular"
+        },
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "inclineBar",
+      "name": "Pecho inclinado con barra",
+      "gear": "Barra",
+      "aliases": [
+        "Press inclinado con barra",
+        "Press de banca inclinado con barra"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        458
+      ],
+      "portions": {
+        "432": {
+          "keys": [
+            444
+          ],
+          "label": "Énfasis clavicular"
+        },
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "bench",
+      "name": "Pecho plano",
+      "gear": "Barra",
+      "aliases": [
+        "Press banca",
+        "Press de banca plano",
+        "Press plano con barra",
+        "Press de banca con barra",
+        "Press de banca plano con barra",
+        "Bench press",
+        "Pecho plano con barra"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        458
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "deadlift",
+      "name": "Peso muerto",
+      "gear": "Barra",
+      "aliases": [
+        "Peso muerto convencional",
+        "Peso muerto con barra",
+        "Deadlift"
+      ],
+      "primary": [
+        577,
+        614,
+        615,
+        414,
+        600,
+        599,
+        538
+      ],
+      "secondary": [
+        548,
+        367,
+        372,
+        582
+      ],
+      "portions": {}
+    },
+    {
+      "id": "deadliftSup",
+      "name": "Peso muerto supino",
+      "gear": "Barra",
+      "aliases": [],
+      "primary": [
+        577,
+        614,
+        615,
+        414,
+        600,
+        599,
+        538
+      ],
+      "secondary": [
+        548,
+        367,
+        372,
+        582
+      ],
+      "portions": {}
+    },
+    {
+      "id": "legpress",
+      "name": "Prensa",
+      "gear": "Máquina",
+      "aliases": [
+        "Prensa de piernas",
+        "Prensa 45",
+        "Prensa inclinada"
+      ],
+      "primary": [
+        614,
+        615,
+        414,
+        577
+      ],
+      "secondary": [
+        596,
+        548
+      ],
+      "portions": {}
+    },
+    {
+      "id": "french",
+      "name": "Press francés",
+      "gear": "Barra",
+      "aliases": [
+        "Press francés con barra Z",
+        "Press francés con barra EZ"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549
+      ],
+      "portions": {}
+    },
+    {
+      "id": "ohp",
+      "name": "Press militar",
+      "gear": "Barra",
+      "aliases": [
+        "Press militar con barra",
+        "Press militar de pie",
+        "OHP"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        458,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443,
+            438
+          ],
+          "label": "Porciones anterior y media"
+        }
+      }
+    },
+    {
+      "id": "ohpMachine",
+      "name": "Press militar máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Press militar en máquina",
+        "Press de hombros en máquina"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        458,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443,
+            438
+          ],
+          "label": "Porciones anterior y media"
+        }
+      }
+    },
+    {
+      "id": "smith",
+      "name": "Press militar máquina Smith",
+      "gear": "Smith",
+      "aliases": [
+        "Press militar en Smith",
+        "Press de hombros en Smith",
+        "Press militar sentado en Smith"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        458,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443,
+            438
+          ],
+          "label": "Porciones anterior y media"
+        }
+      }
+    },
+    {
+      "id": "pulldown",
+      "name": "Pulldown en máquina guiada",
+      "gear": "Máquina",
+      "aliases": [
+        "Jalón al pecho en máquina guiada",
+        "Jalón en máquina guiada",
+        "Pulldown en máquina"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        537,
+        550,
+        551,
+        440
+      ],
+      "portions": {}
+    },
+    {
+      "id": "tbar",
+      "name": "Remo acostado en T",
+      "gear": "Máquina",
+      "aliases": [
+        "Remo en T con apoyo prono",
+        "Remo acostado en T prono",
+        "Remo en T con agarre ancho"
+      ],
+      "primary": [
+        440,
+        394,
+        395,
+        438
+      ],
+      "secondary": [
+        582,
+        537,
+        550,
+        551
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "tbarNeutral",
+      "name": "Remo en T con agarre neutro",
+      "gear": "Máquina",
+      "aliases": [
+        "Remo en T neutro"
+      ],
+      "primary": [
+        582,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        438,
+        537,
+        550,
+        551
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "rowBar",
+      "name": "Remo con barra",
+      "gear": "Barra",
+      "aliases": [
+        "Remo con barra prono",
+        "Barbell row",
+        "Remo inclinado con barra"
+      ],
+      "primary": [
+        582,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        438,
+        537,
+        550,
+        551,
+        367,
+        372
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "rowSup",
+      "name": "Remo con barra supino",
+      "gear": "Barra",
+      "aliases": [
+        "Remo supino con barra",
+        "Remo con barra agarre supino"
+      ],
+      "primary": [
+        582,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        438,
+        537,
+        550,
+        551,
+        367,
+        372
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "rowDB",
+      "name": "Remo con mancuernas unilateral",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Remo con mancuerna unilateral",
+        "Remo unilateral con mancuerna",
+        "Remo a una mano con mancuerna"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        394,
+        395,
+        440,
+        438,
+        537,
+        550,
+        551,
+        567
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "rowCable",
+      "name": "Remo en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Remo sentado en polea",
+        "Remo en polea baja",
+        "Remo Gironda"
+      ],
+      "primary": [
+        582,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        438,
+        537,
+        550,
+        551
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "hack",
+      "name": "Sentadilla hack",
+      "gear": "Máquina",
+      "aliases": [
+        "Sentadillas hack",
+        "Prensa hack",
+        "Hack squat"
+      ],
+      "primary": [
+        614,
+        615,
+        414,
+        577
+      ],
+      "secondary": [
+        596,
+        548
+      ],
+      "portions": {}
+    },
+    {
+      "id": "squat",
+      "name": "Sentadillas",
+      "gear": "Barra",
+      "aliases": [
+        "Sentadilla",
+        "Sentadilla con barra",
+        "Sentadillas con barra",
+        "Back squat"
+      ],
+      "primary": [
+        614,
+        615,
+        414,
+        577
+      ],
+      "secondary": [
+        596,
+        548,
+        367,
+        372
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pushdown",
+      "name": "Tríceps en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Tríceps con soga",
+        "Tríceps en polea alta con cuerda",
+        "Extensión de tríceps en polea alta con soga",
+        "Tríceps en polea con soga"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549
+      ],
+      "portions": {}
+    },
+    {
+      "id": "overhead",
+      "name": "Tríceps sobre cabeza",
+      "gear": "Polea",
+      "aliases": [
+        "Tríceps sobre la cabeza en polea",
+        "Extensión de tríceps en polea sobre la cabeza"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549
+      ],
+      "portions": {}
+    },
+    {
+      "id": "knees",
+      "name": "Abdominales colgado",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Elevación de rodillas colgado",
+        "Abdominales colgados",
+        "Rodillas al pecho colgado"
+      ],
+      "primary": [
+        595,
+        389,
+        366
+      ],
+      "secondary": [
+        567,
+        371
+      ],
+      "portions": {}
+    },
+    {
+      "id": "flyDB",
+      "name": "Aperturas con mancuerna",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Aperturas con mancuernas",
+        "Aperturas planas con mancuernas"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        553
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "flyMachine",
+      "name": "Aperturas con máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Aperturas en máquina",
+        "Aperturas con máquina brazos extendidos"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        553
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "alternate",
+      "name": "Curl de bíceps alternado",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Curl alternado con mancuernas",
+        "Curl de bíceps alterno",
+        "Curl alternado"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "curlEZ",
+      "name": "Curl de bíceps con barra",
+      "gear": "Barra",
+      "aliases": [
+        "Curl con barra Z",
+        "Curl con barra EZ",
+        "Curl de bíceps con barra Z",
+        "Curl de bíceps con barra EZ"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "curlCable",
+      "name": "Curl de bíceps en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Curl en polea baja",
+        "Curl de bíceps en polea baja"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "hammer",
+      "name": "Curl de bíceps martillo",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Curl martillo",
+        "Curl martillo con mancuernas",
+        "Curl de bíceps agarre neutro",
+        "Hammer curl"
+      ],
+      "primary": [
+        550,
+        551,
+        537
+      ],
+      "secondary": [],
+      "portions": {}
+    },
+    {
+      "id": "preacher",
+      "name": "Curl de bíceps predicador",
+      "gear": "Barra",
+      "aliases": [
+        "Curl predicador con barra W",
+        "Curl Scott con barra Z",
+        "Curl predicador"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "curl",
+      "name": "Curl de bíceps con mancuerna",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Curl unilateral con mancuerna"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pullup",
+      "name": "Dominadas pronas",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Dominada prona",
+        "Dominadas con agarre prono",
+        "Pull up",
+        "Pull ups"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        440,
+        537,
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "chinup",
+      "name": "Dominadas supinas",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Dominada supina",
+        "Dominadas con agarre supino",
+        "Chin ups",
+        "Chin up"
+      ],
+      "primary": [
+        582,
+        537
+      ],
+      "secondary": [
+        610,
+        550,
+        551,
+        440
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pushup",
+      "name": "Flexiones de brazos",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Flexiones",
+        "Flexiones de pecho",
+        "Push ups"
+      ],
+      "primary": [
+        432,
+        458
+      ],
+      "secondary": [
+        438,
+        601,
+        595
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "dips",
+      "name": "Fondos en paralelas",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Fondos en barras paralelas",
+        "Dips en paralelas"
+      ],
+      "primary": [
+        458,
+        432
+      ],
+      "secondary": [
+        438,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "lateralRaise",
+      "name": "Vuelos laterales con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Vuelos laterales",
+        "Vuelos laterales con mancuerna",
+        "Elevaciones laterales",
+        "Elevaciones laterales con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        411,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            438
+          ],
+          "label": "Porción media"
+        }
+      }
+    },
+    {
+      "id": "lateralSeated",
+      "name": "Vuelos laterales sentado",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Elevaciones laterales sentado",
+        "Vuelos laterales sentado con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        411,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            438
+          ],
+          "label": "Porción media"
+        }
+      }
+    },
+    {
+      "id": "frontRaise",
+      "name": "Elevaciones frontales con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Vuelos frontales con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        432,
+        601,
+        440
+      ],
+      "portions": {
+        "432": {
+          "keys": [
+            444
+          ],
+          "label": "Porción clavicular"
+        },
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "rearFly",
+      "name": "Pájaros en banco inclinado",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Vuelos posteriores en banco inclinado"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        440,
+        394,
+        395,
+        581
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "dbPress",
+      "name": "Press de hombros con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Press militar sentado con mancuernas",
+        "Press de hombros sentado con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        458,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443,
+            438
+          ],
+          "label": "Porciones anterior y media"
+        }
+      }
+    },
+    {
+      "id": "kickback",
+      "name": "Patada de tríceps con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Patada de tríceps con mancuerna"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549,
+        438
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "hipThrust",
+      "name": "Hip thrust con barra",
+      "gear": "Barra",
+      "aliases": [
+        "Hip thrust",
+        "Empuje de cadera con barra"
+      ],
+      "primary": [
+        577
+      ],
+      "secondary": [
+        538,
+        599,
+        600,
+        548,
+        614,
+        615,
+        414
+      ],
+      "portions": {}
+    },
+    {
+      "id": "rdl",
+      "name": "Peso muerto rumano",
+      "gear": "Barra",
+      "aliases": [
+        "Peso muerto rumano con barra",
+        "RDL con barra"
+      ],
+      "primary": [
+        577,
+        538,
+        599,
+        600
+      ],
+      "secondary": [
+        548,
+        367,
+        372
+      ],
+      "portions": {}
+    },
+    {
+      "id": "splitSquat",
+      "name": "Sentadilla dividida con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [],
+      "primary": [
+        577,
+        596,
+        614,
+        615,
+        414
+      ],
+      "secondary": [
+        578,
+        548
+      ],
+      "portions": {}
+    },
+    {
+      "id": "calfRaise",
+      "name": "Elevaciones de talones de pie",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Gemelos de pie",
+        "Elevación de talones de pie",
+        "Pantorrillas de pie"
+      ],
+      "primary": [
+        457,
+        602
+      ],
+      "secondary": [
+        569,
+        568,
+        412
+      ],
+      "portions": {}
+    },
+    {
+      "id": "dbSquat",
+      "name": "Sentadilla con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [],
+      "primary": [
+        596,
+        614,
+        615,
+        414,
+        577
+      ],
+      "secondary": [
+        548,
+        367,
+        372,
+        602
+      ],
+      "portions": {}
+    },
+    {
+      "id": "benchDB",
+      "name": "Press plano con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Pecho plano con mancuernas",
+        "Press de banca con mancuernas",
+        "DB bench press"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        458
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "closeBench",
+      "name": "Press de banca con agarre cerrado",
+      "gear": "Barra",
+      "aliases": [
+        "Press banca cerrado",
+        "Press banca agarre cerrado",
+        "Press de banca con barra agarre cerrado"
+      ],
+      "primary": [
+        458,
+        432
+      ],
+      "secondary": [
+        438
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "frenchDB",
+      "name": "Press francés con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Press francés con mancuerna"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549
+      ],
+      "portions": {}
+    },
+    {
+      "id": "reverseCurl",
+      "name": "Curl inverso con barra",
+      "gear": "Barra",
+      "aliases": [
+        "Curl de bíceps inverso con barra"
+      ],
+      "primary": [
+        551,
+        550
+      ],
+      "secondary": [
+        537
+      ],
+      "portions": {}
+    },
+    {
+      "id": "curlPair",
+      "name": "Curl simultáneo con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "standingDB",
+      "name": "Press de hombros de pie con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Press militar de pie con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        458,
+        440,
+        601,
+        595
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443,
+            438
+          ],
+          "label": "Porciones anterior y media"
+        }
+      }
+    },
+    {
+      "id": "bentFly",
+      "name": "Pájaros de pie con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Vuelos posteriores de pie con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        440,
+        394,
+        395,
+        581,
+        367,
+        372
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "raiseBar",
+      "name": "Elevaciones frontales con barra",
+      "gear": "Barra",
+      "aliases": [],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        432,
+        601,
+        440
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "pushClose",
+      "name": "Flexiones con manos juntas",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Flexiones cerradas"
+      ],
+      "primary": [
+        458,
+        432
+      ],
+      "secondary": [
+        438,
+        601,
+        595
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "rdlDB",
+      "name": "Peso muerto rumano con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [],
+      "primary": [
+        577,
+        538,
+        599,
+        600
+      ],
+      "secondary": [
+        548,
+        367,
+        372
+      ],
+      "portions": {}
+    },
+    {
+      "id": "rowPair",
+      "name": "Remo inclinado con dos mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Remo inclinado con mancuernas",
+        "Remo con dos mancuernas"
+      ],
+      "primary": [
+        582,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        438,
+        537,
+        550,
+        551,
+        367,
+        372
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "muscleUp",
+      "name": "Muscle up en barra fija",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Muscle up",
+        "Muscleup",
+        "Muscle up en barra"
+      ],
+      "primary": [
+        582,
+        432,
+        458
+      ],
+      "secondary": [
+        537,
+        550,
+        610,
+        440,
+        438,
+        601,
+        595
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pulloverDB",
+      "name": "Pullover con mancuerna",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Pull over con mancuerna",
+        "Pullover con mancuerna en banco"
+      ],
+      "primary": [
+        432,
+        582
+      ],
+      "secondary": [
+        610,
+        458
+      ],
+      "portions": {}
+    },
+    {
+      "id": "barPullover",
+      "name": "Pullover en barra fija",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Pullover de calistenia",
+        "Pull over en barra fija",
+        "Pull over de calistenia",
+        "Pullover calistenia",
+        "Vuelta de abdomen en barra"
+      ],
+      "primary": [
+        582,
+        595,
+        389,
+        366
+      ],
+      "secondary": [
+        537,
+        550,
+        458,
+        440,
+        601,
+        577
+      ],
+      "portions": {}
+    },
+    {
+      "id": "latCable",
+      "name": "Jalón al pecho en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Jalón al pecho",
+        "Lat pulldown",
+        "Jalón al pecho con barra",
+        "Jalón prono en polea",
+        "Dorsalera con barra"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        440,
+        537,
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pushBar",
+      "name": "Tríceps en polea con barra",
+      "gear": "Polea",
+      "aliases": [
+        "Extensión de tríceps en polea con barra",
+        "Pushdown con barra",
+        "Tríceps polea barra recta"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549
+      ],
+      "portions": {}
+    },
+    {
+      "id": "seatedHam",
+      "name": "Curl femoral sentado",
+      "gear": "Máquina",
+      "aliases": [
+        "Isquios sentado",
+        "Curl de piernas sentado",
+        "Máquina de isquios sentado",
+        "Seated leg curl"
+      ],
+      "primary": [
+        538,
+        599,
+        600
+      ],
+      "secondary": [
+        457
+      ],
+      "portions": {}
+    },
+    {
+      "id": "cableFly",
+      "name": "Cruce de poleas de pie",
+      "gear": "Polea",
+      "aliases": [
+        "Cruce de poleas",
+        "Aperturas en polea",
+        "Cable crossover",
+        "Cross over en poleas"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        553
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "facePull",
+      "name": "Face pull",
+      "gear": "Polea",
+      "aliases": [
+        "Face pull en polea",
+        "Facepull",
+        "Jalón a la cara con cuerda"
+      ],
+      "primary": [
+        438,
+        440,
+        394,
+        395
+      ],
+      "secondary": [
+        581,
+        611,
+        550,
+        551
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "chestPress",
+      "name": "Press de pecho en máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Máquina de press de pecho",
+        "Chest press",
+        "Press horizontal en máquina"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        458
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "declineBar",
+      "name": "Press declinado con barra",
+      "gear": "Barra",
+      "aliases": [
+        "Press de banca declinado con barra",
+        "Pecho declinado con barra"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        458,
+        438
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "declineDB",
+      "name": "Press declinado con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Pecho declinado con mancuernas",
+        "Press de banca declinado con mancuernas"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        458,
+        438
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "inclineFly",
+      "name": "Aperturas inclinadas con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Aperturas inclinadas",
+        "Aperturas en banco inclinado",
+        "Aperturas con mancuernas en banco inclinado"
+      ],
+      "primary": [
+        432
+      ],
+      "secondary": [
+        438,
+        553
+      ],
+      "portions": {
+        "432": {
+          "keys": [
+            444
+          ],
+          "label": "Énfasis clavicular"
+        },
+        "438": {
+          "keys": [
+            443
+          ],
+          "label": "Porción anterior"
+        }
+      }
+    },
+    {
+      "id": "latNeutral",
+      "name": "Jalón con agarre neutro",
+      "gear": "Polea",
+      "aliases": [
+        "Jalón al pecho agarre neutro",
+        "Jalón neutro en polea",
+        "Jalón con agarre en V"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        440,
+        537,
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "latSingle",
+      "name": "Jalón unilateral en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Jalón unilateral",
+        "Jalón a una mano",
+        "Jalón al pecho unilateral"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        440,
+        537,
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "straightPulldown",
+      "name": "Pullover en polea alta",
+      "gear": "Polea",
+      "aliases": [
+        "Pullover en polea",
+        "Jalón de brazos rectos",
+        "Pull over en polea alta"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        432,
+        458
+      ],
+      "portions": {}
+    },
+    {
+      "id": "assistedPull",
+      "name": "Dominadas asistidas",
+      "gear": "Máquina",
+      "aliases": [
+        "Dominadas en máquina asistida",
+        "Dominadas asistidas en máquina",
+        "Dominada asistida"
+      ],
+      "primary": [
+        582
+      ],
+      "secondary": [
+        610,
+        440,
+        537,
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "dbShrug",
+      "name": "Encogimientos de trapecio con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Encogimientos de trapecio",
+        "Encogimientos con mancuernas",
+        "Shrugs con mancuernas"
+      ],
+      "primary": [
+        440
+      ],
+      "secondary": [
+        360,
+        573
+      ],
+      "portions": {}
+    },
+    {
+      "id": "bulgarian",
+      "name": "Sentadilla búlgara con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Sentadilla búlgara",
+        "Búlgaras",
+        "Búlgaras con mancuernas",
+        "Bulgarian split squat"
+      ],
+      "primary": [
+        577,
+        614,
+        615,
+        414
+      ],
+      "secondary": [
+        596,
+        578,
+        548
+      ],
+      "portions": {}
+    },
+    {
+      "id": "hipAbduction",
+      "name": "Abductores en máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Abducción de cadera en máquina",
+        "Máquina de abductores",
+        "Hip abduction"
+      ],
+      "primary": [
+        578,
+        365
+      ],
+      "secondary": [
+        609,
+        577
+      ],
+      "portions": {}
+    },
+    {
+      "id": "hipAdduction",
+      "name": "Aductores en máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Aducción de cadera en máquina",
+        "Máquina de aductores",
+        "Hip adduction"
+      ],
+      "primary": [
+        547,
+        548,
+        354
+      ],
+      "secondary": [
+        579,
+        592
+      ],
+      "portions": {}
+    },
+    {
+      "id": "gluteCable",
+      "name": "Patada de glúteo en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Patada de glúteo en polea baja",
+        "Extensión de cadera en polea",
+        "Patada atrás en polea"
+      ],
+      "primary": [
+        577
+      ],
+      "secondary": [
+        538,
+        599,
+        600,
+        548
+      ],
+      "portions": {}
+    },
+    {
+      "id": "lungeDB",
+      "name": "Zancadas con mancuernas",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Estocadas con mancuernas",
+        "Zancada con mancuernas",
+        "Dumbbell lunge"
+      ],
+      "primary": [
+        577,
+        614,
+        615,
+        414
+      ],
+      "secondary": [
+        596,
+        578,
+        548,
+        602
+      ],
+      "portions": {}
+    },
+    {
+      "id": "sumoSquat",
+      "name": "Sentadilla sumo con mancuerna",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Sentadilla sumo",
+        "Sentadilla sumo con peso"
+      ],
+      "primary": [
+        577,
+        614,
+        615,
+        414,
+        548
+      ],
+      "secondary": [
+        596,
+        367,
+        372
+      ],
+      "portions": {}
+    },
+    {
+      "id": "sumoDeadlift",
+      "name": "Peso muerto sumo",
+      "gear": "Barra",
+      "aliases": [
+        "Peso muerto sumo con barra",
+        "Sumo deadlift"
+      ],
+      "primary": [
+        577,
+        548,
+        614,
+        615,
+        414
+      ],
+      "secondary": [
+        538,
+        599,
+        600,
+        367,
+        372,
+        582
+      ],
+      "portions": {}
+    },
+    {
+      "id": "seatedCalf",
+      "name": "Gemelos sentado en máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Gemelos sentado",
+        "Pantorrillas sentado",
+        "Elevaciones de talones sentado",
+        "Sóleo sentado"
+      ],
+      "primary": [
+        602
+      ],
+      "secondary": [
+        457,
+        569,
+        568,
+        412
+      ],
+      "portions": {}
+    },
+    {
+      "id": "thrustMachine",
+      "name": "Hip thrust en máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Máquina de hip thrust",
+        "Empuje de cadera en máquina"
+      ],
+      "primary": [
+        577
+      ],
+      "secondary": [
+        538,
+        599,
+        600,
+        548,
+        614,
+        615,
+        414
+      ],
+      "portions": {}
+    },
+    {
+      "id": "curlStraight",
+      "name": "Curl de bíceps con barra recta",
+      "gear": "Barra",
+      "aliases": [
+        "Curl con barra recta",
+        "Curl de bíceps barra recta supino",
+        "Straight bar curl"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "concentration",
+      "name": "Curl concentrado con mancuerna",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Curl concentrado",
+        "Curl de bíceps concentrado",
+        "Concentration curl"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "inclineCurl",
+      "name": "Curl de bíceps en banco inclinado",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Curl inclinado con mancuernas",
+        "Curl en banco inclinado",
+        "Curl de bíceps inclinado"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "hammerAlt",
+      "name": "Curl martillo alternado",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Curl de bíceps martillo alternado",
+        "Martillo alternado con mancuernas"
+      ],
+      "primary": [
+        550,
+        551,
+        537
+      ],
+      "secondary": [],
+      "portions": {}
+    },
+    {
+      "id": "bayesian",
+      "name": "Curl bayesiano en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Curl bayesiano",
+        "Bayesian curl",
+        "Curl de bíceps bayesiano"
+      ],
+      "primary": [
+        537
+      ],
+      "secondary": [
+        550,
+        551
+      ],
+      "portions": {}
+    },
+    {
+      "id": "pushSingle",
+      "name": "Tríceps unilateral en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Extensión de tríceps unilateral en polea",
+        "Tríceps a una mano en polea"
+      ],
+      "primary": [
+        458
+      ],
+      "secondary": [
+        549
+      ],
+      "portions": {}
+    },
+    {
+      "id": "lateralCable",
+      "name": "Vuelos laterales en polea",
+      "gear": "Polea",
+      "aliases": [
+        "Vuelo lateral en polea",
+        "Elevaciones laterales en polea",
+        "Elevación lateral unilateral en polea"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        411,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            438
+          ],
+          "label": "Porción media"
+        }
+      }
+    },
+    {
+      "id": "rearMachine",
+      "name": "Vuelos posteriores en máquina",
+      "gear": "Máquina",
+      "aliases": [
+        "Pec deck inverso",
+        "Mariposa inversa",
+        "Aperturas inversas en máquina",
+        "Pájaros en máquina"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        440,
+        394,
+        395,
+        581,
+        611
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            625
+          ],
+          "label": "Porción posterior"
+        }
+      }
+    },
+    {
+      "id": "arnold",
+      "name": "Press Arnold",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Press Arnold sentado",
+        "Press Arnold con mancuernas"
+      ],
+      "primary": [
+        438
+      ],
+      "secondary": [
+        458,
+        440,
+        601
+      ],
+      "portions": {
+        "438": {
+          "keys": [
+            443,
+            438
+          ],
+          "label": "Porciones anterior y media"
+        }
+      }
+    },
+    {
+      "id": "plank",
+      "name": "Plancha abdominal",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Plancha",
+        "Plancha frontal",
+        "Plank"
+      ],
+      "primary": [
+        595,
+        413,
+        567,
+        371
+      ],
+      "secondary": [
+        577,
+        601,
+        438
+      ],
+      "portions": {}
+    },
+    {
+      "id": "sidePlank",
+      "name": "Plancha lateral",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Side plank",
+        "Plancha lateral en antebrazo"
+      ],
+      "primary": [
+        567,
+        371,
+        391
+      ],
+      "secondary": [
+        578,
+        413,
+        601,
+        438
+      ],
+      "portions": {}
+    },
+    {
+      "id": "crunch",
+      "name": "Crunch abdominal",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Crunch",
+        "Abdominales cortos",
+        "Encogimiento abdominal"
+      ],
+      "primary": [
+        595
+      ],
+      "secondary": [
+        567,
+        371
+      ],
+      "portions": {}
+    },
+    {
+      "id": "cableCrunch",
+      "name": "Crunch en polea alta",
+      "gear": "Polea",
+      "aliases": [
+        "Crunch con cuerda",
+        "Abdominales en polea",
+        "Crunch en polea",
+        "Cable crunch"
+      ],
+      "primary": [
+        595
+      ],
+      "secondary": [
+        567,
+        371,
+        413
+      ],
+      "portions": {}
+    },
+    {
+      "id": "legRaise",
+      "name": "Elevaciones de piernas acostado",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Elevaciones de piernas",
+        "Elevación de piernas acostado",
+        "Leg raises en el suelo"
+      ],
+      "primary": [
+        389,
+        366
+      ],
+      "secondary": [
+        595,
+        567,
+        371,
+        596
+      ],
+      "portions": {}
+    },
+    {
+      "id": "rollout",
+      "name": "Rueda abdominal",
+      "gear": "Rueda",
+      "aliases": [
+        "Ab wheel",
+        "Ab wheel rollout",
+        "Rodillo abdominal"
+      ],
+      "primary": [
+        595,
+        413,
+        567,
+        371
+      ],
+      "secondary": [
+        582,
+        610,
+        458,
+        601
+      ],
+      "portions": {}
+    },
+    {
+      "id": "twist",
+      "name": "Giros rusos",
+      "gear": "Peso corporal",
+      "aliases": [
+        "Giro ruso",
+        "Russian twist",
+        "Russian twists"
+      ],
+      "primary": [
+        567,
+        371
+      ],
+      "secondary": [
+        595,
+        413,
+        389
+      ],
+      "portions": {}
+    },
+    {
+      "id": "backExtension",
+      "name": "Hiperextensiones lumbares",
+      "gear": "Banco",
+      "aliases": [
+        "Hiperextensiones en banco",
+        "Extensiones de espalda en banco 45",
+        "Banco romano"
+      ],
+      "primary": [
+        577,
+        538,
+        599,
+        600
+      ],
+      "secondary": [
+        367,
+        372,
+        548
+      ],
+      "portions": {}
+    },
+    {
+      "id": "farmer",
+      "name": "Caminata del granjero",
+      "gear": "Mancuernas",
+      "aliases": [
+        "Paseo del granjero",
+        "Farmer walk",
+        "Farmers walk"
+      ],
+      "primary": [
+        360,
+        573,
+        440
+      ],
+      "secondary": [
+        391,
+        413,
+        567,
+        371,
+        577,
+        578,
+        614,
+        615,
+        414,
+        602
+      ],
+      "portions": {}
+    }
+  ],
+  "revision": "4db0b592da7131b235e74cc5c65e363f50353291cad00508734ffa3f0469080b"
+}

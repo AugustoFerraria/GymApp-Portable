@@ -6,6 +6,7 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { getExercises, getExercisesSortMode } from '../../exercises/data/exerciseRepository';
 import { SORT_MODE } from '../../exercises/constants/sortModes';
 import { sortExercises } from '../../exercises/domain/sortExercises';
+import AtlasButton from '../../exercises/components/AtlasButton';
 import MuscleMap from '../../exercises/components/MuscleMap';
 import { getMuscles } from '../../exercises/domain/muscles';
 import { AppButton, AppIconButton } from '../../../shared/components/AppButtons';
@@ -302,18 +303,21 @@ export default function ProgressScreen() {
               </View>
             )}
             <Text style={[typography.meta, styles.exerciseLabel, { color: colors.muted }]}>Ejercicio</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={displayLabel}
-              accessibilityHint="Elegir ejercicio para ver su progreso"
-              accessibilityState={{ expanded: dropdownOpen, disabled: !dropdownExercises.length }}
-              disabled={!dropdownExercises.length}
-              onPress={() => setDropdownOpen(true)}
-              style={({ pressed }) => [styles.select, { backgroundColor: pressed ? colors.surfaceRaised : colors.surface, borderColor: colors.border }]}
-            >
-              <Text style={[typography.medium, styles.wrap, { color: selectedItem ? colors.text : colors.muted }]}>{displayLabel}</Text>
-              <Icon name="chevron-down" size={20} color={colors.muted} accessible={false} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={displayLabel}
+                accessibilityHint="Elegir ejercicio para ver su progreso"
+                accessibilityState={{ expanded: dropdownOpen, disabled: !dropdownExercises.length }}
+                disabled={!dropdownExercises.length}
+                onPress={() => setDropdownOpen(true)}
+                style={({ pressed }) => [styles.select, { flex: 1, backgroundColor: pressed ? colors.surfaceRaised : colors.surface, borderColor: colors.border }]}
+              >
+                <Text style={[typography.medium, styles.wrap, { color: selectedItem ? colors.text : colors.muted }]}>{displayLabel}</Text>
+                <Icon name="chevron-down" size={20} color={colors.muted} accessible={false} />
+              </Pressable>
+              <AtlasButton compact exercise={selectedItem} />
+            </View>
             {(loadError || notice) && (
               <Text accessibilityLiveRegion="polite" style={[typography.meta, styles.notice, { color: loadError ? colors.danger : colors.text }]}>{loadError || notice}</Text>
             )}

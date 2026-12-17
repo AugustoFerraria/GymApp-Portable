@@ -58,3 +58,18 @@ El almacenamiento es local, no una copia de seguridad en la nube: borrar los dat
 ---
 
 Hecho para llevar un registro simple, visual y personal del entrenamiento. 💪
+
+## Mapa muscular
+
+La app incluye una copia de las guías de [Mapa muscular](https://mapa-muscular-made-by-ferraria.gleamingmetal3.chatgpt.site/). La ficha muestra los nombres anatómicos y el dibujo agrupa áreas próximas. El botón del cubo abre la animación en el navegador. Solo la animación necesita conexión.
+
+En **Crear ejercicio** tocá **Elegir animación** y buscá por nombre, músculo principal o equipo. Si el nombre está vacío, se completa con el de la animación. Si ya escribiste uno, se conserva. Para reemplazar una selección usá **Cambiar animación**. También podés elegir **Sin animación** o volver a **Automática**. La búsqueda y el guardado funcionan sin conexión. Cada ejercicio conserva su nombre e identificador local aunque comparta una guía con otro. El campo opcional `atlasId` guarda una selección explícita. Si está ausente se compara el nombre con el catálogo. Un valor `null` desactiva el vínculo. `muscleOverride` siempre tiene prioridad, incluso cuando la selección está vacía. Para volver al catálogo usá **Editar músculos → Volver a automático**.
+
+### Actualizar las guías
+
+1. En el proyecto de la web, editar los músculos y porciones de `src/exercises.mjs` o los nombres alternativos de `tools/export-catalog.mjs`. Mantener los identificadores publicados. Ejecutar `npm run build` y `npm test`.
+2. En GymAppPortable, `npm run atlas:check` compara la copia instalada con la publicada. Para comparar con una compilación local, usar `npm run atlas:check -- RUTA_AL_ARCHIVO/catalog-v1.json`.
+3. Para incorporar una revisión, ejecutar `npm run atlas:sync` o `npm run atlas:sync -- RUTA_AL_ARCHIVO/catalog-v1.json`. Se comprueban la revisión SHA-256, las coincidencias, las zonas del dibujo y la conservación de los identificadores anteriores antes de reemplazar el JSON del proyecto. Si hay un músculo nuevo, revisar el dibujo y su correspondencia en `src/features/exercises/domain/atlas.js`.
+4. Revisar los cambios, ejecutar `npm test` y repetir `npm run atlas:check` contra el sitio publicado antes de distribuir la app. Las instalaciones existentes reciben el catálogo cuando se actualiza la app. No hay descargas en segundo plano ni migraciones de la base local.
+
+La versión 1.4.1 incorpora `expo-web-browser` y requiere una nueva compilación nativa. Para conservar los datos del dispositivo, instalar como actualización con el mismo identificador y firma. Evitar desinstalar o borrar el almacenamiento de la versión anterior.
